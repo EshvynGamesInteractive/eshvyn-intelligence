@@ -34,7 +34,9 @@ G = {
     "Workspace": [
         ("Overview", "/", TEST, APPLE, "KPIs, data freshness, sources, PK top games"),
         ("Executive Dashboard", None, NS, APPLE, "Milestone 7"),
-        ("My Applications", None, AWAIT, "app_store_connect / google_play_console", "Needs owned-app credentials"),
+        ("My Applications", "/my-apps", TEST, "public stores + user-imported console reports", "Search and add own apps; private organization tracking and validated daily-download CSV imports"),
+        ("Live App & Publisher Search", "/search", TEST, "google_play_public / apple_itunes_lookup", "Search names, package IDs and app/developer links; preserves live result order"),
+        ("Tracked Competitors", "/competitors", TEST, "public stores", "Search and save competitor apps with live refresh"),
         ("Watchlists", "/watchlists", TEST, APPLE, ""),
         ("Saved Searches", "/saved-searches", TEST, APPLE, "Saved from App Explorer"),
         ("Saved Reports", None, NS, "", "Milestone 7"),
@@ -71,7 +73,7 @@ G = {
     ],
     "Store Intelligence": [
         ("Store Overview", "/charts", TEST, APPLE, ""),
-        ("Google Play Intelligence", None, AWAIT, GP, "No public chart API; licensed feed required"),
+        ("Google Play Intelligence", "/apps?store=google_play", TEST, "google_play_public", "Public charts, search, listings, install brackets and recent reviews; country downloads/revenue unavailable"),
         ("Apple App Store Intelligence", "/charts", TEST, APPLE, ""),
         ("Top Free Apps", "/charts?chart=free", TEST, APPLE, ""),
         ("Top Paid Apps", "/charts?chart=paid", TEST, APPLE, ""),
@@ -229,10 +231,26 @@ VERIFIED = {
     "Recently Released Games", "Competitor Watchlist", "Admin Overview", "Data Collection Jobs", "Failed Jobs",
 }
 
+# Public-data workflows implemented beyond the original Apple foundation.
+PUBLIC_ROUTES = {
+    "Keyword Explorer": ("/aso", "Live public keyword results"),
+    "Keyword Research": ("/aso", "Live public keyword results and suggestions"),
+    "Keyword Suggestions": ("/aso", "Google Play public autocomplete; no volume estimates"),
+    "Keyword Rankings": ("/aso", "Observed public search-result positions; not personalized device ranks"),
+    "Keyword Ranking History": ("/aso", "Stored hourly observations from user-triggered research"),
+    "Similar Applications": ("/apps", "Open an app's Similar apps tab: Play recommendations or explicitly labeled Apple same-category matches"),
+    "Game Explorer": ("/apps?is_game=true", "Filter and compare collected games from both stores"),
+    "Game Launches": ("/apps?is_game=true&sort=release_date&order=desc", "Observed release dates, newest first"),
+    "Game Comparison": ("/compare", "Select games in Explorer, then compare public metrics and rank history"),
+}
+
 items, groups = [], []
 for gname, rows in G.items():
     g = {"id": slug(gname), "name": gname, "items": []}
     for name, route, status, provider, note in rows:
+        if name in PUBLIC_ROUTES:
+            route, note = PUBLIC_ROUTES[name]
+            status, provider = TEST, "public store observations"
         fid = f"{slug(gname)}.{slug(name)}"
         item = {"id": fid, "group": gname, "name": name, "route": route or f"/feature/{fid}", "implemented": bool(route),
                 "status": DONE if (route and name in VERIFIED) else status, "data_provider": provider, "note": note}

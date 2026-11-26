@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.db import get_db
 from app.ingest import collect_reviews, enrich_apps, search_and_ingest
-from app.models import App, AppSnapshot, Publisher, RankSnapshot, Review, User
+from app.models import App, AppSnapshot, Publisher, RankSnapshot, Review, User, PlayListing
 from app.security import current_user, require_role
 from app import estimates as est_mod
 from app.serializers import INSUFFICIENT, app_detail, app_row
@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/apps", tags=["apps"])
 
 SORTS = {
     "name": App.name, "rating": App.rating, "rating_count": App.rating_count, "release_date": App.release_date,
-    "updated": App.current_version_date, "price": App.price, "first_seen": App.first_seen,
+    "play_installs": PlayListing.min_installs, "updated": App.current_version_date, "price": App.price, "first_seen": App.first_seen,
 }
 
 
@@ -31,10 +31,10 @@ def _explorer_query(q: Optional[str], is_game: Optional[bool], genre_ids: List[s
                     min_reviews: Optional[int], max_reviews: Optional[int], released_after: Optional[dt.date],
                     released_before: Optional[dt.date], updated_after: Optional[dt.date],
                     publisher_id: Optional[int], ranked_in: Optional[str], match: str,
-                    min_downloads: Optional[float] = None, max_downloads: Optional[float] = None):
+                    min_downloads: Optional[float] = None, max_downloads: Optional[float] = None, store: Optional[str] = None, min_installs: Optional[int] = None):
     dl = est_mod.latest_value_subquery("downloads_lifetime", "us")
-    stmt = select(App).options(joinedload(App.publisher)).outerjoin(dl, dl.c.app_id == App.id)
-    hard = []  # always AND-ed (scope filters)
+    stmt = select(App).options(joinedload(App.publisher)).outerjoin(dl, dl.c.app_id == App.id).outerjoin(PlayListing, PlayListing.app_id == App.id)
+    hard = [App.store == store] if store else []  # always AND-ed (scope filters)
     soft = []  # combined with AND (match=all) or OR (match=any)
     if q:
         like = f"%{q.lower()}%"
@@ -69,6 +69,8 @@ def _explorer_query(q: Optional[str], is_game: Optional[bool], genre_ids: List[s
         soft.append(App.release_date <= released_before)
     if updated_after:
         soft.append(App.current_version_date >= updated_after)
+    if min_installs is not None:
+        soft.append(PlayListing.min_installs >= min_installs)
     if min_downloads is not None:
         soft.append(dl.c.value >= min_downloads)
     if max_downloads is not None:
@@ -87,10 +89,10 @@ def _common(q: Optional[str] = None, is_game: Optional[bool] = None, genre_id: L
             released_before: Optional[dt.date] = None, updated_after: Optional[dt.date] = None,
             publisher_id: Optional[int] = None, ranked_in: Optional[str] = Query(None, min_length=2, max_length=2),
             match: str = Query("all", pattern="^(all|any)$"), min_downloads: Optional[float] = None,
-            max_downloads: Optional[float] = None):
+            max_downloads: Optional[float] = None, store: Optional[str] = Query(None, pattern="^(ios|google_play)$"), min_installs: Optional[int] = Query(None, ge=0)):
     return _explorer_query(q, is_game, genre_id, exclude_genre_id, price, min_rating, max_rating, min_reviews,
                            max_reviews, released_after, released_before, updated_after, publisher_id, ranked_in, match,
-                           min_downloads, max_downloads)
+                           min_downloads, max_downloads, store, min_installs)
 
 
 @router.get("")
@@ -107,7 +109,7 @@ def explorer(q_dl=Depends(_common), sort: str = Query("rating_count"), order: st
             "meta": {"total": total, "page": page, "page_size": page_size, "sort": sort, "order": order}}
 
 
-EXPORT_COLS = ["id", "external_id", "name", "publisher", "primary_genre", "is_game", "price", "currency", "rating",
+EXPORT_COLS = ["id", "store", "play_installs_global_lower_bound", "external_id", "name", "publisher", "primary_genre", "is_game", "price", "currency", "rating",
                "rating_count", "release_date", "current_version_date", "est_downloads_lifetime_us",
                "est_downloads_lifetime_us_low", "est_downloads_lifetime_us_high", "est_confidence", "est_model",
                "revenue_30d"]
@@ -120,7 +122,7 @@ def _export_rows(db: Session, q_dl):
     for a in apps:
         r = app_row(a, est=est.get(a.id))
         d = r["downloads_lifetime"]
-        yield [r["id"], r["external_id"], r["name"], (r["publisher"] or {}).get("name", ""), r["primary_genre"],
+        yield [r["id"], r["store"], r["play_installs"].get("value") if r["store"] == "google_play" else "", r["external_id"], r["name"], (r["publisher"] or {}).get("name", ""), r["primary_genre"],
                r["is_game"], r["price"], r["currency"], r["rating"], r["rating_count"], r["release_date"],
                r["current_version_date"], d.get("value", "Insufficient data") if d["value"] is not None else "Insufficient data",
                d.get("lower", ""), d.get("upper", ""), d.get("confidence", ""), d.get("model_version", ""),
@@ -146,7 +148,7 @@ def export(q_dl=Depends(_common), format: str = Query("csv", pattern="^(csv|xlsx
     for row in _export_rows(db, q_dl):
         ws.append(row)
     ws2 = wb.create_sheet("Provenance")
-    ws2.append(["Source", "Apple iTunes RSS + Lookup API (observed). est_* columns: Eshvyn ratings-ratio model v0, UNCALIBRATED estimates with low/high bounds."])
+    ws2.append(["Source", "Apple iTunes RSS + Lookup API and Google Play public pages (observed). Play installs are global lifetime lower bounds, not exact downloads. est_* columns: Eshvyn ratings-ratio model v0, UNCALIBRATED estimates with low/high bounds."])
     out = io.BytesIO()
     wb.save(out)
     out.seek(0)
@@ -156,11 +158,17 @@ def export(q_dl=Depends(_common), format: str = Query("csv", pattern="^(csv|xlsx
 
 @router.get("/live-search")
 def live_search(q: str = Query(..., min_length=2), country: str = Query("us", min_length=2, max_length=2),
+                store: str = Query("ios", pattern="^(ios|google_play)$"),
                 _: User = Depends(current_user), db: Session = Depends(get_db)):
     """Search Apple's public Search API and ingest results (adds new apps to our database)."""
-    apps = search_and_ingest(db, q, country.lower(), limit=25)
+    from app.play_ingest import search_play
+    from collectors.base import ProviderError
+    try:
+        apps = search_play(db, q, country.lower()) if store == "google_play" else search_and_ingest(db, q, country.lower(), limit=25)
+    except ProviderError as exc:
+        raise HTTPException(502, str(exc))
     est = est_mod.load(db, [a.id for a in apps], "us")
-    return {"data": [app_row(a, est=est.get(a.id)) for a in apps], "meta": {"source": "apple_itunes_lookup", "country": country}}
+    return {"data": [app_row(a, est=est.get(a.id)) for a in apps], "meta": {"source": "google_play_public" if store == "google_play" else "apple_itunes_lookup", "country": country}}
 
 
 def _get_app(db: Session, app_id: int) -> App:
@@ -190,12 +198,13 @@ def detail(app_id: int, _: User = Depends(current_user), db: Session = Depends(g
 @router.get("/{app_id}/ranks")
 def rank_history(app_id: int, country: str = "us", category_id: str = "0", chart: str = "free",
                  days: int = Query(90, ge=1, le=3650), _: User = Depends(current_user), db: Session = Depends(get_db)):
+    a = _get_app(db, app_id)
     since = dt.datetime.utcnow() - dt.timedelta(days=days)
     rows = db.execute(select(RankSnapshot.captured_hour, RankSnapshot.rank).where(
         RankSnapshot.app_id == app_id, RankSnapshot.country == country, RankSnapshot.category_id == category_id,
         RankSnapshot.chart == chart, RankSnapshot.captured_hour >= since).order_by(RankSnapshot.captured_hour)).all()
     return {"data": [{"t": t.isoformat(), "rank": r} for t, r in rows],
-            "meta": {"provenance": "observed", "source": "apple_itunes_rss", "note": "Only ranks within the public top 100 are observable."}}
+            "meta": {"provenance": "observed", "source": "google_play_public" if a.store == "google_play" else "apple_itunes_rss", "note": "Only collected public chart positions are observable."}}
 
 
 @router.get("/{app_id}/snapshots")
@@ -210,6 +219,7 @@ def snapshots(app_id: int, _: User = Depends(current_user), db: Session = Depend
 @router.get("/{app_id}/reviews")
 def reviews(app_id: int, rating: Optional[int] = Query(None, ge=1, le=5), page: int = Query(1, ge=1),
             page_size: int = Query(20, ge=1, le=100), _: User = Depends(current_user), db: Session = Depends(get_db)):
+    a = _get_app(db, app_id)
     base = select(Review).where(Review.app_id == app_id)
     hist = Counter(dict(db.execute(select(Review.rating, func.count()).where(Review.app_id == app_id)
                                    .group_by(Review.rating)).all()))
@@ -222,12 +232,14 @@ def reviews(app_id: int, rating: Optional[int] = Query(None, ge=1, le=5), page: 
                       "posted_at": r.posted_at.isoformat() if r.posted_at else None} for r in rows],
             "meta": {"total": total, "page": page, "page_size": page_size,
                      "histogram": {str(k): hist.get(k, 0) for k in range(1, 6)},
-                     "note": "Apple exposes only the most recent ~500 reviews per country."}}
+                     "note": "Recent public review sample, not all reviews." if a.store == "google_play" else "Apple exposes only the most recent ~500 reviews per country."}}
 
 
 @router.get("/{app_id}/estimates")
 def estimates(app_id: int, _: User = Depends(current_user), db: Session = Depends(get_db)):
-    _get_app(db, app_id)
+    a = _get_app(db, app_id)
+    if a.store == "google_play":
+        return {"store": "google_play", "installs": app_row(a)["play_installs"], "meta": {"status": "Public install brackets are worldwide lifetime lower bounds. Country downloads, 30-day downloads and revenue are not publicly available."}}
     from estimation import downloads as dl
     by_country = {cc: {m: est_mod.metric_or_reason(est_mod.load(db, [app_id], cc).get(app_id, {}), m)
                        for m in est_mod.METRICS} for cc in ("us", "pk")}
@@ -240,6 +252,12 @@ def estimates(app_id: int, _: User = Depends(current_user), db: Session = Depend
 def refresh(app_id: int, country: str = "us", user: User = Depends(require_role("member")),
             db: Session = Depends(get_db)):
     a = _get_app(db, app_id)
+    if a.store == "google_play":
+        from app.play_ingest import refresh_play
+        j = refresh_play(db, a, country.lower())
+        if j.status == "failed":
+            raise HTTPException(502, j.error)
+        return {"jobs": [{"id": j.id, "type": j.job_type, "status": j.status, "records": j.records_written, "error": j.error}]}
     j1 = enrich_apps(db, country=country, app_ids=[a.id])
     j2 = collect_reviews(db, a, country=country, pages=2)
     return {"jobs": [{"id": j.id, "type": j.job_type, "status": j.status, "records": j.records_written} for j in (j1, j2)]}

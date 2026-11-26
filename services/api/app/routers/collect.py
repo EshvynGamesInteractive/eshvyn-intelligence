@@ -1,7 +1,7 @@
 """'Fetch data' button: run the full refresh (charts -> details -> estimates) and report progress."""
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,19 +14,24 @@ router = APIRouter(prefix="/api/collect", tags=["collect"])
 
 
 @router.post("/refresh")
-def refresh(tasks: BackgroundTasks, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
+def refresh(tasks: BackgroundTasks, store: str = Query("all", pattern="^(all|google_play)$"),
+            country: str = Query("pk", pattern="^[a-z]{2}$"), category: str = Query("GAME", pattern="^[A-Z_]+$"),
+            chart: str = Query("free", pattern="^(free|paid|grossing)$"), user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     if scheduler.state["running"]:
         raise HTTPException(409, "A data fetch is already running")
     db.add(AuditLog(org_id=user.org_id, user_id=user.id, action="data.fetch"))
     db.commit()
     scheduler.state.update(running=True, step="Queued")  # visible immediately to pollers
-    tasks.add_task(_run)
+    tasks.add_task(_run, store, country, category, chart)
     return {"queued": True}
 
 
-def _run():
+def _run(store="all", country="pk", category="GAME", chart="free"):
     scheduler.state["running"] = False  # run_once takes the lock and sets running itself
-    scheduler.run_once(trigger="button")
+    if store == "google_play":
+        scheduler.run_once(trigger="button", countries=[country], store=store, category=category, chart=chart)
+    else:
+        scheduler.run_once(trigger="button")
 
 
 @router.get("/status")

@@ -52,6 +52,13 @@ def seed_reference(db: Session) -> None:
     for ext, name, parent, is_game in APPLE_GENRES:
         if ext not in existing:
             db.add(Category(store="ios", external_id=ext, name=name, parent_external_id=parent, is_game=is_game))
+    from app.play_ingest import PLAY_CATEGORIES
+    from sqlalchemy import select
+    for gid, name in PLAY_CATEGORIES:
+        if not db.scalar(select(Category).where(Category.store == "google_play", Category.external_id == gid)):
+            db.add(Category(store="google_play", external_id=gid, name=name,
+                            parent_external_id="GAME" if gid.startswith("GAME_") else None,
+                            is_game=gid.startswith("GAME")))
     for info in all_provider_infos():
         ds = db.get(DataSource, info.key)
         if not ds:

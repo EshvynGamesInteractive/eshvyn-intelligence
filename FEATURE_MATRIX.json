@@ -2,12 +2,12 @@
   "generated_by": "tools/gen_feature_matrix.py",
   "status_counts": {
     "Completed": 41,
-    "Not Started": 125,
-    "Awaiting Data Provider": 145,
-    "Testing": 12,
+    "Not Started": 116,
+    "Testing": 25,
+    "Awaiting Data Provider": 143,
     "Blocked": 3
   },
-  "total": 326,
+  "total": 328,
   "features": [
     {
       "id": "workspace.overview",
@@ -33,11 +33,31 @@
       "id": "workspace.my-applications",
       "group": "Workspace",
       "name": "My Applications",
-      "route": "/feature/workspace.my-applications",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "app_store_connect / google_play_console",
-      "note": "Needs owned-app credentials"
+      "route": "/my-apps",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public stores + user-imported console reports",
+      "note": "Search and add own apps; private organization tracking and validated daily-download CSV imports"
+    },
+    {
+      "id": "workspace.live-app-publisher-search",
+      "group": "Workspace",
+      "name": "Live App & Publisher Search",
+      "route": "/search",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "google_play_public / apple_itunes_lookup",
+      "note": "Search names, package IDs and app/developer links; preserves live result order"
+    },
+    {
+      "id": "workspace.tracked-competitors",
+      "group": "Workspace",
+      "name": "Tracked Competitors",
+      "route": "/competitors",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public stores",
+      "note": "Search and save competitor apps with live refresh"
     },
     {
       "id": "workspace.watchlists",
@@ -323,11 +343,11 @@
       "id": "app-intelligence.similar-applications",
       "group": "App Intelligence",
       "name": "Similar Applications",
-      "route": "/feature/app-intelligence.similar-applications",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "Embedding similarity (Milestone 3)"
+      "route": "/apps",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Open an app's Similar apps tab: Play recommendations or explicitly labeled Apple same-category matches"
     },
     {
       "id": "app-intelligence.competitor-comparison",
@@ -363,11 +383,11 @@
       "id": "store-intelligence.google-play-intelligence",
       "group": "Store Intelligence",
       "name": "Google Play Intelligence",
-      "route": "/feature/store-intelligence.google-play-intelligence",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "google_play_licensed",
-      "note": "No public chart API; licensed feed required"
+      "route": "/apps?store=google_play",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "google_play_public",
+      "note": "Public charts, search, listings, install brackets and recent reviews; country downloads/revenue unavailable"
     },
     {
       "id": "store-intelligence.apple-app-store-intelligence",
@@ -673,51 +693,51 @@
       "id": "aso-intelligence.keyword-explorer",
       "group": "ASO Intelligence",
       "name": "Keyword Explorer",
-      "route": "/feature/aso-intelligence.keyword-explorer",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4"
+      "route": "/aso",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Live public keyword results"
     },
     {
       "id": "aso-intelligence.keyword-research",
       "group": "ASO Intelligence",
       "name": "Keyword Research",
-      "route": "/feature/aso-intelligence.keyword-research",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4"
+      "route": "/aso",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Live public keyword results and suggestions"
     },
     {
       "id": "aso-intelligence.keyword-suggestions",
       "group": "ASO Intelligence",
       "name": "Keyword Suggestions",
-      "route": "/feature/aso-intelligence.keyword-suggestions",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4"
+      "route": "/aso",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Google Play public autocomplete; no volume estimates"
     },
     {
       "id": "aso-intelligence.keyword-rankings",
       "group": "ASO Intelligence",
       "name": "Keyword Rankings",
-      "route": "/feature/aso-intelligence.keyword-rankings",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4"
+      "route": "/aso",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Observed public search-result positions; not personalized device ranks"
     },
     {
       "id": "aso-intelligence.keyword-ranking-history",
       "group": "ASO Intelligence",
       "name": "Keyword Ranking History",
-      "route": "/feature/aso-intelligence.keyword-ranking-history",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4"
+      "route": "/aso",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Stored hourly observations from user-triggered research"
     },
     {
       "id": "aso-intelligence.keyword-traffic",
@@ -1333,11 +1353,11 @@
       "id": "game-iq.game-explorer",
       "group": "Game IQ",
       "name": "Game Explorer",
-      "route": "/feature/game-iq.game-explorer",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
-      "note": "Milestone 3"
+      "route": "/apps?is_game=true",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Filter and compare collected games from both stores"
     },
     {
       "id": "game-iq.game-taxonomy",
@@ -1503,11 +1523,11 @@
       "id": "game-iq.game-launches",
       "group": "Game IQ",
       "name": "Game Launches",
-      "route": "/feature/game-iq.game-launches",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
-      "note": "Milestone 3"
+      "route": "/apps?is_game=true&sort=release_date&order=desc",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Observed release dates, newest first"
     },
     {
       "id": "game-iq.genre-performance",
@@ -1543,11 +1563,11 @@
       "id": "game-iq.game-comparison",
       "group": "Game IQ",
       "name": "Game Comparison",
-      "route": "/feature/game-iq.game-comparison",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
-      "note": "Milestone 3"
+      "route": "/compare",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Select games in Explorer, then compare public metrics and rank history"
     },
     {
       "id": "game-iq.game-opportunity-finder",

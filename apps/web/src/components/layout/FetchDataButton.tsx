@@ -7,7 +7,7 @@ import { Tip } from "@/components/ui";
 
 /**
  * "Fetch data": runs the full refresh on the server
- * (Apple charts -> app details & rating counts for US + PK -> download estimates) and shows live progress.
+ * (Google Play + Apple charts -> app details & rating counts for US + PK -> download estimates) and shows live progress.
  */
 export function FetchDataButton() {
   const qc = useQueryClient();
@@ -25,7 +25,9 @@ export function FetchDataButton() {
   useEffect(() => {
     if (wasRunning.current && !running) {
       qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "collect-status" && q.queryKey[0] !== "me" });
-      setJustFinished(true);
+      setJustFinished(!st?.last_error);
+      if (st?.last_error) setError(st.last_error);
+      wasRunning.current = false;
       const t = setTimeout(() => setJustFinished(false), 6000);
       return () => clearTimeout(t);
     }
@@ -47,10 +49,10 @@ export function FetchDataButton() {
 
   const label = running ? (st?.step || "Fetching…") : justFinished ? "Data updated" : "Fetch data";
   return (
-    <Tip content={running ? "Collecting live data from Apple. You can keep working." :
-      <div>Fetch latest Apple charts, app details, ratings (US + PK) and recompute download estimates.<br />
+    <Tip content={running ? "Collecting live data from Google Play and Apple. You can keep working." :
+      <div>Fetch Google Play charts and listings, Apple charts, app details and ratings (US + PK) and recompute download estimates.<br />
         Last run: {st?.last_run_finished?.replace("T", " ") ?? "never"}{st?.last_error ? ` · error: ${st.last_error}` : ""}<br />
-        Takes ~5 minutes (Apple rate limits).</div>}>
+        Takes several minutes; requests are rate-limited.</div>}>
       <button onClick={running ? undefined : start} disabled={running}
         className={`flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors cursor-pointer disabled:cursor-progress
           ${running ? "bg-brand-50 text-brand-900 dark:bg-brand-500/15 dark:text-brand-100" :

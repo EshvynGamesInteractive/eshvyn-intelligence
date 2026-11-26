@@ -10,7 +10,7 @@ from app import scheduler
 from app.config import get_settings
 from app.db import Base, SessionLocal, engine
 from app.reference import seed_reference
-from app.routers import admin, apps, auth, charts, collect, publishers, workspace
+from app.routers import admin, apps, auth, charts, collect, publishers, workspace, discovery, my_apps, aso
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -42,7 +42,7 @@ def create_app(create_tables: bool = True) -> FastAPI:
                               "observed, estimated, first_party, licensed, synthetic_demo or unavailable.")
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
-    for r in (auth, apps, charts, publishers, workspace, admin, collect):
+    for r in (auth, apps, charts, publishers, workspace, admin, collect, discovery, my_apps, aso):
         app.include_router(r.router)
 
     @app.get("/api/health", tags=["meta"])

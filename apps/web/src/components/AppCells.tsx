@@ -10,6 +10,7 @@ export function AppCell({ a, size = 32 }: { a: AppRow; size?: number }) {
       <AppIcon src={a.icon_url} name={a.name} size={size} />
       <div className="min-w-0">
         <Link to={`/apps/${a.id}`} className="block max-w-[260px] truncate font-medium hover:text-brand-700 hover:underline">{a.name}</Link>
+        <span className="text-[10px] text-muted">{a.store === "google_play" ? "Google Play" : "App Store"}</span>
         {a.publisher ? (
           <Link to={`/publishers/${a.publisher.id}`} className="block max-w-[260px] truncate text-xs text-muted hover:underline">{a.publisher.name}</Link>
         ) : <span className="text-xs text-muted">—</span>}
@@ -37,7 +38,7 @@ export function DownloadsCell({ m, compact = true }: { m?: Metric; compact?: boo
   if (!m || m.value === null || m.value === undefined)
     return (
       <Tip content={m?.reason ?? "Insufficient data"}>
-        <span className="text-xs italic text-muted">Insufficient data</span>
+        <span className="text-xs italic text-muted">{m?.reason?.includes("Google Play") ? "Not public" : m?.reason?.includes("7+") ? "Collecting history" : "No estimate"}</span>
       </Tip>
     );
   const f = compact ? fmtCompact : fmtInt;
@@ -52,4 +53,11 @@ export function DownloadsCell({ m, compact = true }: { m?: Metric; compact?: boo
       </span>
     </Tip>
   );
+}
+
+
+export function PlayInstallsCell({ m }: { m?: Metric }) {
+  return <Tip content="Observed Google Play worldwide lifetime install lower bound. Not exact or country downloads.">
+    <span className="text-xs tabular-nums">{m?.value != null ? (m.display || `${fmtInt(m.value)}+`) : "Refresh details"}</span>
+  </Tip>;
 }

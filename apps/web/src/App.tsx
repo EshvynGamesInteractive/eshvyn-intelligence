@@ -3,6 +3,9 @@ import { useAuth } from "@/lib/auth";
 import { Shell } from "@/components/layout/Shell";
 import { Skeleton } from "@/components/ui";
 import { ForgotPassword, Login, Register, ResetPassword } from "@/pages/Login";
+import { ASO } from "@/pages/ASO";
+import { Discovery } from "@/pages/Discovery";
+import { MyApps } from "@/pages/MyApps";
 import { Overview } from "@/pages/Overview";
 import { Charts } from "@/pages/Charts";
 import { Explorer } from "@/pages/Explorer";
@@ -31,6 +34,10 @@ export default function App() {
       <Route element={<RequireAuth><Shell /></RequireAuth>}>
         <Route index element={<Overview />} />
         <Route path="charts" element={<Charts />} />
+        <Route path="aso" element={<ASO />} />
+        <Route path="search" element={<Discovery />} />
+        <Route path="my-apps" element={<MyApps />} />
+        <Route path="competitors" element={<MyApps kind="competitor" />} />
         <Route path="apps" element={<Explorer />} />
         <Route path="apps/:id" element={<AppDetail />} />
         <Route path="publishers" element={<PublisherList />} />

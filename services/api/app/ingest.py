@@ -278,7 +278,8 @@ def compute_download_estimates(db: Session, countries: Iterable[str] = ESTIMATE_
                                   Estimate.model_version_id == mv.id).delete()
         hist = defaultdict(list)
         for app_id, d, rc in db.execute(select(AppSnapshot.app_id, AppSnapshot.captured_on, AppSnapshot.rating_count)
-                                        .where(AppSnapshot.country == cc, AppSnapshot.captured_on >= since,
+                                        .join(App, App.id == AppSnapshot.app_id)
+                                        .where(App.store == "ios", AppSnapshot.country == cc, AppSnapshot.captured_on >= since,
                                                AppSnapshot.rating_count.isnot(None))):
             hist[app_id].append((d, rc))
         source = [f"apple_itunes_lookup:userRatingCount:{cc}"]
@@ -303,6 +304,9 @@ def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger
     def step(name):
         if progress:
             progress(name)
+    from app.play_ingest import collect_play
+    step("Collecting Google Play charts & listings")
+    play_job = collect_play(db, countries=countries or ("us", "pk"))
     step("Collecting Apple top charts")
     collect_charts(db, countries=countries, trigger=trigger)
     for cc in ESTIMATE_COUNTRIES:
@@ -310,3 +314,5 @@ def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger
         enrich_apps(db, country=cc, only_missing=False)
     step("Computing download estimates")
     compute_download_estimates(db)
+    if play_job.error:
+        raise ProviderError("Google Play collection incomplete: " + play_job.error[:400])

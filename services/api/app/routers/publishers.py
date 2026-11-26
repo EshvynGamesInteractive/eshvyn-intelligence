@@ -29,7 +29,7 @@ def list_publishers(q: Optional[str] = None, page: int = Query(1, ge=1), page_si
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     order = {"apps": n_apps.desc(), "ratings": ratings.desc(), "name": Publisher.name.asc()}[sort]
     rows = db.execute(stmt.order_by(order, Publisher.id).offset((page - 1) * page_size).limit(page_size)).all()
-    return {"data": [{"id": p.id, "name": p.name, "external_id": p.external_id, "country": p.country,
+    return {"data": [{"id": p.id, "name": p.name, "external_id": p.external_id, "store": p.store, "country": p.country,
                       "apps": a, "total_ratings": int(r or 0)} for p, a, r in rows],
             "meta": {"total": total, "page": page, "page_size": page_size}}
 
@@ -61,6 +61,10 @@ def publisher_profile(pub_id: int, _: User = Depends(current_user), db: Session 
                     "avg_rating": round(sum(a.rating for a in apps if a.rating) / max(1, sum(1 for a in apps if a.rating)), 2)
                     if any(a.rating for a in apps) else None,
                     "charting_apps": len(charting),
+                    "play_installs": {"value": sum(a.play_listing.min_installs or 0 for a in apps if a.play_listing) if any(a.play_listing for a in apps) else None,
+                                      "provenance": "observed" if any(a.play_listing for a in apps) else "unavailable",
+                                      "scope": "worldwide", "kind": "lower_bound",
+                                      "covered_apps": sum(1 for a in apps if a.play_listing and a.play_listing.min_installs is not None)},
                     "downloads_lifetime": ({"value": total_dl, "provenance": "estimated", "country": "us",
                                             "note": "Sum of per-app US estimates (uncalibrated v0)"}
                                            if total_dl else {"value": None, "provenance": "unavailable",
@@ -74,5 +78,6 @@ def refresh_portfolio(pub_id: int, user: User = Depends(require_role("member")),
     p = db.get(Publisher, pub_id)
     if not p:
         raise HTTPException(404, "Publisher not found")
-    j = collect_publisher_portfolio(db, p)
+    from app.play_ingest import publisher_play
+    j = publisher_play(db, p) if p.store == "google_play" else collect_publisher_portfolio(db, p)
     return {"job": {"id": j.id, "status": j.status, "records": j.records_written, "error": j.error}}

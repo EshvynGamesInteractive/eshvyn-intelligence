@@ -31,6 +31,13 @@ def publisher_brief(p: Optional[Publisher]) -> Optional[Dict[str, Any]]:
 def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
     from app.estimates import metric_or_reason
     est = est or {}
+    play = a.store == "google_play"
+    unavailable = {"value": None, "provenance": UNAVAILABLE, "reason": "Google Play does not publish country or monthly downloads"}
+    listing = a.play_listing if play else None
+    play_installs = {"value": listing.min_installs if listing else None, "provenance": OBSERVED if listing and listing.min_installs is not None else UNAVAILABLE,
+                     "source": "google_play_public", "scope": "worldwide", "kind": "lower_bound",
+                     "display": listing.installs if listing else "", "observed_at": listing.observed_at.isoformat() if listing else None,
+                     "reason": "Refresh app details to collect its public install bracket"}
     return {
         "id": a.id, "store": a.store, "external_id": a.external_id, "name": a.name, "icon_url": a.icon_url,
         "publisher": publisher_brief(a.publisher), "primary_genre": a.primary_genre,
@@ -39,15 +46,16 @@ def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Di
         "release_date": a.release_date.isoformat() if a.release_date else None,
         "current_version_date": a.current_version_date.isoformat() if a.current_version_date else None,
         "enriched": a.enriched_at is not None, "best_rank": best_rank,
-        "downloads_lifetime": metric_or_reason(est, "downloads_lifetime"),
-        "downloads_30d": metric_or_reason(est, "downloads_30d"),
+        "play_installs": play_installs,
+        "downloads_lifetime": unavailable if play else metric_or_reason(est, "downloads_lifetime"),
+        "downloads_30d": unavailable if play else metric_or_reason(est, "downloads_30d"),
         "revenue_30d": {"value": None, "provenance": "unavailable",
                         "reason": "Revenue model needs grossing-rank calibration data (Milestone 3)"},
     }
 
 
 def app_detail(a: App, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
-    src = "apple_itunes_lookup"
+    src = "google_play_public" if a.store == "google_play" else "apple_itunes_lookup"
     d = app_row(a, est=est)
     d.update({
         "bundle_id": a.bundle_id, "store_url": a.store_url, "genres": a.genres, "content_rating": a.content_rating,

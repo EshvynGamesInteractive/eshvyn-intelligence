@@ -24,6 +24,12 @@ def main() -> None:
     c = sub.add_parser("collect-charts")
     c.add_argument("--countries", nargs="*")
     c.add_argument("--genres", nargs="*")
+    gp = sub.add_parser("collect-play")
+    gp.add_argument("--countries", nargs="+", default=["us", "pk"])
+    gp.add_argument("--categories", nargs="+", default=["APPLICATION", "GAME"])
+    gp.add_argument("--charts", nargs="+", default=["free", "paid", "grossing"])
+    gp.add_argument("--limit", type=int, default=50)
+    gp.add_argument("--enrich-limit", type=int, default=40)
     e = sub.add_parser("enrich")
     e.add_argument("--country", default="us")
     e.add_argument("--all", action="store_true", help="re-enrich every app, not only new ones")
@@ -44,12 +50,20 @@ def main() -> None:
                 print(job.error)
             job = enrich_apps(db)
             print(f"enrich job {job.id}: {job.status} records={job.records_written}")
+        elif args.cmd == "collect-play":
+            from app.play_ingest import collect_play
+            job = collect_play(db, countries=args.countries, categories=args.categories, charts=args.charts,
+                               limit=args.limit, enrich_limit=args.enrich_limit)
+            print(f"Google Play job {job.id}: {job.status} requests={job.requests_made} records={job.records_written}")
+            if job.error:
+                print(job.error)
+                raise SystemExit(1)
         elif args.cmd == "enrich":
             job = enrich_apps(db, country=args.country, only_missing=not args.all, limit=100000)
             print(f"enrich job {job.id}: {job.status} records={job.records_written}")
         elif args.cmd == "reviews":
             # top charting apps first
-            ids = [i for (i,) in db.execute(select(RankSnapshot.app_id).where(RankSnapshot.rank <= 10).distinct()
+            ids = [i for (i,) in db.execute(select(RankSnapshot.app_id).where(RankSnapshot.store == "ios", RankSnapshot.rank <= 10).distinct()
                                             .limit(args.limit))]
             for app in db.scalars(select(App).where(App.id.in_(ids))):
                 job = collect_reviews(db, app, country=args.country)

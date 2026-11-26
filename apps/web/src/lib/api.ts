@@ -48,7 +48,7 @@ export type Provenance = "observed" | "estimated" | "first_party" | "licensed" |
 export interface Metric<T = number> {
   value: T | null; provenance: Provenance; reason?: string; source?: string;
   lower?: number; upper?: number; confidence?: number; model_version?: string; country?: string;
-  validation_status?: string; computed_at?: string; input_sources?: string[];
+  display?: string; scope?: string; kind?: string; observed_at?: string; validation_status?: string; computed_at?: string; input_sources?: string[];
 }
 
 export interface AppRow {
@@ -56,7 +56,7 @@ export interface AppRow {
   publisher: { id: number; name: string; external_id: string; country: string | null } | null;
   primary_genre: string; primary_genre_id: string | null; is_game: boolean; price: number | null; currency: string;
   rating: number | null; rating_count: number | null; release_date: string | null; current_version_date: string | null;
-  enriched: boolean; downloads_lifetime: Metric; downloads_30d: Metric; revenue_30d: Metric;
+  play_installs?: Metric; enriched: boolean; downloads_lifetime: Metric; downloads_30d: Metric; revenue_30d: Metric;
   rank?: number; rank_change?: number | null; is_new?: boolean;
 }
 export interface Paged<T> { data: T[]; meta: { total: number; page: number; page_size: number; [k: string]: any } }

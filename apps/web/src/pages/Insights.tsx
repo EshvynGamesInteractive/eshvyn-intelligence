@@ -6,23 +6,24 @@ import { api, type AppRow } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { flag, fmtDate, fmtDateTime, fmtInt, fmtPrice } from "@/lib/utils";
 import { AppIcon, Card, CardHeader, EmptyState, ErrorState, Field, Notice, PageHeader, ProvenanceBadge, Select, TableSkeleton } from "@/components/ui";
-import { AppCell, DownloadsCell, RankDelta, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, PlayInstallsCell, RankDelta, Stars } from "@/components/AppCells";
 import { useMeta } from "./Charts";
 
 // ------------------------------------------------------------------ Trending
 export function Trending() {
   const [sp, setSp] = useSearchParams();
+  const store = sp.get("store") ?? "ios";
   const country = sp.get("country") ?? "pk";
-  const category_id = sp.get("category_id") ?? "6014";
+  const category_id = sp.get("category_id") ?? (store === "google_play" ? "GAME" : "6014");
   const chart = sp.get("chart") ?? "free";
   const days = sp.get("days") ?? "7";
-  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n, { replace: true }); };
-  const { countries, categories } = useMeta();
-  const { data, isLoading, error } = useQuery({ queryKey: ["trending", country, category_id, chart, days], queryFn: () => api("/trending", { params: { country, category_id, chart, days } }) });
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); if (k === "store") n.delete("category_id"); setSp(n, { replace: true }); };
+  const { countries, categories } = useMeta(store);
+  const { data, isLoading, error } = useQuery({ queryKey: ["trending", store, country, category_id, chart, days], queryFn: () => api("/trending", { params: { store, country, category_id, chart, days } }) });
   return (
     <div className="space-y-4">
       <PageHeader title="Trending Apps" subtitle="Biggest observed rank gains inside the selected window" />
-      <Card className="flex flex-wrap gap-3 p-3">
+      <Card className="flex flex-wrap gap-3 p-3"><Field label="Store"><Select value={store} onChange={(e) => set("store", e.target.value)}><option value="ios">Apple App Store</option><option value="google_play">Google Play</option></Select></Field>
         <Field label="Country"><Select value={country} onChange={(e) => set("country", e.target.value)}>{countries.map((c) => <option key={c.code} value={c.code}>{flag(c.code)} {c.name}</option>)}</Select></Field>
         <Field label="Category"><Select value={category_id} onChange={(e) => set("category_id", e.target.value)}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
         <Field label="Chart"><Select value={chart} onChange={(e) => set("chart", e.target.value)}><option value="free">Free</option><option value="paid">Paid</option><option value="grossing">Grossing</option></Select></Field>
@@ -32,9 +33,9 @@ export function Trending() {
       <Card className="overflow-hidden">
         {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title="Not enough history yet">{data?.meta.message}</EmptyState> : (
           <table className="data-table w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th>Change</th><th>Now</th><th>Before</th><th>App</th><th>Category</th><th>Est. downloads</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th>Change</th><th>Now</th><th>Before</th><th>App</th><th>Category</th><th>{store === "google_play" ? "Installs (worldwide, ≥)" : "Est. downloads"}</th></tr></thead>
             <tbody>{data.data.map((a: any) => (
-              <tr key={a.id}><td><RankDelta change={a.change} isNew={a.previous_rank === null} /></td><td className="font-semibold">#{a.rank}</td><td className="text-xs">{a.previous_rank ? `#${a.previous_rank}` : ">100"}</td><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td><DownloadsCell m={a.downloads_lifetime} /></td></tr>
+              <tr key={a.id}><td><RankDelta change={a.change} isNew={a.previous_rank === null} /></td><td className="font-semibold">#{a.rank}</td><td className="text-xs">{a.previous_rank ? `#${a.previous_rank}` : ">100"}</td><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td>{store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td></tr>
             ))}</tbody>
           </table>
         )}
@@ -46,19 +47,20 @@ export function Trending() {
 // ------------------------------------------------------------------ Pakistan
 export function Pakistan() {
   const [sp, setSp] = useSearchParams();
+  const store = sp.get("store") ?? "ios";
   const chart = sp.get("chart") ?? "free";
   const exclude = (sp.get("exclude_puzzle") ?? "true") === "true";
   const dark = useUi((s) => s.theme === "dark");
-  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n, { replace: true }); };
-  const { data, isLoading, error } = useQuery({ queryKey: ["pk", chart, exclude], queryFn: () => api("/pakistan/games", { params: { chart, exclude_puzzle: exclude } }) });
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); n.set(k, v); if (k === "store") n.delete("category_id"); setSp(n, { replace: true }); };
+  const { data, isLoading, error } = useQuery({ queryKey: ["pk", store, chart, exclude], queryFn: () => api("/pakistan/games", { params: { store, chart, exclude_puzzle: exclude } }) });
   const mix = data?.meta.genre_mix ?? [];
   return (
     <div className="space-y-4">
-      <PageHeader title="🇵🇰 Pakistan Games Intelligence" subtitle={<>Games charting in the Pakistan App Store · captured {fmtDateTime(data?.meta.captured_at)} <ProvenanceBadge p="observed" /></>} />
-      <Card className="flex flex-wrap items-end gap-3 p-3">
+      <PageHeader title="🇵🇰 Pakistan Games Intelligence" subtitle={<>Games charting in Pakistan · {store === "google_play" ? "Google Play" : "Apple App Store"} · captured {fmtDateTime(data?.meta.captured_at)} <ProvenanceBadge p="observed" /></>} />
+      <Card className="flex flex-wrap items-end gap-3 p-3"><Field label="Store"><Select value={store} onChange={(e) => set("store", e.target.value)}><option value="ios">Apple App Store</option><option value="google_play">Google Play</option></Select></Field>
         <Field label="Chart"><Select value={chart} onChange={(e) => set("chart", e.target.value)}><option value="free">Top Free (download proxy)</option><option value="paid">Top Paid</option><option value="grossing">Top Grossing (revenue proxy)</option></Select></Field>
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={exclude} onChange={(e) => set("exclude_puzzle", String(e.target.checked))} />Exclude puzzle games</label>
-        <span className="ml-auto pb-2 text-xs text-muted">{data?.data.length ?? 0} unique games across Games + {16} sub-genre charts</span>
+        <span className="ml-auto pb-2 text-xs text-muted">{data?.data.length ?? 0} unique games across collected charts</span>
       </Card>
       {error && <ErrorState error={error} />}
       <div className="grid gap-4 lg:grid-cols-3">
@@ -67,13 +69,13 @@ export function Pakistan() {
           {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title="No Pakistan chart data yet">Run a chart collection including country “pk”.</EmptyState> : (
             <div className="max-h-[620px] overflow-auto">
               <table className="data-table w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th>Games rank</th><th>Game</th><th>Sub-genre</th><th>Best sub-genre rank</th><th>Rating</th><th className="text-right">Ratings</th><th>Est. downloads (PK)</th><th>Released</th></tr></thead>
+                <thead><tr className="text-left text-xs text-muted"><th>Games rank</th><th>Game</th><th>Sub-genre</th><th>Best sub-genre rank</th><th>Rating</th><th className="text-right">Ratings</th><th>{store === "google_play" ? "Installs (worldwide, ≥)" : "Est. downloads (PK)"}</th><th>Released</th></tr></thead>
                 <tbody>{data.data.map((a: any) => {
                   const sub = Object.entries(a.ranks).filter(([k]) => k !== "overall_games").sort((x: any, y: any) => x[1] - y[1])[0] as [string, number] | undefined;
                   return (
                     <tr key={a.id}><td className="font-semibold">{a.ranks.overall_games ? `#${a.ranks.overall_games}` : "—"}</td><td><AppCell a={a} size={28} /></td>
                       <td className="text-xs">{a.primary_genre}</td><td className="text-xs">{sub ? `#${sub[1]}` : "—"}</td><td className="text-xs"><Stars v={a.rating} /></td>
-                      <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td><DownloadsCell m={a.downloads_lifetime} /></td><td className="text-xs">{fmtDate(a.release_date)}</td></tr>
+                      <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td>{store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td><td className="text-xs">{fmtDate(a.release_date)}</td></tr>
                   );
                 })}</tbody>
               </table>
@@ -109,6 +111,7 @@ export function Compare() {
   const option = useMemo(() => rankOption(series), [JSON.stringify(series)]);
   if (!ids.length) return <><PageHeader title="Competitor Comparison" /><Card><EmptyState title="Nothing to compare yet">Select 2–6 apps in the <Link to="/apps" className="text-brand-700 underline">App Explorer</Link> and click Compare.</EmptyState></Card></>;
   const rows: [string, (a: any) => React.ReactNode][] = [
+    ["Store", (a) => a.store === "google_play" ? "Google Play" : "Apple App Store"], ["Play installs (worldwide, ≥)", (a) => a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : "—"],
     ["Publisher", (a) => a.publisher?.name ?? "—"], ["Category", (a) => a.primary_genre], ["Rating", (a) => <Stars v={a.rating} />],
     ["Ratings count", (a) => fmtInt(a.rating_count)], ["Price", (a) => fmtPrice(a.price, a.currency)], ["Released", (a) => fmtDate(a.release_date)],
     ["Last update", (a) => fmtDate(a.current_version_date)], ["Version", (a) => a.current_version], ["Size", (a) => a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(0)} MB` : "—"],

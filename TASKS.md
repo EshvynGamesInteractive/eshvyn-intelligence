@@ -1,6 +1,6 @@
 # TASKS — Eshvyn Intelligence
 
-_Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MATRIX.json` (41 Completed · 10 Testing · 147 Awaiting Data Provider · 125 Not Started · 3 Blocked)._
+_Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MATRIX.json` (41 Completed · 25 Testing · 143 Awaiting Data Provider · 116 Not Started · 3 Blocked)._
 
 ## Milestone 1: REA research and foundation ✅
 - [x] REA tools discovered and run (5 browser-scenario captures: sensortower.com, app top charts, VGI, AppMagic, plus the earlier homepage). Evidence in `research/evidence/`
@@ -19,7 +19,7 @@ _Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MA
 - [x] **Daily scheduled collection**: in-process scheduler in the API (`app/scheduler.py`) runs at 09:15 local for US+PK (charts + full metadata re-snapshot), catches up on start, marks interrupted runs failed and retries them, and has a *Run now* button in Admin. It runs only while the API server is running.
   - launchd was tried first and **blocked by macOS privacy protection** (bash can't read `~/Desktop`; exit 126). The plist is kept in `infrastructure/` for use if the project moves out of Desktop or bash gets Desktop access
 - [ ] Widen coverage: add countries `in gb ae sa bd id tr` (≈ 54 requests per country)
-- [ ] Google Play: choose a licensed provider (42matters / AppFigures / AppTweak API). **Awaiting purchase approval**
+- [x] Google Play public charts, search/import, metadata, global install brackets, reviews, store-aware UI, daily collection and exports (free npm parser). Licensed country download/revenue estimates remain unavailable.
 - [ ] Publisher country: parse EU DSA trader info where available, plus a manual verification UI for Pakistani studios
 - [ ] Playwright e2e suite (manual browser verification was done this session; automation pending)
 
@@ -47,3 +47,15 @@ See `research/IMPLEMENTATION_TASKS.md`.
 - Apple's legacy RSS caps lists at 100. The newer Marketing Tools RSS returned 504 when tested.
 - Apple's reviews RSS returns no entries for some apps and countries (e.g. Roblox US). Shown as an empty state.
 - In-app purchase presence and developer country are not exposed by Apple's public APIs, so they're shown as Unknown.
+
+
+## Live search and self-service app tracking (2026-11-26)
+- [x] Unified live discovery for app/studio names, Android package IDs and validated app/developer links.
+- [x] Preserve live result order; stop losing imported apps behind a local name filter.
+- [x] Global live-search actions + actual publisher matches; Publisher Explorer live portfolio search.
+- [x] My Applications and Tracked Competitors with organization-scoped add/remove and refresh.
+- [x] Private owned-app daily-download CSV validation, preview, idempotent import and honest 30-day coverage.
+- [x] Latest estimates selected per app (previous global-latest batch lookup hid valid older app estimates).
+- [x] Public keyword research, suggestions, observed result positions/history; similar-app discovery.
+- [x] Browser verified: package search → Ludo King result → competitor add → list → untrack; old My Applications link redirects correctly.
+- [ ] Full product remains incomplete: the generated matrix preserves every unfinished feature. 66 routed features / 328 total; no blanket completion claims.

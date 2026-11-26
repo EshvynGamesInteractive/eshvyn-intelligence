@@ -1,10 +1,16 @@
 {
   "name": "eshvyn-intelligence",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:web": "npm run dev -w @eshvyn/web",
     "build:web": "npm run build -w @eshvyn/web",
     "test:web": "npm run test -w @eshvyn/web"
+  },
+  "dependencies": {
+    "google-play-scraper": "10.1.4"
   }
 }

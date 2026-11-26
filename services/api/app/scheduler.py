@@ -63,7 +63,7 @@ def is_due(db, now: Optional[dt.datetime] = None) -> bool:
     return now >= scheduled and not ran_today(db, now.date())
 
 
-def run_once(trigger: str = "scheduler", countries=None) -> None:
+def run_once(trigger: str = "scheduler", countries=None, store=None, category="GAME", chart="free") -> None:
     from app.ingest import full_refresh
 
     if not _lock.acquire(blocking=False):
@@ -75,7 +75,15 @@ def run_once(trigger: str = "scheduler", countries=None) -> None:
         s = get_settings()
         cc = countries or s.schedule_countries
         log.info("collection starting (%s): %s", trigger, cc)
-        full_refresh(db, countries=cc, trigger=trigger, progress=lambda name: state.update(step=name))
+        if store == "google_play":
+            from app.play_ingest import collect_play
+            from collectors.base import ProviderError
+            state.update(step="Collecting Google Play charts & listings")
+            job = collect_play(db, countries=cc, categories=[category], charts=[chart])
+            if job.error:
+                raise ProviderError(job.error)
+        else:
+            full_refresh(db, countries=cc, trigger=trigger, progress=lambda name: state.update(step=name))
         state["last_error"] = ""
         log.info("collection finished (%s)", trigger)
     except Exception as exc:  # keep the scheduler alive; error is visible in the UI

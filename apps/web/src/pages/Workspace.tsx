@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { ALL_FEATURES, findFeature } from "@eshvyn/shared";
@@ -103,6 +103,7 @@ export function FeatureStatus() {
   const { id = "" } = useParams();
   const f = findFeature(id);
   if (!f) return <EmptyState title="Unknown feature" />;
+  if (f.implemented && !f.route.startsWith("/feature/")) return <Navigate to={f.route} replace />;
   const siblings = ALL_FEATURES.filter((x) => x.group === f.group);
   const live = siblings.filter((x) => x.implemented);
   return (
@@ -110,7 +111,7 @@ export function FeatureStatus() {
       <PageHeader title={f.name} subtitle={f.group} actions={<StatusBadge s={f.status} />} />
       <Card className="space-y-3 p-5 text-sm">
         <p>
-          {f.status === "Awaiting Data Provider" && <>This feature is designed, but the data it needs is <b>not yet available from a lawful source we have access to</b>. Eshvyn shows nothing rather than fabricated numbers.</>}
+          {f.status === "Awaiting Data Provider" && <>This module still needs a data integration. Public app and publisher search is available now; private account metrics need your own report data or a supported connection. This is an implementation status, not a search error.</>}
           {f.status === "Not Started" && <>This feature is planned and is not implemented yet.</>}
           {f.status === "Blocked" && <>This feature is <b>blocked</b>: the required attribute is not exposed by any source we currently use.</>}
         </p>
@@ -121,6 +122,7 @@ export function FeatureStatus() {
         </dl>
         <p className="text-xs text-muted">Tracked in FEATURE_MATRIX.json and TASKS.md. See research/DATA_SOURCE_RESEARCH.md for sourcing options.</p>
       </Card>
+      <Card className="flex gap-3 p-4 text-sm"><Link to="/search" className="text-brand-700 underline">Search apps & publishers live</Link><Link to="/my-apps" className="text-brand-700 underline">My Applications & download imports</Link></Card>
       {live.length > 0 && (
         <Card className="p-4"><div className="mb-2 text-xs font-semibold text-muted">Available now in {f.group}</div>
           <div className="flex flex-wrap gap-2">{live.map((x) => <Link key={x.id} to={x.route} className="rounded-md border border-app px-2 py-1 text-xs hover:border-brand-500">{x.name}</Link>)}</div></Card>

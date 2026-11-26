@@ -10,7 +10,7 @@ import {
   AppIcon, Badge, Button, Card, CardHeader, Dialog, EmptyState, ErrorState, Kpi, MetricValue, Notice, ProvenanceBadge,
   Select, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@/components/ui";
-import { DownloadsCell, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 
 const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
 
@@ -29,6 +29,7 @@ export function AppDetail() {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (isLoading || !a) return <div className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-64" /></div>;
   const m = a.metrics;
+  const play = a.store === "google_play";
   return (
     <div className="space-y-4">
       <Card className="flex flex-wrap items-center gap-4 p-4">
@@ -38,25 +39,31 @@ export function AppDetail() {
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted">
             {a.publisher && <Link to={`/publishers/${a.publisher.id}`} className="text-brand-700 hover:underline">{a.publisher.name}</Link>}
             <span>·</span><span>{a.primary_genre}</span>{a.is_game && <Badge tone="violet">Game</Badge>}
-            <span>·</span><span>App Store ID {a.external_id}</span><span>·</span><span className="truncate">{a.bundle_id}</span>
+            <span>·</span><span>{play ? "Package" : "App Store ID"} {a.external_id}</span><span>·</span><span className="truncate">{a.bundle_id}</span>
           </div>
         </div>
         <div className="flex gap-2">
           <Button size="sm" onClick={() => setWlOpen(true)}><ListPlus size={14} />Watch</Button>
           <Button size="sm" onClick={() => refresh.mutate()} disabled={refresh.isPending}><RefreshCw size={14} className={refresh.isPending ? "animate-spin" : ""} />Refresh data</Button>
-          {a.store_url && <Button size="sm" asChild><a href={a.store_url} target="_blank" rel="noreferrer"><ExternalLink size={14} />App Store</a></Button>}
+          {a.store_url && <Button size="sm" asChild><a href={a.store_url} target="_blank" rel="noreferrer"><ExternalLink size={14} />{play ? "Google Play" : "App Store"}</a></Button>}
         </div>
       </Card>
 
+      {refresh.error && <ErrorState error={refresh.error} />}
+      {refresh.data?.jobs?.some((j: any) => j.error) && <Notice>{refresh.data.jobs.map((j: any) => j.error).filter(Boolean).join("; ")}</Notice>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="Rating" value={<Stars v={m.rating.value} />} provenance={m.rating.provenance} hint={`Metadata country: ${a.metadata_country.toUpperCase()}`} />
         <Kpi label="Ratings count" value={fmtInt(m.rating_count.value)} provenance={m.rating_count.provenance} />
         <Kpi label="Price" value={fmtPrice(m.price.value, a.currency)} provenance={m.price.provenance} />
-        <Kpi label="Est. downloads · lifetime (US)" value={<DownloadsCell m={m.downloads_lifetime} compact={false} />} provenance={m.downloads_lifetime.provenance}
+        {play ? <>
+          <Kpi label="Installs · worldwide lifetime (≥)" value={<PlayInstallsCell m={a.play_installs} />} provenance={a.play_installs.provenance} hint="Public install bracket, not exact downloads" />
+          <Kpi label="Downloads · last 30 days" value="Unavailable" provenance="unavailable" />
+          <Kpi label="Revenue" value="Unavailable" provenance="unavailable" />
+        </> : <>        <Kpi label="Est. downloads · lifetime (US)" value={<DownloadsCell m={m.downloads_lifetime} compact={false} />} provenance={m.downloads_lifetime.provenance}
           hint={m.downloads_lifetime.value ? `Range ${fmtInt(m.downloads_lifetime.lower)} – ${fmtInt(m.downloads_lifetime.upper)}` : undefined} />
         <Kpi label="Est. downloads · lifetime (PK)" value={<DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />}
           provenance={a.estimates_by_country?.pk?.downloads_lifetime?.provenance ?? "unavailable"} />
-        <Kpi label="Est. downloads · last 30d (US)" value={<DownloadsCell m={m.downloads_30d} compact={false} />} provenance={m.downloads_30d.provenance} />
+        <Kpi label="Est. downloads · last 30d (US)" value={<DownloadsCell m={m.downloads_30d} compact={false} />} provenance={m.downloads_30d.provenance} /></>}
       </div>
 
       <Tabs defaultValue="overview">
@@ -66,11 +73,12 @@ export function AppDetail() {
           <TabsTrigger value="reviews">Ratings & Reviews</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
           <TabsTrigger value="estimates">Estimates</TabsTrigger>
+          <TabsTrigger value="similar">Similar apps</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <CardHeader title="Description" subtitle={`Observed from Apple Lookup API · enriched ${fmtDateTime(a.enriched_at)}`} />
+            <CardHeader title="Description" subtitle={`Observed from ${play ? "Google Play public listing" : "Apple Lookup API"} · enriched ${fmtDateTime(a.enriched_at)}`} />
             <p className="max-h-80 overflow-y-auto whitespace-pre-line p-4 text-sm leading-relaxed">{a.description || "No description collected yet. Use Refresh data."}</p>
             {a.screenshots?.length > 0 && (
               <div className="flex gap-2 overflow-x-auto border-t border-app p-4">
@@ -83,9 +91,9 @@ export function AppDetail() {
               <CardHeader title="Release details" />
               <dl className="grid grid-cols-2 gap-x-3 gap-y-2 p-4 text-xs">
                 {[["Current version", a.current_version], ["Last updated", fmtDate(a.current_version_date)], ["Released", fmtDate(a.release_date)],
-                  ["Content rating", a.content_rating], ["Min iOS", a.min_os], ["Size", a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(1)} MB` : "—"],
+                  ["Content rating", a.content_rating], [play ? "Min Android" : "Min iOS", a.min_os], ["Size", a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(1)} MB` : "—"],
                   ["Languages", (a.languages ?? []).slice(0, 8).join(", ") || "—"], ["Genres", (a.genres ?? []).join(", ") || a.primary_genre],
-                  ["Publisher country", a.publisher?.country ?? "Unknown (not in Apple API)"], ["In-app purchases", "Unknown (not in Apple API)"]].map(([k, v]) => (
+                  ["Publisher country", a.publisher?.country ?? "Unknown"], ["In-app purchases", m.has_iap.value === null ? "Unknown" : m.has_iap.value ? "Yes" : "No"]].map(([k, v]) => (
                   <div key={k as string} className="contents"><dt className="text-muted">{k}</dt><dd className="font-medium">{v || "—"}</dd></div>
                 ))}
               </dl>
@@ -107,6 +115,7 @@ export function AppDetail() {
         <TabsContent value="rankings" className="mt-4"><RankTab appId={id!} presence={a.chart_presence} catName={catName} dark={dark} /></TabsContent>
         <TabsContent value="reviews" className="mt-4"><ReviewsTab appId={id!} dark={dark} /></TabsContent>
         <TabsContent value="versions" className="mt-4"><VersionsTab appId={id!} notes={a.release_notes} version={a.current_version} /></TabsContent>
+        <TabsContent value="similar" className="mt-4"><SimilarApps appId={id!} /></TabsContent>
         <TabsContent value="estimates" className="mt-4"><EstimatesTab appId={id!} /></TabsContent>
       </Tabs>
 
@@ -172,7 +181,7 @@ function ReviewsTab({ appId, dark }: { appId: string; dark: boolean }) {
               </li>
             ))}
           </ul>
-        ) : <EmptyState title="No reviews collected yet">Use “Refresh data” to pull the latest reviews. Apple’s public review feed returns no entries for some apps/countries; Eshvyn shows nothing rather than inferring reviews.</EmptyState>}
+        ) : <EmptyState title="No reviews collected yet">Use “Refresh data” to pull the latest reviews. Public review feeds may return no entries for some apps or countries.</EmptyState>}
         <div className="flex justify-end gap-2 border-t border-app p-2">
           <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
           <Button size="sm" disabled={!data || page * data.meta.page_size >= data.meta.total} onClick={() => setPage(page + 1)}>Next</Button>
@@ -203,6 +212,10 @@ function VersionsTab({ appId, notes, version }: { appId: string; notes: string; 
 function EstimatesTab({ appId }: { appId: string }) {
   const { data } = useQuery({ queryKey: ["estimates", appId], queryFn: () => api(`/apps/${appId}/estimates`) });
   if (!data) return <Skeleton className="h-40" />;
+  if (data.store === "google_play") return <Card className="p-4 space-y-3">
+    <h2 className="font-semibold">Google Play public installs</h2><PlayInstallsCell m={data.installs} />
+    <Notice>{data.meta.status}</Notice>
+  </Card>;
   const rows: [string, string, any][] = [];
   for (const cc of ["us", "pk"]) for (const metric of ["downloads_lifetime", "downloads_30d"]) rows.push([cc, metric, data.downloads[cc][metric]]);
   return (
@@ -229,4 +242,13 @@ function EstimatesTab({ appId }: { appId: string }) {
       </Card>
     </div>
   );
+}
+
+
+function SimilarApps({ appId }: { appId: string }) {
+  const load = useMutation({ mutationFn: () => post(`/aso/similar/${appId}`) });
+  return <Card className="space-y-3 p-4"><Button disabled={load.isPending} onClick={() => load.mutate()}>{load.isPending ? "Loading…" : "Find similar apps"}</Button>
+    {load.error && <ErrorState error={load.error} />}
+    {load.data && <><Notice>{load.data.meta.basis}</Notice><div className="grid gap-4 md:grid-cols-2">{load.data.data.map((a: any) => <AppCell key={a.id} a={a} />)}</div>{!load.data.data.length && <EmptyState title="No recommendations returned" />}</>}
+  </Card>;
 }

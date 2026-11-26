@@ -97,6 +97,7 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (o: boolean
     queryFn: () => api<Paged<AppRow>>("/apps", { params: { q, page_size: 8 } }),
     enabled: open && q.length >= 2,
   });
+  const publishers = useQuery({ queryKey: ["cmd-publishers", q], queryFn: () => api("/publishers", { params: { q, page_size: 5 } }), enabled: open && q.length >= 2 });
   const features = useMemo(() => NAVIGATION.flatMap((g) => g.items).filter((i) => !i.route.startsWith("http")), []);
   const go = (path: string) => { setOpen(false); setQ(""); nav(path); };
   if (!open) return null;
@@ -109,9 +110,14 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (o: boolean
           <kbd className="rounded border border-app px-1.5 text-[10px] text-muted">ESC</kbd>
         </div>
         <Command.List className="max-h-[60vh] overflow-y-auto p-2 text-sm">
+          {q.trim().length >= 2 && <Command.Group heading="Live store search">
+            <Command.Item value="live-store-search" onSelect={() => go(`/search?q=${encodeURIComponent(q.trim())}`)} className="cursor-pointer rounded-md px-3 py-3 font-medium text-brand-700 aria-selected:bg-brand-50">Search “{q}” live on Google Play →</Command.Item>
+            <Command.Item value="live-apple-search" onSelect={() => go(`/search?store=ios&q=${encodeURIComponent(q.trim())}`)} className="cursor-pointer rounded-md px-3 py-2 text-brand-700 aria-selected:bg-brand-50">Search Apple App Store →</Command.Item>
+          </Command.Group>}
+          {(publishers.data?.data ?? []).length > 0 && <Command.Group heading="Collected publishers">{publishers.data.data.map((p: any) => <Command.Item key={p.id} value={`publisher-${p.id}`} onSelect={() => go(`/publishers/${p.id}`)} className="cursor-pointer rounded-md px-3 py-2 aria-selected:bg-brand-50">{p.name}</Command.Item>)}</Command.Group>}
           <Command.Empty className="p-4 text-center text-muted">No results.</Command.Empty>
           {data && data.data.length > 0 && (
-            <Command.Group heading="Apps" className="text-xs text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1">
+            <Command.Group heading="Collected apps" className="text-xs text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1">
               {data.data.map((a) => (
                 <Command.Item key={a.id} value={`app-${a.id}`} onSelect={() => go(`/apps/${a.id}`)} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-current aria-selected:bg-brand-50 dark:aria-selected:bg-brand-500/10">
                   <AppIcon src={a.icon_url} name={a.name} size={22} />
@@ -188,7 +194,7 @@ export function Shell() {
           <div className="ml-auto" />
           <FetchDataButton />
           <button onClick={() => setCmd(true)} className="flex h-9 w-56 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-app bg-app px-3 text-sm text-muted hover:border-brand-500 cursor-pointer">
-            <Search size={14} /> <span className="hidden flex-1 truncate text-left lg:inline">Search apps & pages</span><span className="flex-1 text-left lg:hidden">Search</span>
+            <Search size={14} /> <span className="hidden flex-1 truncate text-left lg:inline">Search apps & studios</span><span className="flex-1 text-left lg:hidden">Search</span>
             <kbd className="rounded border border-app px-1 text-[10px]">⌘K</kbd>
           </button>
           <Notifications />

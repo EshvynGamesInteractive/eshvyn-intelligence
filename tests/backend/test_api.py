@@ -250,7 +250,7 @@ def test_fetch_button_endpoints(client, owner, monkeypatch):
     from app import scheduler
     from app.routers import collect
     calls = []
-    monkeypatch.setattr(collect, "_run", lambda: calls.append(1))
+    monkeypatch.setattr(collect, "_run", lambda *args: calls.append(1))
     r = client.post("/api/collect/refresh")
     assert r.status_code == 200 and calls == [1]
     st = client.get("/api/collect/status").json()

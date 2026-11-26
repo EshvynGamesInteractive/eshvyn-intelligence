@@ -171,6 +171,7 @@ class App(Base):
     last_seen: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     enriched_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
     publisher: Mapped[Optional[Publisher]] = relationship(back_populates="apps")
+    play_listing: Mapped[Optional["PlayListing"]] = relationship(back_populates="app", uselist=False, lazy="selectin", cascade="all, delete-orphan")
 
 
 class AppSnapshot(Base):
@@ -287,3 +288,49 @@ class SavedSearch(Base):
     route: Mapped[str] = mapped_column(String(200))
     query: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PlayListing(Base):
+    """Latest observed Play install bracket; global, never a country download estimate."""
+    __tablename__ = "play_listings"
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
+    installs: Mapped[str] = mapped_column(String(80), default="")
+    min_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    observed_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    app: Mapped[App] = relationship(back_populates="play_listing")
+
+
+class TrackedApp(Base):
+    __tablename__ = "tracked_apps"
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True)
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), default="own")
+    added_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    added_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    app: Mapped[App] = relationship()
+
+
+class OwnedDailyDownload(Base):
+    """User-imported owned-app daily downloads; private to the organization."""
+    __tablename__ = "owned_daily_downloads"
+    __table_args__ = (UniqueConstraint("org_id", "app_id", "day", "country"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date)
+    country: Mapped[str] = mapped_column(String(2))
+    downloads: Mapped[int] = mapped_column(BigInteger)
+    source: Mapped[str] = mapped_column(String(100))
+    imported_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class KeywordRank(Base):
+    __tablename__ = "keyword_ranks"
+    __table_args__ = (UniqueConstraint("term", "store", "country", "app_id", "captured_hour"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    term: Mapped[str] = mapped_column(String(200), index=True)
+    store: Mapped[str] = mapped_column(String(20))
+    country: Mapped[str] = mapped_column(String(2))
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    captured_hour: Mapped[dt.datetime] = mapped_column(DateTime, index=True)

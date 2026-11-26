@@ -1,5 +1,12 @@
+FROM node:22-bookworm-slim AS play-deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --workspaces=false --ignore-scripts
+
 FROM python:3.12-slim
 WORKDIR /app
+COPY --from=play-deps /usr/local/bin/node /usr/local/bin/node
+COPY --from=play-deps /app/node_modules /app/node_modules
 COPY services/api/requirements.txt /app/services/api/requirements.txt
 RUN pip install --no-cache-dir -r services/api/requirements.txt
 COPY services /app/services
