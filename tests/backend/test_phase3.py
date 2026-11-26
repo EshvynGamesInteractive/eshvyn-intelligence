@@ -338,3 +338,61 @@ def test_emerging_studios_and_model_monitoring(client, owner, db):
     s = client.get("/api/pakistan/emerging-studios").json()
     assert s["data"][0]["name"] == "Lahore Labs" and s["data"][0]["best_pk_rank"] == 3 and "not necessarily" in s["meta"]["caveat"]
     assert client.get("/api/admin/models").json()["data"] == []
+
+
+# ------------------------------------------------------------------ installs per day/7d/30d + revenue imports
+def test_play_install_counter_metrics(client, owner, db):
+    from app import tracking
+    a = _play_app(db, dict(ROW, maxInstalls=1_000_000))
+    _backdate(db, a.id, 10)
+    for days_ago, counter in ((9, 1_010_000), (1, 1_090_000)):
+        snap = AppSnapshot(app_id=a.id, country="pk", captured_on=dt.date.today() - dt.timedelta(days=days_ago),
+                           max_installs=counter)
+        db.add(snap)
+    db.commit()
+    tracking.refresh_apps(db, [a.id], play=FakePlay(dict(ROW, maxInstalls=1_100_000)))
+    m = client.get(f"/api/apps/{a.id}/history").json()["installs"]
+    assert m["counter"] == 1_100_000 and m["last_day"]["value"] == 10_000
+    assert m["last_7d"]["value"] == 90_000 and m["last_7d"]["complete"] is True      # from day -9 (closest ≥7 days old)
+    assert m["last_30d"]["complete"] is False and m["last_30d"]["days_covered"] == 10
+    assert m["daily"][1]["averaged_over_days"] == 8 and m["daily"][1]["installs"] == 10_000
+    assert m["provenance"] == "observed"
+    _track(client, a.id)
+    row = client.get("/api/my-apps", params={"kind": "competitor"}).json()["data"][0]
+    assert row["play_install_counter"]["last_7d"]["value"] == 90_000
+    csv_text = client.get("/api/my-apps/export").text
+    assert "observed_play_installs_7d" in csv_text.splitlines()[0] and ",90000," in csv_text
+
+
+def test_install_counter_decrease_is_not_negative(db):
+    from app import tracking
+    snaps = [AppSnapshot(app_id=1, country="pk", captured_on=dt.date(2026, 11, 1), max_installs=500),
+             AppSnapshot(app_id=1, country="pk", captured_on=dt.date(2026, 11, 2), max_installs=400)]
+    m = tracking.install_metrics(snaps)
+    assert m["last_day"]["value"] is None and m["last_7d"]["value"] is None
+
+
+def test_revenue_import_and_actuals_by_period(client, owner, db):
+    a = _play_app(db)
+    _track(client, a.id, "own")
+    rows = ["date,country,downloads,revenue,currency"]
+    start = dt.date.today() - dt.timedelta(days=40)
+    for i in range(40):
+        rows.append(f"{start + dt.timedelta(days=i)},ww,{100 + i},{(i + 1) * 1.5:.2f},USD")
+    body = {"csv": "\n".join(rows), "preview": True}
+    p = client.post(f"/api/my-apps/{a.id}/downloads/import", json=body).json()
+    assert p["revenue_rows"] == 40 and p["revenue_currencies"] == ["USD"]
+    client.post(f"/api/my-apps/{a.id}/downloads/import", json={**body, "preview": False})
+    bad = client.post(f"/api/my-apps/{a.id}/downloads/import",
+                      json={"csv": "date,country,downloads,revenue\n2026-01-01,ww,5,-3", "preview": True})
+    assert bad.status_code == 422
+    summary = client.get("/api/my-apps", params={"kind": "own"}).json()["data"][0]["actual_downloads_30d"][0]
+    assert summary["revenue_30d"] is not None and summary["revenue_currency"] == "USD"
+    months = client.get(f"/api/my-apps/{a.id}/actuals", params={"granularity": "month"}).json()
+    assert sum(m["downloads"] for m in months["data"]) == sum(100 + i for i in range(40))
+    weeks = client.get(f"/api/my-apps/{a.id}/actuals", params={"granularity": "week"}).json()["data"]
+    assert all("-W" in w["period"] for w in weeks)
+    days = client.get(f"/api/my-apps/{a.id}/actuals").json()["data"]
+    assert len(days) == 40 and days[0]["revenue"] == 1.5
+    other = _play_app(db, dict(ROW, appId="com.not.mine"))
+    assert client.get(f"/api/my-apps/{other.id}/actuals").status_code == 404

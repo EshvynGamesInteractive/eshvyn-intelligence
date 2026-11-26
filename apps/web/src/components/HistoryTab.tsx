@@ -6,7 +6,7 @@ import { useUi } from "@/lib/store";
 import { flag, fmtDate, fmtInt } from "@/lib/utils";
 import { Badge, Card, CardHeader, EmptyState, Notice, ProvenanceBadge, Select, Skeleton } from "@/components/ui";
 
-const METRICS: Record<string, string> = { rating_count: "Ratings count", min_installs: "Install bracket (Play, lower bound)", rating: "Rating" };
+const METRICS: Record<string, string> = { rating_count: "Ratings count", max_installs: "Install counter (Play)", min_installs: "Install bracket (Play, lower bound)", rating: "Rating" };
 
 /** Observed daily history: ratings count, install bracket, rating, change log, 7/30-day growth. */
 export function HistoryTab({ appId }: { appId: string }) {
@@ -59,5 +59,63 @@ export function HistoryTab({ appId }: { appId: string }) {
         </Card>
       </div>
     </div>
+  );
+}
+
+function windowText(w: any) {
+  if (!w || w.value === null || w.value === undefined) return <span className="text-sm font-normal italic text-muted">{w?.reason ?? "Not enough history"}</span>;
+  return <>{fmtInt(w.value)}{!w.complete && <span className="ml-1 text-xs font-normal text-muted">({w.days_covered}d so far)</span>}</>;
+}
+
+/** Google Play installs per day / 7d / 30d / month from the public page install counter. */
+export function InstallsPanel({ appId }: { appId: string }) {
+  const dark = useUi((s) => s.theme === "dark");
+  const { data } = useQuery({ queryKey: ["history", appId, 365], queryFn: () => api(`/apps/${appId}/history`, { params: { days: 365 } }) });
+  const m = data?.installs;
+  const option = useMemo(() => ({ tooltip: { trigger: "axis" }, grid: { left: 60, right: 16, top: 16, bottom: 28 }, xAxis: { type: "time" },
+    yAxis: { type: "value", axisLabel: { formatter: (v: number) => Intl.NumberFormat("en", { notation: "compact" }).format(v) } },
+    series: [{ name: "Installs/day", type: "bar", data: (m?.daily ?? []).filter((d: any) => d.installs !== null).map((d: any) => [d.date, d.installs]) }] }), [m]);
+  if (!data) return null;
+  if (!m) return null;
+  return (
+    <Card>
+      <CardHeader title="Installs (Google Play, worldwide)" subtitle={<>{m.source} <ProvenanceBadge p="observed" /></>} />
+      <div className="grid grid-cols-2 gap-3 p-4 md:grid-cols-4">
+        <div><div className="text-xs text-muted">Last day{m.last_day?.averaged_over_days ? ` (avg of ${m.last_day.averaged_over_days}d)` : ""}</div><div className="text-xl font-semibold">{m.last_day?.value !== null && m.last_day?.value !== undefined ? fmtInt(m.last_day.value) : <span className="text-sm font-normal italic text-muted">{m.last_day?.reason ?? "Not enough history"}</span>}</div></div>
+        <div><div className="text-xs text-muted">Last 7 days</div><div className="text-xl font-semibold">{windowText(m.last_7d)}</div></div>
+        <div><div className="text-xs text-muted">Last 30 days</div><div className="text-xl font-semibold">{windowText(m.last_30d)}</div></div>
+        <div><div className="text-xs text-muted">Lifetime counter</div><div className="text-xl font-semibold">{fmtInt(m.counter)}</div><div className="text-[11px] text-muted">as of {fmtDate(m.as_of)}</div></div>
+      </div>
+      {m.daily.length > 0 && <div className="px-3"><EChart option={option} height={200} dark={dark} /></div>}
+      {m.by_month.length > 0 && <table className="data-table mx-4 mb-2 text-xs"><thead><tr className="text-left text-muted"><th>Month</th><th className="text-right">Installs</th><th className="text-right">Days covered</th></tr></thead>
+        <tbody>{m.by_month.map((r: any) => <tr key={r.month}><td>{r.month}</td><td className="text-right">{fmtInt(r.installs)}</td><td className="text-right">{r.days_covered}</td></tr>)}</tbody></table>}
+      <p className="px-4 pb-4 text-[11px] text-muted">{m.note} Earlier months aren't available from free sources; history starts the first day Eshvyn collected this app.</p>
+    </Card>
+  );
+}
+
+/** First-party imported downloads/revenue by day / week / month (own apps only). */
+export function ActualsTab({ appId }: { appId: string }) {
+  const dark = useUi((s) => s.theme === "dark");
+  const [g, setG] = useState("month");
+  const { data, error } = useQuery({ queryKey: ["actuals", appId, g], queryFn: () => api(`/my-apps/${appId}/actuals`, { params: { granularity: g } }) });
+  const option = useMemo(() => ({ tooltip: { trigger: "axis" }, legend: { bottom: 0 }, grid: { left: 60, right: 60, top: 16, bottom: 40 },
+    xAxis: { type: "category", data: (data?.data ?? []).map((r: any) => r.period) },
+    yAxis: [{ type: "value", name: "Downloads" }, { type: "value", name: "Revenue" }],
+    series: [{ name: "Downloads", type: "bar", data: (data?.data ?? []).map((r: any) => r.downloads) },
+      { name: "Revenue", type: "line", yAxisIndex: 1, data: (data?.data ?? []).map((r: any) => r.revenue) }] }), [data]);
+  if (error) return <Notice>{String((error as any).message)}</Notice>;
+  return (
+    <Card>
+      <CardHeader title="Your actual downloads & revenue (imported)" subtitle={<>From your console exports <ProvenanceBadge p="first_party" /></>}
+        actions={<Select className="h-8 text-xs" value={g} onChange={(e) => setG(e.target.value)}><option value="day">Per day</option><option value="week">Per week</option><option value="month">Per month</option></Select>} />
+      {!data ? <Skeleton className="m-4 h-40" /> : !data.data.length ? <EmptyState title="No imported data yet">In My Applications, use “Import downloads” with columns date,country,downloads (optional revenue,currency). You can import past months from your console exports.</EmptyState> : <>
+        <div className="p-3"><EChart option={option} height={260} dark={dark} /></div>
+        <table className="data-table mx-4 mb-3 text-xs"><thead><tr className="text-left text-muted"><th>Period</th><th className="text-right">Downloads</th><th className="text-right">Revenue</th><th className="text-right">Days with data</th><th>Countries</th></tr></thead>
+          <tbody>{data.data.slice().reverse().map((r: any) => <tr key={r.period}><td>{r.period}</td><td className="text-right">{fmtInt(r.downloads)}</td>
+            <td className="text-right">{r.revenue !== null ? `${r.revenue.toLocaleString()} ${r.revenue_currency}` : r.revenue_currency === "mixed" ? "mixed currencies" : "—"}</td>
+            <td className="text-right">{r.days_with_data}</td><td>{r.countries.join(", ").toUpperCase()}</td></tr>)}</tbody></table>
+        <p className="px-4 pb-4 text-[11px] text-muted">{data.meta.note}</p></>}
+    </Card>
   );
 }

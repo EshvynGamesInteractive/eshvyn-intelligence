@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 import { TrackButtons } from "@/components/TrackButtons";
-import { HistoryTab } from "@/components/HistoryTab";
+import { ActualsTab, HistoryTab, InstallsPanel } from "@/components/HistoryTab";
 
 const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
 
@@ -69,10 +69,12 @@ export function AppDetail() {
         <Kpi label="Est. downloads · last 30d (US)" value={<DownloadsCell m={m.downloads_30d} compact={false} />} provenance={m.downloads_30d.provenance} /></>}
       </div>
 
+      {a.store === "google_play" && <InstallsPanel appId={id!} />}
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
+          {a.tracked_kind === "own" && <TabsTrigger value="actuals">Actuals (imported)</TabsTrigger>}
           <TabsTrigger value="rankings">Rankings</TabsTrigger>
           <TabsTrigger value="reviews">Ratings & Reviews</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
@@ -119,7 +121,8 @@ export function AppDetail() {
 
         <TabsContent value="rankings" className="mt-4"><RankTab appId={id!} presence={a.chart_presence} catName={catName} dark={dark} /></TabsContent>
         <TabsContent value="reviews" className="mt-4"><ReviewsTab appId={id!} dark={dark} /></TabsContent>
-        <TabsContent value="history" className="mt-4"><HistoryTab appId={id!} /></TabsContent>
+        <TabsContent value="history" className="mt-4 space-y-4"><HistoryTab appId={id!} /></TabsContent>
+        <TabsContent value="actuals" className="mt-4"><ActualsTab appId={id!} /></TabsContent>
         <TabsContent value="versions" className="mt-4"><VersionsTab appId={id!} notes={a.release_notes} version={a.current_version} /></TabsContent>
         <TabsContent value="similar" className="mt-4"><SimilarApps appId={id!} /></TabsContent>
         <TabsContent value="estimates" className="mt-4"><EstimatesTab appId={id!} /></TabsContent>

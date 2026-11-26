@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { fmtDate, fmtDateTime, fmtInt } from "@/lib/utils";
 import { AppCell, DownloadsCell, RankDelta, Stars } from "@/components/AppCells";
+import { InstallWindows } from "@/components/InstallCells";
 import { Badge, Card, CardHeader, EmptyState, ErrorState, Field, Kpi, Notice, PageHeader, Select, TableSkeleton } from "@/components/ui";
 
 export function Dashboard() {
@@ -24,7 +25,7 @@ export function Dashboard() {
         <CardHeader title="Tracked apps" subtitle={data?.meta.note} />
         {isLoading ? <TableSkeleton /> : !data.apps.length ? <EmptyState title="Nothing tracked yet">Use <Link className="text-brand-700 underline" to="/search">Live search</Link> to add your apps and competitors.</EmptyState> : (
           <table className="data-table w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Tracked as</th><th>Rating</th><th className="text-right">Ratings</th><th>+Ratings 7d</th><th>+Ratings 30d</th><th>Installs (Play)</th><th>Best chart rank</th><th>Est. downloads (iOS, US)</th><th>Actual downloads 30d</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Tracked as</th><th>Rating</th><th className="text-right">Ratings</th><th>+Ratings 7d</th><th>+Ratings 30d</th><th>Installs (Play)</th><th>Installs day / 7d / 30d</th><th>Best chart rank</th><th>Est. downloads (iOS, US)</th><th>Actual downloads 30d</th></tr></thead>
             <tbody>{data.apps.map((a: any) => {
               const o = a.observed;
               const act = a.actual_downloads_30d?.find((x: any) => x.value !== null);
@@ -36,7 +37,7 @@ export function Dashboard() {
                   <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td>
                   <td className="text-xs">{o.ratings_delta_7d === null ? <span className="text-muted">{o.history_days}d history</span> : `+${fmtInt(o.ratings_delta_7d)}`}</td>
                   <td className="text-xs">{o.ratings_delta_30d === null ? <span className="text-muted">—</span> : `+${fmtInt(o.ratings_delta_30d)}`}</td>
-                  <td className="text-xs">{o.install_bracket ?? <span className="text-muted">n/a</span>}</td>
+                  <td className="text-xs">{o.install_bracket ?? <span className="text-muted">n/a</span>}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>
                   <td className="text-xs">{o.best_rank ? <span>#{o.best_rank.rank} {o.best_rank.country.toUpperCase()} {o.best_rank.chart} <RankDelta change={o.best_rank.change} /></span> : <span className="text-muted">not charting</span>}</td>
                   <td>{a.store === "ios" ? <DownloadsCell m={a.downloads_lifetime} /> : <span className="text-xs text-muted">n/a for Play</span>}</td>
                   <td className="text-xs">{act ? <b>{fmtInt(act.value)} <span className="font-normal text-muted">imported</span></b> : <span className="text-muted">{a.tracked_kind === "own" ? "import CSV" : "not public"}</span>}</td>

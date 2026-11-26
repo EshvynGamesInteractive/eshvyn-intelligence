@@ -3,15 +3,15 @@
   "status_counts": {
     "Completed": 87,
     "Not Started": 19,
-    "Testing": 21,
-    "Awaiting Data Provider": 181,
+    "Testing": 22,
+    "Awaiting Data Provider": 180,
     "Blocked": 20
   },
   "bucket_counts": {
     "working_verified": 87,
     "implementable_public": 19,
-    "working_needs_verification": 21,
-    "requires_external": 181,
+    "working_needs_verification": 22,
+    "requires_external": 180,
     "redefined_or_unsupported": 20
   },
   "bucket_definitions": {
@@ -555,12 +555,12 @@
       "id": "store-intelligence.download-growth",
       "group": "Store Intelligence",
       "name": "Download Growth",
-      "route": "/feature/store-intelligence.download-growth",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-      "note": "",
-      "bucket": "requires_external"
+      "route": "/apps",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day",
+      "bucket": "working_needs_verification"
     },
     {
       "id": "store-intelligence.revenue-growth",

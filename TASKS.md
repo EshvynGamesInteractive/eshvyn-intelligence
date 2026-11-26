@@ -96,3 +96,12 @@ Evidence: 58 backend tests + 4 live-provider tests (`ESHVYN_LIVE=1`) + 13 fronte
 1. After 2+ daily runs: verify Breakouts / Trending / alert firing on real changes, then promote them in `tools/gen_feature_matrix.py`
 2. Build Custom Market Segments (saved filter + chart-share view) and Organic Visibility (keyword position summary per app)
 3. Add Playwright e2e for the core journey
+
+
+## Installs, revenue and history (2026-11-26, later)
+- [x] Google Play **installs per day / 7d / 30d / month** for any app (own or competitor) from the public page install counter (`maxInstalls`), stored daily. Partial windows are labelled; decreases are never shown as negative installs. Counters started 2026-11-26, so day/7d/30d values appear after the next daily run
+- [x] Own apps: CSV import accepts optional `revenue,currency`; **Actuals** tab shows downloads and revenue per day / ISO week / month for any past period you import
+- [x] Install and revenue columns in My Apps, Competitors, Dashboard and exports
+- [ ] Competitor revenue: not published by any free source → requires a licensed provider (not implemented, not estimated)
+- [ ] Publisher country: Google Play's public data returned no developer address for every sampled app; Apple's API has none → remains Blocked
+- [ ] Months before Eshvyn started collecting: not available from free public sources (stores don't publish history); own apps can import past console exports

@@ -87,6 +87,7 @@ def upsert(db, row, country, category=None, full=False):
             db.add(listing)
         listing.installs = row.get("installs") or ""
         listing.min_installs = row.get("minInstalls")
+        listing.max_installs = row.get("maxInstalls")
         listing.observed_at = utcnow()
         snap = db.scalar(select(AppSnapshot).where(AppSnapshot.app_id == a.id, AppSnapshot.country == country,
                                                    AppSnapshot.captured_on == dt.date.today()))
@@ -97,6 +98,7 @@ def upsert(db, row, country, category=None, full=False):
         snap.rating, snap.rating_count, snap.price = a.rating, a.rating_count, a.price
         snap.version_date, snap.release_notes = a.current_version_date, a.release_notes or ""
         snap.min_installs, snap.installs = row.get("minInstalls"), row.get("installs") or ""
+        snap.max_installs = row.get("maxInstalls")
     return a
 
 

@@ -8,6 +8,7 @@ import { LiveSearch } from "@/components/LiveSearch";
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 import { Button, Card, Dialog, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select, TableSkeleton } from "@/components/ui";
 import { fmtInt } from "@/lib/utils";
+import { InstallWindows } from "@/components/InstallCells";
 
 export function MyApps({ kind = "own" }: { kind?: string }) {
   const qc = useQueryClient();
@@ -50,9 +51,9 @@ export function MyApps({ kind = "own" }: { kind?: string }) {
     {refresh.error && <ErrorState error={refresh.error} />}
     <Card className="overflow-x-auto">
       {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title={own ? "Add your first app" : "Track your first competitor"}>Use live search above, then choose “My app” or “Competitor”.</EmptyState> :
-        <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th></th><th>App</th><th>Rating</th><th>Lifetime installs / estimate</th><th>{own ? "Actual downloads · last 30 complete days" : "30-day downloads"}</th><th>Actions</th></tr></thead>
-          <tbody>{data.data.map((a: any) => <tr key={a.id}><td><input type="checkbox" aria-label={`Select ${a.name}`} checked={sel.includes(a.id)} onChange={(e) => setSel(e.target.checked ? [...sel, a.id].slice(0, 6) : sel.filter((x) => x !== a.id))} /></td><td><AppCell a={a} /></td><td><Stars v={a.rating} /></td><td>{a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td>
-            <td className="text-xs">{own ? a.actual_downloads_30d.length ? a.actual_downloads_30d.map((m: any) => <div key={m.country}>{m.country.toUpperCase()}: {m.value !== null ? <b>{fmtInt(m.value)} · imported actuals</b> : <>{fmtInt(m.observed_total)} across {m.days_covered}/30 imported days (incomplete)</>}</div>) : "Import your console daily downloads to see actuals" : <DownloadsCell m={a.downloads_30d} />}</td>
+        <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th></th><th>App</th><th>Rating</th><th>Lifetime installs / estimate</th><th>Installs day / 7d / 30d</th><th>{own ? "Actual downloads · last 30 complete days" : "30-day downloads"}</th><th>Actions</th></tr></thead>
+          <tbody>{data.data.map((a: any) => <tr key={a.id}><td><input type="checkbox" aria-label={`Select ${a.name}`} checked={sel.includes(a.id)} onChange={(e) => setSel(e.target.checked ? [...sel, a.id].slice(0, 6) : sel.filter((x) => x !== a.id))} /></td><td><AppCell a={a} /></td><td><Stars v={a.rating} /></td><td>{a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>
+            <td className="text-xs">{own ? a.actual_downloads_30d.length ? a.actual_downloads_30d.map((m: any) => <div key={m.country}>{m.country.toUpperCase()}: {m.value !== null ? <><b>{fmtInt(m.value)} · imported actuals</b>{m.revenue_30d !== null && m.revenue_30d !== undefined ? <> · revenue {m.revenue_30d.toLocaleString()} {m.revenue_currency}</> : null}</> : <>{fmtInt(m.observed_total)} across {m.days_covered}/30 imported days (incomplete)</>}</div>) : "Import your console daily downloads to see actuals" : <DownloadsCell m={a.downloads_30d} />}</td>
             <td><div className="flex flex-wrap gap-1"><Button size="sm" disabled={refresh.isPending} onClick={() => refresh.mutate(a.id)}>{refresh.isPending && refresh.variables === a.id ? "Refreshing…" : "Refresh"}</Button>
               {own && <Button size="sm" onClick={() => setImportApp(a)}>Import downloads</Button>}
               <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate(a.id)}>Untrack</Button></div></td></tr>)}</tbody>
@@ -72,7 +73,7 @@ function DownloadImport({ app, close }: { app: any; close: () => void }) {
   const save = useMutation({ mutationFn: () => post(`/my-apps/${app.id}/downloads/import`, { csv, source, preview: false }), onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-apps"] }); close(); } });
   return <Dialog open onOpenChange={(open) => !open && close()} title={`Import daily downloads · ${app.name}`}>
     <div className="space-y-3 text-sm">
-      <p>Use your own daily download report, normalized to <code>date,country,downloads</code>. One row per completed date/country. Use <code>ww</code> for worldwide. Include zero-download days; missing dates stay missing.</p>
+      <p>Use your own daily report, normalized to <code>date,country,downloads</code> with optional <code>revenue,currency</code> columns (e.g. <code>2026-10-01,ww,1520,12.40,USD</code>). One row per completed date/country; past months are fine. Use <code>ww</code> for worldwide. Include zero days; missing dates stay missing. Re-importing a day replaces it.</p>
       <Field label="Source"><Input value={source} onChange={(e) => { setSource(e.target.value); preview.reset(); }} /></Field>
       <input type="file" accept=".csv,text/csv" aria-label="Download CSV file" onChange={async (e) => {
         const f = e.target.files?.[0]; if (!f) return;

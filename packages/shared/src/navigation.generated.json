@@ -547,12 +547,12 @@
     "id": "store-intelligence.download-growth",
     "group": "Store Intelligence",
     "name": "Download Growth",
-    "route": "/feature/store-intelligence.download-growth",
-    "implemented": false,
-    "status": "Awaiting Data Provider",
-    "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-    "note": "",
-    "bucket": "requires_external"
+    "route": "/apps",
+    "implemented": true,
+    "status": "Testing",
+    "data_provider": "public store observations",
+    "note": "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day",
+    "bucket": "working_needs_verification"
    },
    {
     "id": "store-intelligence.revenue-growth",

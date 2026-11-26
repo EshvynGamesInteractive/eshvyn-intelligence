@@ -293,6 +293,8 @@ UPDATES = {
     "Game Update Monitoring": ("/dashboard", "Redefined: observed version changes of tracked games (change feed + new-version alerts)", OBS),
     "Estimation Model Monitoring": ("/admin/models", "Model versions, estimate counts by store country, confidence, validation status", ""),
     "Saved Reports": ("/reports", "Redefined: printable competitor report (Print → Save as PDF) from live data; not stored", OBS),
+    "Download Growth": ("/apps", "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day", OBS),
+    "Publisher Countries": None,
     "MCP Server": ("/settings", "services/mcp stdio server (11 tools) using an Eshvyn API key", ""),
 }
 # Features that need something we don't have (keys, accounts, licensed data, analysts). Kept visible.
@@ -350,7 +352,7 @@ for gname, rows in G.items():
         if name in PUBLIC_ROUTES:
             route, note = PUBLIC_ROUTES[name]
             status, provider = TEST, "public store observations"
-        if name in UPDATES:
+        if name in UPDATES and UPDATES[name]:
             route, note, provider = UPDATES[name]
             status = TEST
         if name in EXTERNAL or (gname in EXTERNAL_GROUPS and name not in UPDATES):

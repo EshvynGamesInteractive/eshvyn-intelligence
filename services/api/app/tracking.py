@@ -104,9 +104,10 @@ def history(db: Session, app_id: int, days: int = 365) -> dict:
     series: Dict[str, list] = defaultdict(list)
     for s in snaps:
         series[s.country].append({"date": s.captured_on.isoformat(), "rating": s.rating, "rating_count": s.rating_count,
-                                  "min_installs": s.min_installs, "installs": s.installs, "version": s.version,
+                                  "min_installs": s.min_installs, "installs": s.installs, "max_installs": s.max_installs, "version": s.version,
                                   "price": s.price})
-    return {"series": dict(series), "changes": changes(snaps), "metrics": growth(snaps)}
+    return {"series": dict(series), "changes": changes(snaps), "metrics": growth(snaps),
+            "installs": install_metrics(snaps)}
 
 
 def changes(snaps: List[AppSnapshot]) -> List[dict]:
@@ -177,4 +178,79 @@ def rank_moves(db: Session, app_ids: List[int], hours_back: int = 24 * 7) -> Dic
         out[app_id].append({"store": store, "country": cc, "category_id": cat, "chart": chart, "rank": now_r,
                             "previous_rank": old[-1] if old else None,
                             "change": (old[-1] - now_r) if old else None, "captured_at": now_h.isoformat()})
+    return out
+
+
+# ------------------------------------------------------------------ Google Play install counter
+def install_points(snaps: List[AppSnapshot]) -> List[tuple]:
+    """(date, counter) per day; the counter is worldwide so take the max across storefront snapshots."""
+    by_day: Dict[dt.date, int] = {}
+    for s in snaps:
+        if s.max_installs:
+            by_day[s.captured_on] = max(by_day.get(s.captured_on, 0), s.max_installs)
+    return sorted(by_day.items())
+
+
+def install_metrics(snaps: List[AppSnapshot]) -> Optional[dict]:
+    """Observed installs from Google Play's public page counter (maxInstalls): per day / 7 / 30 days / month.
+
+    Each figure reports the days it actually covers. Gaps between collections are averaged per day and flagged.
+    Negative changes (Google corrections) are reported as unavailable, never as negative installs.
+    """
+    pts = install_points(snaps)
+    if not pts:
+        return None
+    daily = []
+    for (d0, c0), (d1, c1) in zip(pts, pts[1:]):
+        gap = (d1 - d0).days or 1
+        delta = c1 - c0
+        daily.append({"date": d1.isoformat(), "installs": round(delta / gap) if delta >= 0 else None,
+                      "averaged_over_days": gap if gap > 1 else None})
+    end_d, end_c = pts[-1]
+
+    def window(days: int) -> dict:
+        older = [p for p in pts if (end_d - p[0]).days >= days]
+        start = older[-1] if older else pts[0]
+        span = (end_d - start[0]).days
+        if span == 0:
+            return {"value": None, "days_covered": 0, "complete": False,
+                    "reason": "Needs a second daily snapshot (collected automatically every day)"}
+        delta = end_c - start[1]
+        return {"value": delta if delta >= 0 else None, "days_covered": span, "complete": span >= days,
+                "reason": None if span >= days else f"Only {span} of {days} days collected so far"}
+    months: Dict[str, dict] = {}
+    for i, (d, c) in enumerate(pts):
+        key = d.strftime("%Y-%m")
+        prev = pts[i - 1] if i else None
+        m = months.setdefault(key, {"month": key, "installs": 0, "days_covered": 0})
+        if prev:
+            delta = c - prev[1]
+            gap = (d - prev[0]).days
+            if delta >= 0:
+                m["installs"] += delta
+                m["days_covered"] += gap
+    last = daily[-1] if daily else None
+    return {"counter": end_c, "as_of": end_d.isoformat(),
+            "last_day": {"value": last["installs"], "date": last["date"], "averaged_over_days": last["averaged_over_days"]}
+            if last else {"value": None, "reason": "Needs a second daily snapshot"},
+            "last_7d": window(7), "last_30d": window(30), "daily": daily,
+            "by_month": [m for m in months.values() if m["days_covered"]],
+            "provenance": "observed", "source": "Google Play public page install counter (maxInstalls), worldwide",
+            "note": "Google doesn't document this counter; it is worldwide (not per country) and can lag by a day or two."}
+
+
+def install_metrics_for(db: Session, app_ids: List[int], days: int = 400) -> Dict[int, dict]:
+    if not app_ids:
+        return {}
+    since = dt.date.today() - dt.timedelta(days=days)
+    grouped: Dict[int, List[AppSnapshot]] = defaultdict(list)
+    for s in db.scalars(select(AppSnapshot).where(AppSnapshot.app_id.in_(app_ids), AppSnapshot.captured_on >= since,
+                                                  AppSnapshot.max_installs.isnot(None))):
+        grouped[s.app_id].append(s)
+    out = {}
+    for app_id, snaps in grouped.items():
+        m = install_metrics(snaps)
+        if m:
+            m = {k: v for k, v in m.items() if k != "daily"}
+            out[app_id] = m
     return out

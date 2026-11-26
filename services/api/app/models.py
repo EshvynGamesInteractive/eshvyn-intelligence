@@ -193,6 +193,8 @@ class AppSnapshot(Base):
     # Google Play public install bracket observed that day (worldwide lifetime lower bound)
     min_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     installs: Mapped[str] = mapped_column(String(80), default="")
+    # Google Play page install counter ("maxInstalls"): precise worldwide lifetime count served publicly on the page
+    max_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
 
 
 class RankSnapshot(Base):
@@ -299,6 +301,7 @@ class PlayListing(Base):
     app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
     installs: Mapped[str] = mapped_column(String(80), default="")
     min_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    max_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     observed_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     app: Mapped[App] = relationship(back_populates="play_listing")
 
@@ -323,6 +326,8 @@ class OwnedDailyDownload(Base):
     day: Mapped[dt.date] = mapped_column(Date)
     country: Mapped[str] = mapped_column(String(2))
     downloads: Mapped[int] = mapped_column(BigInteger)
+    revenue: Mapped[Optional[float]] = mapped_column(Float, nullable=True)   # optional, from the user's own console export
+    currency: Mapped[str] = mapped_column(String(3), default="")
     source: Mapped[str] = mapped_column(String(100))
     imported_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 

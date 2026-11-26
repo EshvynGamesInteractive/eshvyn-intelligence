@@ -30,13 +30,21 @@ def download_summary(db, org_id, app_ids):
     rows = db.scalars(select(OwnedDailyDownload).where(OwnedDailyDownload.org_id == org_id,
                       OwnedDailyDownload.app_id.in_(app_ids), OwnedDailyDownload.day.between(start, end)))
     for r in rows:
-        item = out.setdefault(r.app_id, {}).setdefault(r.country, {"sum": 0, "days": set()})
+        item = out.setdefault(r.app_id, {}).setdefault(r.country, {"sum": 0, "days": set(), "revenue": 0.0,
+                                                                   "revenue_days": set(), "currency": set()})
         item["sum"] += r.downloads
         item["days"].add(r.day)
+        if r.revenue is not None:
+            item["revenue"] += r.revenue
+            item["revenue_days"].add(r.day)
+            item["currency"].add(r.currency)
     return {app_id: [{"country": cc, "value": v["sum"] if len(v["days"]) == 30 else None,
                      "observed_total": v["sum"], "days_covered": len(v["days"]), "days_required": 30,
                      "provenance": "first_party", "source": "user_import", "from": str(start), "to": str(end),
-                     "reason": f"{len(v['days'])}/30 daily rows imported. Missing days are not treated as zero."}
+                     "reason": f"{len(v['days'])}/30 daily rows imported. Missing days are not treated as zero.",
+                     "revenue_30d": round(v["revenue"], 2) if len(v["revenue_days"]) == 30 and len(v["currency"]) == 1 else None,
+                     "revenue_currency": next(iter(v["currency"])) if len(v["currency"]) == 1 else "",
+                     "revenue_days_covered": len(v["revenue_days"])}
                     for cc, v in countries.items()] for app_id, countries in out.items()}
 
 
@@ -47,8 +55,10 @@ def list_apps(kind: str = Query("own", pattern="^(own|competitor)$"), user: User
     ids = [t.app_id for t in tracked]
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids) if kind == "own" else {}
+    inst = tracking.install_metrics_for(db, ids)
     return {"data": [{**app_row(t.app, est=est.get(t.app_id)), "tracked_kind": t.kind,
-                      "actual_downloads_30d": actual.get(t.app_id, []), "added_at": t.added_at.isoformat()}
+                      "actual_downloads_30d": actual.get(t.app_id, []), "play_install_counter": inst.get(t.app_id),
+                      "added_at": t.added_at.isoformat()}
                      for t in tracked],
             "meta": {"kind": kind, "note": "Public app tracking does not connect or verify a developer account."}}
 
@@ -85,6 +95,7 @@ def untrack(app_id: int, user: User = Depends(require_role("member")), db: Sessi
 class ImportIn(BaseModel):
     csv: str = Field(min_length=1, max_length=1000000)
     source: str = Field(default="Google Play Console export", min_length=3, max_length=100)
+    currency: str = Field(default="USD", pattern="^[A-Za-z]{3}$")
     preview: bool = True
 
 
@@ -95,7 +106,9 @@ def import_downloads(app_id: int, body: ImportIn, user: User = Depends(require_r
         raise HTTPException(404, "Add this app to My Applications first.")
     reader = csv.DictReader(io.StringIO(body.csv.lstrip("\ufeff")))
     if not reader.fieldnames or not {"date", "country", "downloads"}.issubset(reader.fieldnames):
-        raise HTTPException(422, "CSV needs date,country,downloads headers. Use YYYY-MM-DD, two-letter country (or ww), and a non-negative integer.")
+        raise HTTPException(422, "CSV needs date,country,downloads headers (optional: revenue,currency). Use YYYY-MM-DD, two-letter country (or ww), a non-negative integer, and revenue as a non-negative number.")
+    has_rev = "revenue" in reader.fieldnames
+    has_cur = "currency" in reader.fieldnames
     parsed, seen = [], set()
     for i, r in enumerate(reader, 2):
         if i > 10001:
@@ -109,26 +122,39 @@ def import_downloads(app_id: int, body: ImportIn, user: User = Depends(require_r
             downloads = int(value)
             if downloads > 10**12 or day >= dt.date.today() or (day, cc) in seen:
                 raise ValueError()
+            revenue, currency = None, ""
+            if has_rev and (r.get("revenue") or "").strip() != "":
+                rv = r["revenue"].strip().replace(",", "")
+                if not re.fullmatch(r"\d+(\.\d{1,4})?", rv):
+                    raise ValueError()
+                revenue = float(rv)
+                currency = (r.get("currency") or "").strip().upper() if has_cur else body.currency.upper()
+                if not re.fullmatch(r"[A-Z]{3}", currency):
+                    raise ValueError()
         except (ValueError, TypeError, AttributeError):
             raise HTTPException(422, f"Invalid or duplicate row {i}. Use completed past dates, a country code and non-negative downloads.")
         seen.add((day, cc))
-        parsed.append((day, cc, downloads))
+        parsed.append((day, cc, downloads, revenue, currency))
     if not parsed:
         raise HTTPException(422, "CSV has no data rows.")
-    summary = {"rows": len(parsed), "countries": sorted({cc for _, cc, _ in parsed}),
-               "from": str(min(d for d, _, _ in parsed)), "to": str(max(d for d, _, _ in parsed)),
-               "total": sum(n for _, _, n in parsed), "source": body.source}
+    revs = [(rv, cur) for *_, rv, cur in parsed if rv is not None]
+    summary = {"rows": len(parsed), "countries": sorted({p[1] for p in parsed}),
+               "from": str(min(p[0] for p in parsed)), "to": str(max(p[0] for p in parsed)),
+               "total": sum(p[2] for p in parsed), "source": body.source,
+               "revenue_rows": len(revs), "revenue_total": round(sum(r for r, _ in revs), 2) if revs else None,
+               "revenue_currencies": sorted({c for _, c in revs})}
     if body.preview:
         return {"preview": True, **summary}
-    for day, cc, value in parsed:
+    for day, cc, value, revenue, currency in parsed:
         row = db.scalar(select(OwnedDailyDownload).where(OwnedDailyDownload.org_id == user.org_id,
                         OwnedDailyDownload.app_id == app_id, OwnedDailyDownload.day == day, OwnedDailyDownload.country == cc))
         if not row:
             row = OwnedDailyDownload(org_id=user.org_id, app_id=app_id, day=day, country=cc,
                                      downloads=value, source=body.source)
             db.add(row)
-        else:
-            row.downloads, row.source, row.imported_at = value, body.source, utcnow()
+        row.downloads, row.source, row.imported_at = value, body.source, utcnow()
+        if revenue is not None:  # a re-import without revenue keeps previously imported revenue
+            row.revenue, row.currency = revenue, currency
     db.add(AuditLog(org_id=user.org_id, user_id=user.id, action="downloads.import", target=str(app_id), meta=summary))
     db.commit()
     return {"preview": False, **summary}
@@ -177,7 +203,9 @@ EXPORT_COLUMNS = ["app_id", "tracked_as", "store", "store_id", "name", "publishe
                   "observed_rating", "observed_ratings_count", "observed_install_bracket", "observed_ratings_delta_7d",
                   "observed_ratings_delta_30d", "observed_best_rank_now", "observed_last_version", "observed_last_update",
                   "estimated_lifetime_downloads_us", "estimate_low", "estimate_high", "estimate_confidence",
-                  "estimate_model", "actual_downloads_30d_imported", "actual_days_covered", "actual_source"]
+                  "estimate_model", "observed_play_installs_last_day", "observed_play_installs_7d",
+                  "observed_play_installs_30d", "observed_play_install_counter", "actual_downloads_30d_imported",
+                  "actual_days_covered", "actual_revenue_30d_imported", "actual_revenue_currency", "actual_source"]
 
 
 def _export_rows(db, user, kind):
@@ -187,6 +215,7 @@ def _export_rows(db, user, kind):
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids)
     moves = tracking.rank_moves(db, ids)
+    inst = tracking.install_metrics_for(db, ids)
     for t in tracked:
         a = t.app
         g = tracking.growth(list(a_snaps(db, a.id)))
@@ -199,7 +228,13 @@ def _export_rows(db, user, kind):
                a.rating, a.rating_count, listing.installs if listing else "", gm.get("ratings_delta_7d"),
                gm.get("ratings_delta_30d"), best, a.current_version, a.current_version_date,
                e.get("value"), e.get("lower"), e.get("upper"), e.get("confidence"), e.get("model_version"),
-               act["value"] if act else None, act["days_covered"] if act else None, "user_import" if act else ""]
+               (inst.get(a.id) or {}).get("last_day", {}).get("value"), (inst.get(a.id) or {}).get("last_7d", {}).get("value")
+               if (inst.get(a.id) or {}).get("last_7d", {}).get("complete") else None,
+               (inst.get(a.id) or {}).get("last_30d", {}).get("value") if (inst.get(a.id) or {}).get("last_30d", {}).get("complete") else None,
+               (inst.get(a.id) or {}).get("counter"),
+               act["value"] if act else None, act["days_covered"] if act else None,
+               act.get("revenue_30d") if act else None, act.get("revenue_currency") if act else "",
+               "user_import" if act else ""]
 
 
 def a_snaps(db, app_id):
@@ -240,3 +275,45 @@ def export(kind: Optional[str] = Query(None, pattern="^(own|competitor)$"),
     out.seek(0)
     return StreamingResponse(out, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                              headers={"Content-Disposition": f'attachment; filename="{name}.xlsx"'})
+
+
+@router.get("/{app_id:int}/actuals")
+def actuals(app_id: int, granularity: str = Query("day", pattern="^(day|week|month)$"), country: Optional[str] = None,
+            user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Your imported first-party downloads/revenue by day, ISO week or month (any past period you imported)."""
+    own = db.get(TrackedApp, (user.org_id, app_id))
+    if not own or own.kind != "own":
+        raise HTTPException(404, "Add this app to My Applications first.")
+    q = select(OwnedDailyDownload).where(OwnedDailyDownload.org_id == user.org_id, OwnedDailyDownload.app_id == app_id)
+    if country:
+        q = q.where(OwnedDailyDownload.country == country.lower())
+    rows = list(db.scalars(q.order_by(OwnedDailyDownload.day)))
+    buckets: dict = {}
+    for r in rows:
+        if granularity == "day":
+            key = r.day.isoformat()
+        elif granularity == "week":
+            y, w, _ = r.day.isocalendar()
+            key = f"{y}-W{w:02d}"
+        else:
+            key = r.day.strftime("%Y-%m")
+        b = buckets.setdefault(key, {"period": key, "downloads": 0, "revenue": 0.0, "days": set(), "revenue_days": set(),
+                                     "currencies": set(), "countries": set()})
+        b["downloads"] += r.downloads
+        b["days"].add(r.day)
+        b["countries"].add(r.country)
+        if r.revenue is not None:
+            b["revenue"] += r.revenue
+            b["revenue_days"].add(r.day)
+            b["currencies"].add(r.currency)
+    out = []
+    for b in buckets.values():
+        cur = b["currencies"]
+        out.append({"period": b["period"], "downloads": b["downloads"], "days_with_data": len(b["days"]),
+                    "revenue": round(b["revenue"], 2) if b["revenue_days"] and len(cur) == 1 else None,
+                    "revenue_currency": next(iter(cur)) if len(cur) == 1 else ("mixed" if cur else ""),
+                    "revenue_days": len(b["revenue_days"]), "countries": sorted(b["countries"])})
+    return {"data": out, "meta": {"granularity": granularity, "rows": len(rows),
+            "first_day": rows[0].day.isoformat() if rows else None, "last_day": rows[-1].day.isoformat() if rows else None,
+            "provenance": "first_party", "note": "Only days you imported are counted; missing days are not zero-filled. "
+            "If countries overlap with a 'ww' total, filter by country to avoid double counting."}}

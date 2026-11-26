@@ -32,6 +32,7 @@ def executive(user: User = Depends(current_user), db: Session = Depends(get_db))
     moves = tracking.rank_moves(db, ids)
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids)
+    inst = tracking.install_metrics_for(db, ids)
     rows, change_feed = [], []
     for app_id, a in apps.items():
         g = tracking.growth(snaps[app_id])
@@ -43,7 +44,7 @@ def executive(user: User = Depends(current_user), db: Session = Depends(get_db))
                                   "history_days": gm.get("days_of_history", 0),
                                   "install_bracket": a.play_listing.installs if getattr(a, "play_listing", None) else None,
                                   "best_rank": best[0] if best else None},
-                     "actual_downloads_30d": actual.get(app_id, [])})
+                     "actual_downloads_30d": actual.get(app_id, []), "play_install_counter": inst.get(app_id)})
         for c in tracking.changes(snaps[app_id])[:5]:
             change_feed.append({**c, "app_id": app_id, "app": a.name, "tracked_kind": kinds[app_id]})
     change_feed.sort(key=lambda c: c["date"], reverse=True)
