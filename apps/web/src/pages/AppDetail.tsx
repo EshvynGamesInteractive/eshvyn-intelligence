@@ -11,6 +11,8 @@ import {
   Select, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@/components/ui";
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
+import { TrackButtons } from "@/components/TrackButtons";
+import { HistoryTab } from "@/components/HistoryTab";
 
 const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
 
@@ -43,6 +45,7 @@ export function AppDetail() {
           </div>
         </div>
         <div className="flex gap-2">
+          <TrackButtons appId={a.id} kind={a.tracked_kind} />
           <Button size="sm" onClick={() => setWlOpen(true)}><ListPlus size={14} />Watch</Button>
           <Button size="sm" onClick={() => refresh.mutate()} disabled={refresh.isPending}><RefreshCw size={14} className={refresh.isPending ? "animate-spin" : ""} />Refresh data</Button>
           {a.store_url && <Button size="sm" asChild><a href={a.store_url} target="_blank" rel="noreferrer"><ExternalLink size={14} />{play ? "Google Play" : "App Store"}</a></Button>}
@@ -69,6 +72,7 @@ export function AppDetail() {
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
           <TabsTrigger value="rankings">Rankings</TabsTrigger>
           <TabsTrigger value="reviews">Ratings & Reviews</TabsTrigger>
           <TabsTrigger value="versions">Versions</TabsTrigger>
@@ -114,6 +118,7 @@ export function AppDetail() {
 
         <TabsContent value="rankings" className="mt-4"><RankTab appId={id!} presence={a.chart_presence} catName={catName} dark={dark} /></TabsContent>
         <TabsContent value="reviews" className="mt-4"><ReviewsTab appId={id!} dark={dark} /></TabsContent>
+        <TabsContent value="history" className="mt-4"><HistoryTab appId={id!} /></TabsContent>
         <TabsContent value="versions" className="mt-4"><VersionsTab appId={id!} notes={a.release_notes} version={a.current_version} /></TabsContent>
         <TabsContent value="similar" className="mt-4"><SimilarApps appId={id!} /></TabsContent>
         <TabsContent value="estimates" className="mt-4"><EstimatesTab appId={id!} /></TabsContent>

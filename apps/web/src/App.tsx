@@ -3,7 +3,11 @@ import { useAuth } from "@/lib/auth";
 import { Shell } from "@/components/layout/Shell";
 import { Skeleton } from "@/components/ui";
 import { ForgotPassword, Login, Register, ResetPassword } from "@/pages/Login";
-import { ASO } from "@/pages/ASO";
+import { ASO, TrackedKeywords } from "@/pages/ASO";
+import { Dashboard, Market } from "@/pages/Dashboard";
+import { Alerts } from "@/pages/Alerts";
+import { GameIQ } from "@/pages/GameIQ";
+import { Steam, SteamGame } from "@/pages/Steam";
 import { Discovery } from "@/pages/Discovery";
 import { MyApps } from "@/pages/MyApps";
 import { Overview } from "@/pages/Overview";
@@ -35,6 +39,13 @@ export default function App() {
         <Route index element={<Overview />} />
         <Route path="charts" element={<Charts />} />
         <Route path="aso" element={<ASO />} />
+        <Route path="aso/tracking" element={<TrackedKeywords />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="market" element={<Market />} />
+        <Route path="alerts" element={<Alerts />} />
+        <Route path="game-iq" element={<GameIQ />} />
+        <Route path="steam" element={<Steam />} />
+        <Route path="steam/:id" element={<SteamGame />} />
         <Route path="search" element={<Discovery />} />
         <Route path="my-apps" element={<MyApps />} />
         <Route path="competitors" element={<MyApps kind="competitor" />} />

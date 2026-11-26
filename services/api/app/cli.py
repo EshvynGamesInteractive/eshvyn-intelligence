@@ -39,7 +39,8 @@ def main() -> None:
     args = p.parse_args()
 
     if engine.dialect.name == "sqlite":
-        Base.metadata.create_all(engine)
+        from app.db_migrate import reconcile_sqlite
+        reconcile_sqlite()
     db = SessionLocal()
     try:
         seed_reference(db)

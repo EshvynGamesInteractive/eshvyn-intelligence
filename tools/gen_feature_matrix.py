@@ -244,6 +244,68 @@ PUBLIC_ROUTES = {
     "Game Comparison": ("/compare", "Select games in Explorer, then compare public metrics and rank history"),
 }
 
+# Features implemented in the 2026-11-26 phase-3 build (route, note, data provider, status).
+# Status stays TEST until verified in the running app; VERIFIED_P3 promotes browser-verified ones.
+OBS = "public store observations"
+UPDATES = {
+    "Executive Dashboard": ("/dashboard", "Tracked apps: observed growth, install brackets, chart ranks, change feed, imported actuals", OBS),
+    "Alerts": ("/alerts", "Rules on observed data (rank moves, rating, versions, install brackets, ratings growth, keyword moves); in-app + optional Slack webhook", OBS),
+    "Notifications": ("/alerts", "Redefined: in-app alert notifications with unread count (email needs SMTP)", OBS),
+    "Breakout Apps": ("/market", "New chart entries or 10+ place climbs within 7 days (observed charts)", OBS),
+    "Category Performance": ("/market", "Redefined: share of observed chart positions by genre/publisher, not downloads", OBS),
+    "Keyword Rankings": ("/aso/tracking", "Saved keywords re-checked daily; my best observed position + change", OBS),
+    "Keyword Ranking History": ("/aso/tracking", "Position history chart for my apps and competitors per tracked keyword", OBS),
+    "Competitor Keywords": ("/aso/tracking", "Best competitor position per tracked keyword", OBS),
+    "Keyword Gap Analysis": ("/aso/tracking", "Tracked keywords where competitors appear and my apps don't", OBS),
+    "Metadata Optimization": ("/aso/tracking", "Tracked-keyword coverage in title/description of my apps", OBS),
+    "Description Analysis": ("/aso/tracking", "Keyword mentions, density and top terms from the public description", OBS),
+    "ASO Recommendations": ("/aso/tracking", "Redefined: rule-based coverage suggestions (keyword missing from listing); not algorithm predictions", OBS),
+    "Game Overview": ("/game-iq", "Game IQ rules-v1 explorer, performance, concepts, taxonomy", OBS),
+    "Game Explorer": ("/game-iq", "Filter collected games by auto-tags (AND), store, charting country, exclude puzzle", OBS),
+    "Game Taxonomy": ("/game-iq?tab=taxonomy", "Original taxonomy with phrase lists and tagged-game counts", OBS),
+    "Gameplay Mechanics": ("/game-iq?tab=performance", "Mechanic tags with chart demand/supply ratio and examples", OBS),
+    "Game Themes": ("/game-iq?tab=performance", "Theme dimension of performance table", OBS),
+    "Monetization Models": ("/game-iq?tab=performance", "Redefined: ads/IAP/premium mentioned in public listing text", OBS),
+    "Multiplayer Classification": ("/game-iq?tab=performance", "Mode dimension: online multiplayer / offline / single-player from listing text", OBS),
+    "Subgenre Performance": ("/game-iq?tab=performance", "Chart presence vs supply per tag (heuristic)", OBS),
+    "Genre Performance": ("/market", "Genre share of observed chart positions", OBS),
+    "Market Saturation": ("/game-iq?tab=performance", "Redefined: supply share of collected games per tag vs chart share", OBS),
+    "Game Opportunity Finder": ("/game-iq?tab=concepts", "Evidence-ranked mechanic×theme concepts (non-puzzle), ≥2 charting examples each", OBS),
+    "Steam Intelligence": ("/steam", "Live Steam search, details, concurrent players, positive reviews, price/discount history", "steam_public"),
+    "PC Game Explorer": ("/steam", "Search Steam by name/app ID/link and track games", "steam_public"),
+    "Current Game Prices": ("/steam", "Price and discount from Steam store API", "steam_public"),
+    "Historical Pricing": ("/steam", "Daily snapshots of price/discount for tracked games", "steam_public"),
+    "Discounts": ("/steam", "Current discount percent", "steam_public"),
+    "Reviews (Steam)": ("/steam", "Positive recommendations (review summary when available)", "steam_public"),
+    "Player Counts": ("/steam", "Concurrent players at collection time, daily history", "steam_public"),
+    "Concurrent Players": ("/steam", "Steam Web API GetNumberOfCurrentPlayers (no key)", "steam_public"),
+    "Fastest Growing Games": ("/market?country=pk", "Breakouts in PK charts (observed)", OBS),
+    "Trending Game Mechanics": ("/game-iq?tab=performance", "Mechanic chart presence in PK (demand/supply)", OBS),
+    "Market Opportunity Finder": ("/game-iq?tab=concepts", "Concept list from PK charts", OBS),
+    "Six-Month Production Roadmap": ("/game-iq?tab=concepts", "Redefined: up to 30 evidence-ranked non-puzzle concepts slotted across 6 months; not AI-generated", OBS),
+}
+# Honest redefinitions of metrics no free/public source provides (kept visible, not hidden).
+REDEFINE = {
+    "Game Sales Estimates": "Steam does not publish unit sales; Eshvyn will not fabricate them. Needs a licensed dataset.",
+    "Premium Revenue Estimates": "Not public; needs licensed data or the developer's own Steamworks reports.",
+    "Estimated Wishlists": "Wishlist counts are private to the developer (Steamworks).",
+    "Wishlist Growth": "Wishlist counts are private to the developer (Steamworks).",
+    "Wishlist Conversion": "Requires private Steamworks data.",
+    "Followers": "Community follower counts are not exposed by an official public API.",
+    "Average Playtime": "Not published by official public endpoints without per-user data.",
+    "Keyword Traffic": "Stores don't publish search volume; Apple Search Ads popularity needs an advertiser account.",
+    "Keyword Difficulty": "No public ground truth; any score would be invented. Needs Apple Search Ads data.",
+    "Keyword Download Estimates": "Requires search volume + conversion ground truth (not public).",
+    "Core Gameplay Loops": "Not reliably inferable from listing text; needs human gameplay review.",
+    "Meta Gameplay": "Not reliably inferable from listing text; needs human gameplay review.",
+    "Camera Perspective": "Needs screenshot/video analysis or human review.",
+    "Art Styles": "Needs screenshot analysis (vision model) or human review.",
+    "Progression Systems": "Needs gameplay review.",
+    "Product Models": "Needs gameplay review.",
+}
+# Verified in the running app (browser) on 2026-11-26 phase 3 AND covered by tests.
+VERIFIED_P3 = set()
+
 items, groups = [], []
 for gname, rows in G.items():
     g = {"id": slug(gname), "name": gname, "items": []}
@@ -251,21 +313,50 @@ for gname, rows in G.items():
         if name in PUBLIC_ROUTES:
             route, note = PUBLIC_ROUTES[name]
             status, provider = TEST, "public store observations"
+        if name in UPDATES:
+            route, note, provider = UPDATES[name]
+            status = TEST
+        if name in REDEFINE:
+            route, status, note = None, BLOCK, "Redefined: " + REDEFINE[name]
         fid = f"{slug(gname)}.{slug(name)}"
         item = {"id": fid, "group": gname, "name": name, "route": route or f"/feature/{fid}", "implemented": bool(route),
-                "status": DONE if (route and name in VERIFIED) else status, "data_provider": provider, "note": note}
+                "status": DONE if (route and (name in VERIFIED or name in VERIFIED_P3)) else status,
+                "data_provider": provider, "note": note}
+        item["bucket"] = {DONE: "working_verified", TEST: "working_needs_verification", AWAIT: "requires_external",
+                          BLOCK: "redefined_or_unsupported"}.get(item["status"], "implementable_public")
         g["items"].append(item)
         items.append(item)
     groups.append(g)
 
-counts = {}
+counts, buckets = {}, {}
 for i in items:
     counts[i["status"]] = counts.get(i["status"], 0) + 1
+    buckets[i["bucket"]] = buckets.get(i["bucket"], 0) + 1
 
 (ROOT / "FEATURE_MATRIX.json").write_text(json.dumps(
-    {"generated_by": "tools/gen_feature_matrix.py", "status_counts": counts, "total": len(items), "features": items},
+    {"generated_by": "tools/gen_feature_matrix.py", "status_counts": counts, "bucket_counts": buckets,
+     "bucket_definitions": {"working_verified": "Implemented, tested, and verified in the running app",
+                            "working_needs_verification": "Implemented with tests; not yet browser-verified end to end",
+                            "implementable_public": "Not built yet; possible with free public/local data",
+                            "requires_external": "Needs an external account, dataset, panel or paid provider",
+                            "redefined_or_unsupported": "Claim not supportable with available data; honest definition in note"},
+     "total": len(items), "features": items},
     indent=2))
 out = ROOT / "packages/shared/src/navigation.generated.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(groups, indent=1))
-print(len(items), counts)
+TITLES = {"working_verified": "Working and verified", "working_needs_verification": "Working, needs end-to-end verification",
+          "implementable_public": "Implementable with public/local data (not built yet)",
+          "requires_external": "Requires an external account, dataset or paid provider",
+          "redefined_or_unsupported": "Redefined / unsupported claims"}
+lines = ["# Feature audit", "", "Generated by `tools/gen_feature_matrix.py`; source of truth is `FEATURE_MATRIX.json`.", "",
+         "| Bucket | Count |", "|---|---|"] + [f"| {TITLES[b]} | {buckets.get(b, 0)} |" for b in TITLES] + [""]
+for b, title in TITLES.items():
+    lines += [f"## {title}", ""]
+    for i in items:
+        if i["bucket"] == b:
+            lines.append(f"- **{i['group']} / {i['name']}**{(' `' + i['route'] + '`') if i['implemented'] else ''}: {i['note'] or i['data_provider'] or '—'}")
+    lines.append("")
+(ROOT / "docs").mkdir(exist_ok=True)
+(ROOT / "docs" / "FEATURE_AUDIT.md").write_text("\n".join(lines))
+print(len(items), counts, buckets)

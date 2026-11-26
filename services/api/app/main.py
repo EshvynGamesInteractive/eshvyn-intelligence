@@ -10,7 +10,7 @@ from app import scheduler
 from app.config import get_settings
 from app.db import Base, SessionLocal, engine
 from app.reference import seed_reference
-from app.routers import admin, apps, auth, charts, collect, publishers, workspace, discovery, my_apps, aso
+from app.routers import admin, apps, auth, charts, collect, publishers, workspace, discovery, my_apps, aso, alerts, dashboard, gameiq, steam
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -18,7 +18,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 def _init_db() -> None:
     # Native dev convenience; production runs `alembic upgrade head` before start.
     if engine.dialect.name == "sqlite":
-        Base.metadata.create_all(engine)
+        from app.db_migrate import reconcile_sqlite
+        reconcile_sqlite()
     db = SessionLocal()
     try:
         seed_reference(db)
@@ -42,7 +43,7 @@ def create_app(create_tables: bool = True) -> FastAPI:
                               "observed, estimated, first_party, licensed, synthetic_demo or unavailable.")
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
-    for r in (auth, apps, charts, publishers, workspace, admin, collect, discovery, my_apps, aso):
+    for r in (auth, apps, charts, publishers, workspace, admin, collect, discovery, my_apps, aso, alerts, dashboard, gameiq, steam):
         app.include_router(r.router)
 
     @app.get("/api/health", tags=["meta"])

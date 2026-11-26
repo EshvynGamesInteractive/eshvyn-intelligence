@@ -190,6 +190,9 @@ class AppSnapshot(Base):
     price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     name: Mapped[str] = mapped_column(String(300), default="")
     source_key: Mapped[str] = mapped_column(String(60), default="apple_itunes_lookup")
+    # Google Play public install bracket observed that day (worldwide lifetime lower bound)
+    min_installs: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    installs: Mapped[str] = mapped_column(String(80), default="")
 
 
 class RankSnapshot(Base):
@@ -334,3 +337,115 @@ class KeywordRank(Base):
     app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), index=True)
     position: Mapped[int] = mapped_column(Integer)
     captured_hour: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+
+
+# ---------------------------------------------------------------- ASO tracking
+class TrackedKeyword(Base):
+    __tablename__ = "tracked_keywords"
+    __table_args__ = (UniqueConstraint("org_id", "term", "store", "country"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    term: Mapped[str] = mapped_column(String(200))
+    store: Mapped[str] = mapped_column(String(20))
+    country: Mapped[str] = mapped_column(String(2))
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    last_checked_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+
+
+# ---------------------------------------------------------------- alerts
+class AlertRule(Base):
+    __tablename__ = "alert_rules"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(String(200))
+    metric: Mapped[str] = mapped_column(String(40))  # rank_move|rating_below|new_version|installs_bracket_up|ratings_growth|keyword_move
+    threshold: Mapped[float] = mapped_column(Float, default=0)
+    app_id: Mapped[Optional[int]] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), nullable=True)  # null = all tracked
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    last_evaluated_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("org_id", "dedupe_key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    rule_id: Mapped[Optional[int]] = mapped_column(ForeignKey("alert_rules.id", ondelete="SET NULL"), nullable=True)
+    app_id: Mapped[Optional[int]] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), nullable=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(Text, default="")
+    evidence: Mapped[dict] = mapped_column(JSON, default=dict)
+    dedupe_key: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    read_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+    delivered: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class OrgSettings(Base):
+    __tablename__ = "org_settings"
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True)
+    slack_webhook_url: Mapped[str] = mapped_column(String(500), default="")
+
+
+# ---------------------------------------------------------------- Game IQ (rule-based, transparent)
+class AppTag(Base):
+    __tablename__ = "app_tags"
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
+    tag: Mapped[str] = mapped_column(String(60), primary_key=True)
+    scheme: Mapped[str] = mapped_column(String(30))  # mechanic|theme|art_style|monetization|mode|camera
+    matched_terms: Mapped[list] = mapped_column(JSON, default=list)
+    method: Mapped[str] = mapped_column(String(40), default="rules-v1")
+    tagged_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+# ---------------------------------------------------------------- Steam (free official endpoints)
+class SteamGame(Base):
+    __tablename__ = "steam_games"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appid: Mapped[int] = mapped_column(Integer, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(300), index=True)
+    developers: Mapped[list] = mapped_column(JSON, default=list)
+    publishers: Mapped[list] = mapped_column(JSON, default=list)
+    genres: Mapped[list] = mapped_column(JSON, default=list)
+    categories: Mapped[list] = mapped_column(JSON, default=list)
+    release_date: Mapped[str] = mapped_column(String(40), default="")
+    coming_soon: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_free: Mapped[bool] = mapped_column(Boolean, default=False)
+    price_final: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="")
+    discount_pct: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    header_image: Mapped[str] = mapped_column(String(500), default="")
+    short_description: Mapped[str] = mapped_column(Text, default="")
+    review_total: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    review_positive: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    review_score_desc: Mapped[str] = mapped_column(String(60), default="")
+    current_players: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    enriched_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+    first_seen: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class SteamSnapshot(Base):
+    __tablename__ = "steam_snapshots"
+    __table_args__ = (UniqueConstraint("game_id", "captured_on"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("steam_games.id", ondelete="CASCADE"), index=True)
+    captured_on: Mapped[dt.date] = mapped_column(Date)
+    current_players: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    review_total: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    review_positive: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    price_final: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    discount_pct: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+
+
+class TrackedSteamGame(Base):
+    __tablename__ = "tracked_steam_games"
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("steam_games.id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), default="competitor")
+    added_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    game: Mapped[SteamGame] = relationship()

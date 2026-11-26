@@ -314,5 +314,21 @@ def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger
         enrich_apps(db, country=cc, only_missing=False)
     step("Computing download estimates")
     compute_download_estimates(db)
+    # Tracked apps are refreshed even when they are not in any chart.
+    from app import alerts, gameiq, tracking
+    from app.routers.aso import refresh_keywords
+    from app.routers.steam import refresh_all_tracked
+    step("Refreshing tracked apps (both stores)")
+    tracked = tracking.refresh_tracked(db)
+    step("Checking tracked keywords")
+    refresh_keywords(db)
+    step("Refreshing tracked Steam games")
+    refresh_all_tracked(db)
+    step("Tagging games (Game IQ rules)")
+    gameiq.tag_apps(db, only_untagged=True)
+    step("Evaluating alerts")
+    alerts.evaluate_all(db)
+    if tracked["failed"]:
+        log.warning("tracked refresh issues: %s", tracked["failed"][:5])
     if play_job.error:
         raise ProviderError("Google Play collection incomplete: " + play_job.error[:400])

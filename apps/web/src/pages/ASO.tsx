@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { EChart, rankOption } from "@eshvyn/charts";
+import { useUi } from "@/lib/store";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, post } from "@/lib/api";
-import { AppCell, Stars } from "@/components/AppCells";
-import { Button, Card, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select } from "@/components/ui";
+import { AppCell, RankDelta, Stars } from "@/components/AppCells";
+import { Button, Card, CardHeader, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select } from "@/components/ui";
 import { fmtDateTime } from "@/lib/utils";
 
 export function ASO() {
@@ -30,5 +32,67 @@ export function ASO() {
       <Card className="overflow-x-auto"><h2 className="p-3 font-semibold">Recorded keyword positions · {selected?.term}</h2><table className="data-table w-full text-sm"><thead><tr className="text-left"><th>Captured</th><th>App</th><th>Position</th></tr></thead><tbody>{(history.data?.data ?? []).map((r: any) => <tr key={r.captured_at+r.app_id}><td>{fmtDateTime(r.captured_at)}</td><td><Link to={`/apps/${r.app_id}`} className="hover:underline">{r.name}</Link></td><td>#{r.position}</td></tr>)}</tbody></table></Card>
     </>}
     <Notice>History begins when you run a keyword search. Search volume, keyword downloads and difficulty scores need additional evidence and are not inferred from result positions.</Notice>
+  </div>;
+}
+
+export function TrackedKeywords() {
+  const qc = useQueryClient();
+  const [term, setTerm] = useState("");
+  const [store, setStore] = useState("google_play");
+  const [country, setCountry] = useState("pk");
+  const [selected, setSelected] = useState<number | null>(null);
+  const [metaApp, setMetaApp] = useState("");
+  const dark = useUi((s) => s.theme === "dark");
+  const list = useQuery({ queryKey: ["tracked-keywords"], queryFn: () => api("/aso/keywords") });
+  const gap = useQuery({ queryKey: ["keyword-gap"], queryFn: () => api("/aso/gap") });
+  const mine = useQuery({ queryKey: ["my-apps", "own"], queryFn: () => api("/my-apps", { params: { kind: "own" } }) });
+  const inv = () => { qc.invalidateQueries({ queryKey: ["tracked-keywords"] }); qc.invalidateQueries({ queryKey: ["keyword-gap"] }); qc.invalidateQueries({ queryKey: ["kw-hist"] }); };
+  const add = useMutation({ mutationFn: () => post("/aso/keywords", { term, store, country }), onSuccess: () => { setTerm(""); inv(); } });
+  const remove = useMutation({ mutationFn: (id: number) => api(`/aso/keywords/${id}`, { method: "DELETE" }), onSuccess: inv });
+  const refresh = useMutation({ mutationFn: () => post("/aso/keywords/refresh"), onSuccess: inv });
+  const hist = useQuery({ queryKey: ["kw-hist", selected], queryFn: () => api(`/aso/keywords/${selected}/history`), enabled: !!selected });
+  const meta = useQuery({ queryKey: ["aso-meta", metaApp, list.data?.data.length], queryFn: () => api(`/aso/metadata/${metaApp}`), enabled: !!metaApp });
+  const option = useMemo(() => rankOption((hist.data?.series ?? []).map((s: any) => ({ name: `${s.name}${s.kind === "own" ? " (mine)" : ""}`,
+    points: s.points.map((p: any) => [p.t + "Z", p.position]) }))), [hist.data]);
+  return <div className="space-y-4">
+    <PageHeader title="Keyword Tracking" subtitle="Save keywords; Eshvyn re-checks observed search positions daily for your apps and competitors"
+      actions={<Button size="sm" disabled={refresh.isPending || !list.data?.data.length} onClick={() => refresh.mutate()}>{refresh.isPending ? "Checking…" : "Check all now"}</Button>} />
+    <Card className="p-3"><form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
+      <Field label="Keyword"><Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="e.g. car parking" /></Field>
+      <Field label="Store"><Select value={store} onChange={(e) => setStore(e.target.value)}><option value="google_play">Google Play</option><option value="ios">App Store</option></Select></Field>
+      <Field label="Country"><Select value={country} onChange={(e) => setCountry(e.target.value)}>{["pk","us","in","gb","ae","sa"].map((cc) => <option key={cc} value={cc}>{cc.toUpperCase()}</option>)}</Select></Field>
+      <Button variant="primary" disabled={add.isPending || term.trim().length < 2}>Track keyword</Button>
+    </form></Card>
+    {[add.error, refresh.error, remove.error].filter(Boolean).map((e, i) => <ErrorState key={i} error={e} />)}
+    {refresh.data && <Notice>Checked {refresh.data.checked} keyword(s){refresh.data.failed.length ? `; ${refresh.data.failed.length} failed: ${refresh.data.failed[0]}` : ""}.</Notice>}
+    <Card className="overflow-x-auto">
+      {!list.data?.data.length ? <EmptyState title="No tracked keywords yet">Track a keyword, then “Check all now”. Daily checks run automatically with Fetch data.</EmptyState> :
+      <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th>Keyword</th><th>Store</th><th>My best position</th><th>Change</th><th>Best competitor</th><th>Results seen</th><th>Last checked</th><th></th></tr></thead>
+        <tbody>{list.data.data.map((k: any) => <tr key={k.id} className={selected === k.id ? "bg-brand-50 dark:bg-brand-500/10" : ""}>
+          <td><button className="font-medium hover:underline cursor-pointer" onClick={() => setSelected(k.id)}>{k.term}</button></td>
+          <td className="text-xs">{k.store === "google_play" ? "Play" : "iOS"} · {k.country.toUpperCase()}</td>
+          <td>{k.my_best_position ? <b>#{k.my_best_position}</b> : <span className="text-xs text-muted">not in top {k.results_observed || "results"}</span>}{k.my_best_app && <div className="text-xs text-muted">{k.my_best_app}</div>}</td>
+          <td><RankDelta change={k.my_change} /></td>
+          <td className="text-xs">{k.competitor_best_position ? `#${k.competitor_best_position} ${k.competitor_best_app}` : "—"}</td>
+          <td className="text-xs">{k.results_observed}</td>
+          <td className="text-xs">{k.last_checked_at ? fmtDateTime(k.last_checked_at) : "never"}{k.last_error && <div className="text-red-600">{k.last_error.slice(0, 80)}</div>}</td>
+          <td><Button size="sm" variant="ghost" onClick={() => remove.mutate(k.id)}>Remove</Button></td></tr>)}</tbody></table>}
+    </Card>
+    {selected && <Card><CardHeader title={`Position history · ${hist.data?.term ?? ""}`} subtitle="Your tracked apps and competitors only" />
+      <div className="p-3">{hist.data?.series.length ? <EChart option={option} height={280} dark={dark} /> : <EmptyState title="None of your tracked apps appeared in observed results yet" />}</div></Card>}
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card><CardHeader title="Keyword gaps" subtitle="Competitors appear, your apps don't" />
+        <ul className="space-y-1 p-4 text-sm">{(gap.data?.gaps ?? []).map((k: any) => <li key={k.id}><b>{k.term}</b> <span className="text-xs text-muted">{k.competitor_best_app} at #{k.competitor_best_position}</span></li>)}
+          {!gap.data?.gaps.length && <li className="text-xs text-muted">No gaps found among tracked keywords.</li>}</ul></Card>
+      <Card><CardHeader title="Listing keyword coverage" subtitle="Is each tracked keyword in your title/description?" actions={
+        <Select className="h-8 text-xs" value={metaApp} onChange={(e) => setMetaApp(e.target.value)}><option value="">Choose my app…</option>{(mine.data?.data ?? []).map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>} />
+        {meta.data ? <div className="p-4 text-xs">
+          <table className="data-table w-full"><thead><tr className="text-left text-muted"><th>Keyword</th><th>In title</th><th>Description mentions</th><th>Density</th></tr></thead>
+            <tbody>{meta.data.keywords.map((k: any) => <tr key={k.term}><td>{k.term}</td><td>{k.in_title ? "✓" : "—"}</td><td>{k.description_mentions}</td><td>{k.density_pct}%</td></tr>)}</tbody></table>
+          <p className="mt-2 text-muted">Top description terms: {meta.data.top_description_terms.slice(0, 15).join(", ")}</p>
+          {meta.data.recommendations.map((r: string) => <p key={r}>• {r}</p>)}
+        </div> : <p className="p-4 text-xs text-muted">{mine.data?.data.length ? "Pick one of your apps." : "Add your apps in My Applications first."}</p>}</Card>
+    </div>
+    <Notice>Positions are the observed order of public search results that Eshvyn fetched (about the top 20, unpersonalised). Search volume and difficulty aren't published by the stores and aren't invented here.</Notice>
   </div>;
 }

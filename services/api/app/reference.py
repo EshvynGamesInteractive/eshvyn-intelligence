@@ -68,6 +68,11 @@ def seed_reference(db: Session) -> None:
             ds.name, ds.notes, ds.terms_url = info.name, info.notes, info.terms_url
             if ds.status in ("active", "awaiting_provider"):
                 ds.status = info.status
+    known = {i.key for i in all_provider_infos()} | {"eshvyn_estimation"}
+    for ds in db.query(DataSource).all():
+        if ds.key not in known and ds.status in ("active", "awaiting_provider"):
+            ds.status = "disabled"
+            ds.notes = (ds.notes + " " if ds.notes else "") + "(Retired: superseded by another provider entry.)"
     for key, enabled, desc in FEATURE_FLAGS:
         if not db.get(FeatureFlag, key):
             db.add(FeatureFlag(key=key, enabled=enabled, description=desc))

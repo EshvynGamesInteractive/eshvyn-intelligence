@@ -96,6 +96,7 @@ def upsert(db, row, country, category=None, full=False):
         snap.name, snap.version = a.name, a.current_version or ""
         snap.rating, snap.rating_count, snap.price = a.rating, a.rating_count, a.price
         snap.version_date, snap.release_notes = a.current_version_date, a.release_notes or ""
+        snap.min_installs, snap.installs = row.get("minInstalls"), row.get("installs") or ""
     return a
 
 

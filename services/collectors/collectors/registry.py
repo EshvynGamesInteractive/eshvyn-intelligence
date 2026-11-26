@@ -10,12 +10,14 @@ from typing import Dict, List
 from collectors.apple import AppleChartsProvider, AppleLookupProvider, AppleReviewsProvider
 from collectors.base import ProviderInfo
 from collectors.google_play import GooglePlayProvider
+from collectors.steam import SteamProvider
 
 IMPLEMENTED = {
     GooglePlayProvider.info.key: GooglePlayProvider,
     AppleChartsProvider.info.key: AppleChartsProvider,
     AppleLookupProvider.info.key: AppleLookupProvider,
     AppleReviewsProvider.info.key: AppleReviewsProvider,
+    SteamProvider.info.key: SteamProvider,
 }
 
 PLANNED: List[ProviderInfo] = [
@@ -30,9 +32,6 @@ PLANNED: List[ProviderInfo] = [
     ProviderInfo("google_play_console", "Google Play Developer Reporting (owned apps)", "first_party",
                  "https://developers.google.com/play/developer/reporting",
                  "Ground truth for owned apps.", requires_credentials=True, status="awaiting_provider"),
-    ProviderInfo("steam_web_api", "Steam Web API & store API", "observed",
-                 "https://steamcommunity.com/dev/apiterms", "Milestone 5: app list, reviews, current players.",
-                 status="awaiting_provider"),
     ProviderInfo("meta_ad_library", "Meta Ad Library API", "observed",
                  "https://www.facebook.com/ads/library/api", "Milestone 4: needs a verified Meta developer token.",
                  requires_credentials=True, status="awaiting_provider"),

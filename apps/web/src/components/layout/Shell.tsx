@@ -143,21 +143,24 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (o: boolean
 
 function Notifications() {
   const [open, setOpen] = useState(false);
-  const { data } = useQuery({ queryKey: ["overview"], queryFn: () => api("/overview"), enabled: open });
+  const { data } = useQuery({ queryKey: ["notifications"], queryFn: () => api("/alerts/notifications"), refetchInterval: 60000 });
+  const unread = data?.meta.unread ?? 0;
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="rounded-lg p-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer" aria-label="Notifications"><Bell size={16} /></button>
+      <button onClick={() => setOpen(!open)} className="relative rounded-lg p-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer" aria-label={`Notifications (${unread} unread)`}>
+        <Bell size={16} />
+        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white">{unread > 99 ? "99+" : unread}</span>}
+      </button>
       {open && (
-        <div className="panel absolute right-0 top-10 z-40 w-80 p-2 shadow-xl">
-          <div className="px-2 py-1 text-xs font-semibold">Recent collection jobs</div>
-          {(data?.recent_jobs ?? []).map((j: any) => (
-            <div key={j.id} className="flex items-center justify-between gap-2 rounded px-2 py-1.5 text-xs">
-              <span className="truncate">#{j.id} {j.type} · {j.records} records</span>
-              <StatusBadge s={j.status} />
-            </div>
+        <div className="panel absolute right-0 top-10 z-40 w-96 p-2 shadow-xl">
+          <div className="px-2 py-1 text-xs font-semibold">Alerts</div>
+          {(data?.data ?? []).slice(0, 8).map((n: any) => (
+            <Link key={n.id} to={n.app_id ? `/apps/${n.app_id}` : "/alerts"} onClick={() => setOpen(false)} className={`block rounded px-2 py-1.5 text-xs hover:bg-black/5 dark:hover:bg-white/5 ${n.read ? "text-muted" : ""}`}>
+              {!n.read && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-brand-600" />}{n.title}
+            </Link>
           ))}
-          {!data && <div className="px-2 py-3 text-xs text-muted">Loading…</div>}
-          <Link to="/activity" onClick={() => setOpen(false)} className="block px-2 pt-2 text-xs text-brand-700 hover:underline">View all activity →</Link>
+          {data && !data.data.length && <div className="px-2 py-3 text-xs text-muted">No alerts yet. Create rules on the Alerts page.</div>}
+          <Link to="/alerts" onClick={() => setOpen(false)} className="block px-2 pt-2 text-xs text-brand-700 hover:underline">All alerts & rules →</Link>
         </div>
       )}
     </div>

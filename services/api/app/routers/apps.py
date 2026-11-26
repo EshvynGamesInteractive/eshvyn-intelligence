@@ -179,10 +179,13 @@ def _get_app(db: Session, app_id: int) -> App:
 
 
 @router.get("/{app_id}")
-def detail(app_id: int, _: User = Depends(current_user), db: Session = Depends(get_db)):
+def detail(app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     a = _get_app(db, app_id)
+    from app.models import TrackedApp
+    t = db.get(TrackedApp, (user.org_id, a.id))
     by_country = {cc: est_mod.load(db, [a.id], cc).get(a.id, {}) for cc in ("us", "pk")}
     d = app_detail(a, est=by_country["us"])
+    d["tracked_kind"] = t.kind if t else None
     d["estimates_by_country"] = {cc: {m: est_mod.metric_or_reason(e, m) for m in est_mod.METRICS}
                                  for cc, e in by_country.items()}
     latest = db.execute(
@@ -261,3 +264,14 @@ def refresh(app_id: int, country: str = "us", user: User = Depends(require_role(
     j1 = enrich_apps(db, country=country, app_ids=[a.id])
     j2 = collect_reviews(db, a, country=country, pages=2)
     return {"jobs": [{"id": j.id, "type": j.job_type, "status": j.status, "records": j.records_written} for j in (j1, j2)]}
+
+
+@router.get("/{app_id}/history")
+def app_history(app_id: int, days: int = Query(365, ge=7, le=3650), _: User = Depends(current_user),
+                db: Session = Depends(get_db)):
+    from app import tracking
+    _get_app(db, app_id)
+    h = tracking.history(db, app_id, days)
+    h["ranks"] = tracking.rank_moves(db, [app_id]).get(app_id, [])
+    h["meta"] = {"provenance": "observed", "note": "Daily snapshots of public listings. Values appear from the first day the app was collected; earlier history is not available from free sources."}
+    return h
