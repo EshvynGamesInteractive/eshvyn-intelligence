@@ -457,3 +457,26 @@ class TrackedSteamGame(Base):
     kind: Mapped[str] = mapped_column(String(20), default="competitor")
     added_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     game: Mapped[SteamGame] = relationship()
+
+
+# ---------------------------------------------------------------- licensed estimates (Appfigures etc.)
+class LicensedEstimate(Base):
+    """Third-party licensed model estimates. Kept separate from observed data, Eshvyn estimates and imports."""
+    __tablename__ = "licensed_estimates"
+    __table_args__ = (UniqueConstraint("app_id", "provider", "day", "country"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(40))
+    day: Mapped[Optional[dt.date]] = mapped_column(Date, nullable=True)   # null for period aggregates (by country)
+    period: Mapped[str] = mapped_column(String(20), default="day")         # day | last_30d
+    country: Mapped[str] = mapped_column(String(3), default="ww")
+    downloads: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    revenue: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    fetched_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class ProviderProductId(Base):
+    __tablename__ = "provider_product_ids"
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(40), primary_key=True)
+    external_id: Mapped[str] = mapped_column(String(80))

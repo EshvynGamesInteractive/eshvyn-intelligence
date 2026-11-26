@@ -13,6 +13,7 @@ import {
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 import { TrackButtons } from "@/components/TrackButtons";
 import { ActualsTab, HistoryTab, InstallsPanel } from "@/components/HistoryTab";
+import { LicensedPanel, useLicensed } from "@/components/LicensedPanel";
 
 const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
 
@@ -61,7 +62,7 @@ export function AppDetail() {
         {play ? <>
           <Kpi label="Installs · worldwide lifetime (≥)" value={<PlayInstallsCell m={a.play_installs} />} provenance={a.play_installs.provenance} hint="Public install bracket, not exact downloads" />
           <PlayInstalls30Kpi appId={a.id} lifetime={a.play_lifetime_average} />
-          <RevenueKpi r={a.revenue_estimate} />
+          <RevenueKpi r={a.revenue_estimate} appId={a.id} />
         </> : <>        <Kpi label="Est. downloads · lifetime (US)" value={<DownloadsCell m={m.downloads_lifetime} compact={false} />} provenance={m.downloads_lifetime.provenance}
           hint={m.downloads_lifetime.value ? `Range ${fmtInt(m.downloads_lifetime.lower)} – ${fmtInt(m.downloads_lifetime.upper)}` : undefined} />
         <Kpi label="Est. downloads · lifetime (PK)" value={<DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />}
@@ -69,6 +70,7 @@ export function AppDetail() {
         <Kpi label="Est. downloads · last 30d (US)" value={<DownloadsCell m={m.downloads_30d} compact={false} />} provenance={m.downloads_30d.provenance} /></>}
       </div>
 
+      <LicensedPanel appId={a.id} />
       {a.store === "google_play" && <InstallsPanel appId={id!} />}
       <Tabs defaultValue="overview">
         <TabsList>
@@ -288,7 +290,10 @@ function PlayInstalls30Kpi({ appId, lifetime }: { appId: number; lifetime: any }
       : "Daily install tracking started when you opened this app"} />;
 }
 
-function RevenueKpi({ r }: { r: any }) {
+function RevenueKpi({ r, appId }: { r: any; appId: number }) {
+  const lic = useLicensed(appId).data;
+  if (lic?.available) return <Kpi label="Revenue · last 30 days" provenance="licensed" value={`~${Math.round(lic.last_30d.revenue).toLocaleString()} ${lic.currency}`}
+    hint={`Appfigures estimate · ${lic.last_30d.downloads.toLocaleString()} downloads in 30 days`} />;
   const w = r?.available ? (r.last_30d?.value !== null && r.last_30d?.value !== undefined ? { ...r.last_30d, label: "30 days" }
     : r.last_7d?.value !== null && r.last_7d?.value !== undefined ? { ...r.last_7d, label: "7 days" }
     : r.last_day?.value !== null && r.last_day?.value !== undefined ? { ...r.last_day, label: "last day" } : null) : null;

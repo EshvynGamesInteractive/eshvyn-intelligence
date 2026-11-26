@@ -496,3 +496,54 @@ def test_opening_a_play_app_marks_it_for_daily_counters_and_shows_lifetime_avera
     # viewed apps are included in the daily counter refresh even when not charting
     job = play_ingest.refresh_counters(db, provider=FakePlay(dict(ROW, maxInstalls=366_000)))
     assert job.records_written == 1
+
+
+# ------------------------------------------------------------------ Appfigures licensed estimates
+def test_appfigures_not_configured_message(client, owner, db):
+    a = _play_app(db)
+    r = client.get(f"/api/apps/{a.id}/licensed-estimates").json()
+    assert r["available"] is False and "ESHVYN_APPFIGURES_TOKEN" in r["reason"]
+
+
+def test_appfigures_estimates_fetch_cache_and_errors(client, owner, db, monkeypatch):
+    import httpx
+    import respx
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "appfigures_token", "pat_test")
+    a = _play_app(db)
+    end = dt.date.today() - dt.timedelta(days=1)
+    daily = {(end - dt.timedelta(days=i)).isoformat(): {"downloads": 100, "revenue": "10.00",
+                                                       "date": (end - dt.timedelta(days=i)).isoformat()} for i in range(90)}
+    with respx.mock(assert_all_called=False) as mock:
+        prod = mock.get("https://api.appfigures.com/v2/products/google_play/com.indie.racer").mock(
+            return_value=httpx.Response(200, json={"id": 555, "name": "Indie Racer"}))
+        est = mock.get("https://api.appfigures.com/v2/reports/estimates/").mock(side_effect=lambda req:
+            httpx.Response(200, json=daily if req.url.params.get("group_by") == "date" else
+                           {"US": {"downloads": 2000, "revenue": "250.00", "iso": "US", "country": "United States"},
+                            "PK": {"downloads": 1000, "revenue": "50.00", "iso": "PK", "country": "Pakistan"}},
+                           headers={"X-Request-Usage": "3", "X-Request-Limit": "1000"}))
+        r = client.get(f"/api/apps/{a.id}/licensed-estimates").json()
+        assert r["available"] and r["provenance"] == "licensed"
+        assert r["last_7d"] == {"downloads": 700, "revenue": 70.0, "days": 7, "complete": True}
+        assert r["last_30d"]["revenue"] == 300.0 and r["by_country_30d"][0]["country"] == "us"
+        assert prod.call_count == 1 and est.call_count == 2
+        client.get(f"/api/apps/{a.id}/licensed-estimates")             # cached: no new requests
+        assert est.call_count == 2
+        mock.get("https://api.appfigures.com/v2/reports/estimates/").mock(
+            return_value=httpx.Response(420, json={"status": 420, "message": "Chill Out!"}))
+        r2 = client.get(f"/api/apps/{a.id}/licensed-estimates", params={"refresh": True}).json()
+        assert "daily request limit" in r2["error"] and r2["available"]   # previous data kept on failure
+        assert prod.call_count == 1                                        # product id mapping cached
+
+
+def test_appfigures_no_access(client, owner, db, monkeypatch):
+    import httpx
+    import respx
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "appfigures_token", "pat_test")
+    a = _play_app(db)
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.appfigures.com/v2/products/google_play/com.indie.racer").mock(
+            return_value=httpx.Response(403, json={"status": 403, "message": "No API Access"}))
+        r = client.get(f"/api/apps/{a.id}/licensed-estimates").json()
+    assert r["available"] is False and "No API Access" in r["error"]

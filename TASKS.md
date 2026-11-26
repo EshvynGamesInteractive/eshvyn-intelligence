@@ -105,3 +105,10 @@ Evidence: 58 backend tests + 4 live-provider tests (`ESHVYN_LIVE=1`) + 13 fronte
 - [ ] Competitor revenue: not published by any free source → requires a licensed provider (not implemented, not estimated)
 - [ ] Publisher country: Google Play's public data returned no developer address for every sampled app; Apple's API has none → remains Blocked
 - [ ] Months before Eshvyn started collecting: not available from free public sources (stores don't publish history); own apps can import past console exports
+
+
+## Appfigures licensed estimates (2026-11-26)
+- Revert point: git tag `revert-point-before-appfigures` (+ DB backup `data/eshvyn.backup-before-appfigures-*.db`)
+- [x] Appfigures API v2 provider (PAT bearer auth, product lookup by store id, daily + country estimates, 420 quota / 403 access handling), 24h cache, `licensed_estimates` table kept separate from observed data, Eshvyn estimates and imports
+- [x] App page panel: downloads + revenue for last day / 7d / 30d, monthly (90 days), top countries; Revenue card uses Appfigures when connected
+- [ ] **Blocked on you:** Appfigures account with API access and the Estimates license → put a Personal Access Token in `.env` as `ESHVYN_APPFIGURES_TOKEN`, restart the API. Not verified against the live Appfigures API yet (mocked tests only)

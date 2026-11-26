@@ -68,6 +68,10 @@ def seed_reference(db: Session) -> None:
             ds.name, ds.notes, ds.terms_url = info.name, info.notes, info.terms_url
             if ds.status in ("active", "awaiting_provider"):
                 ds.status = info.status
+    from app.config import get_settings as _gs
+    af = db.get(DataSource, "appfigures")
+    if af:
+        af.status = "active" if _gs().appfigures_token else "awaiting_provider"
     known = {i.key for i in all_provider_infos()} | {"eshvyn_estimation"}
     for ds in db.query(DataSource).all():
         if ds.key not in known and ds.status in ("active", "awaiting_provider"):

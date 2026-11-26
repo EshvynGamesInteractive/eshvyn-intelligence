@@ -11,6 +11,7 @@ from collectors.apple import AppleChartsProvider, AppleLookupProvider, AppleRevi
 from collectors.base import ProviderInfo
 from collectors.google_play import GooglePlayProvider
 from collectors.steam import SteamProvider
+from collectors.appfigures import AppfiguresProvider
 
 IMPLEMENTED = {
     GooglePlayProvider.info.key: GooglePlayProvider,
@@ -21,6 +22,7 @@ IMPLEMENTED = {
 }
 
 PLANNED: List[ProviderInfo] = [
+    AppfiguresProvider.info,
     ProviderInfo("google_play_licensed", "Google Play licensed estimates & extended coverage", "licensed",
                  "https://play.google.com/about/developer-content-policy/",
                  "Optional licensed feed for metrics/coverage beyond public listings. Public charts and listings use google_play_public.",

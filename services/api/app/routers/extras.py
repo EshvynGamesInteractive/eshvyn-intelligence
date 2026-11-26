@@ -215,3 +215,22 @@ def app_revenue_estimate(app_id: int, user: User = Depends(current_user), db: Se
     if not a:
         raise HTTPException(404, "App not found")
     return rm.estimate_for(db, user.org_id, a)
+
+
+# ------------------------------------------------------------------ licensed estimates (Appfigures)
+@router.get("/apps/{app_id}/licensed-estimates")
+def licensed_estimates(app_id: int, refresh: bool = False, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from app import licensed
+    a = db.get(App, app_id)
+    if not a:
+        raise HTTPException(404, "App not found")
+    if not licensed.configured():
+        return {"available": False, "configured": False,
+                "reason": "Appfigures isn't connected. Add ESHVYN_APPFIGURES_TOKEN=<your Personal Access Token> to the .env file and restart the API."}
+    if a.store not in ("google_play", "ios"):
+        return {"available": False, "configured": True, "reason": "Store not supported by Appfigures"}
+    if refresh and user.role == "viewer":
+        raise HTTPException(403, "Viewers can't trigger paid API requests")
+    status = licensed.refresh(db, a, force=refresh) if (refresh or licensed.last_fetch(db, a.id) is None) else {"fetched": False, "error": None}
+    s = licensed.summary(db, a.id)
+    return {**s, "configured": True, "error": status.get("error"), "usage": status.get("usage")}

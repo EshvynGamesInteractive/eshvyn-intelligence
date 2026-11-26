@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     user_agent: str = "EshvynIntelligence/0.1 (market research collector)"
     # AI providers (optional)
     anthropic_api_key: str = ""
+    # Licensed estimates (optional). Appfigures Personal Access Token: https://appfigures.com/developers/keys
+    appfigures_token: str = ""
     openai_api_key: str = ""
 
 
