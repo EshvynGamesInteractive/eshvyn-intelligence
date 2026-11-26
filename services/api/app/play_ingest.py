@@ -200,3 +200,34 @@ def publisher_play(db, publisher, provider=None):
     except ProviderError as exc:
         errors.append(str(exc))
     return _finish_job(db, job, provider.requests_made, count, errors)
+
+
+def refresh_counters(db, days: int = 2, limit: int = 600, provider=None):
+    """Fetch full listings (incl. the public install counter) for every Play app seen in charts recently.
+
+    One request per app at the provider's rate limit (≈1/s), so ~250 games take ~4 minutes.
+    Stops early if Google denies access, preserving data already collected.
+    """
+    provider = provider or GooglePlayProvider()
+    since = utcnow() - dt.timedelta(days=days)
+    rows = db.execute(select(RankSnapshot.app_id, RankSnapshot.country).where(
+        RankSnapshot.store == STORE, RankSnapshot.captured_hour >= since).distinct()).all()
+    country_for = {}
+    for app_id, cc in rows:
+        country_for.setdefault(app_id, cc)
+    apps = list(db.scalars(select(App).where(App.id.in_(list(country_for)), App.store == STORE).limit(limit)))
+    job = _start_job(db, SOURCE, "play_counters", {"apps": len(apps), "days": days})
+    done, errors = 0, []
+    for a in apps:
+        try:
+            upsert(db, provider.app(a.external_id, country_for[a.id]), country_for[a.id], full=True)
+            db.commit()
+            done += 1
+        except AccessDenied as exc:
+            db.rollback()
+            errors.append(f"Google Play denied access ({exc}); stopped")
+            break
+        except ProviderError as exc:
+            db.rollback()
+            errors.append(f"{a.external_id}: {exc}")
+    return _finish_job(db, job, provider.requests_made, done, errors)

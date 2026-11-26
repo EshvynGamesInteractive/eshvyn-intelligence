@@ -318,6 +318,9 @@ def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger
     from app import alerts, gameiq, tracking
     from app.routers.aso import refresh_keywords
     from app.routers.steam import refresh_all_tracked
+    from app.play_ingest import refresh_counters
+    step("Recording Google Play install counters for all charting apps")
+    refresh_counters(db)
     step("Refreshing tracked apps (both stores)")
     tracked = tracking.refresh_tracked(db)
     step("Checking tracked keywords")

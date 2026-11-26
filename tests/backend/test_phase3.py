@@ -396,3 +396,15 @@ def test_revenue_import_and_actuals_by_period(client, owner, db):
     assert len(days) == 40 and days[0]["revenue"] == 1.5
     other = _play_app(db, dict(ROW, appId="com.not.mine"))
     assert client.get(f"/api/my-apps/{other.id}/actuals").status_code == 404
+
+
+def test_refresh_counters_covers_all_charting_play_apps(db):
+    from app.play_ingest import refresh_counters
+    a = _play_app(db)
+    db.add(RankSnapshot(captured_hour=dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0), store="google_play",
+                        country="pk", category_id="GAME", chart="free", rank=1, app_id=a.id, device="android"))
+    db.commit()
+    job = refresh_counters(db, provider=FakePlay(dict(ROW, maxInstalls=123456)))
+    assert job.status == "succeeded" and job.records_written == 1
+    snap = db.scalar(select(AppSnapshot).where(AppSnapshot.app_id == a.id))
+    assert snap.max_installs == 123456
