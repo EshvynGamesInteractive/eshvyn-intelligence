@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noUnusedLocals": false,
+    "types": [
+      "vitest/globals",
+      "node"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "@eshvyn/shared": [
+        "../../packages/shared/src"
+      ],
+      "@eshvyn/charts": [
+        "../../packages/charts/src"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "../../packages/shared/src",
+    "../../packages/charts/src",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "src/test"
+  ]
+}

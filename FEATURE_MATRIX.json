@@ -1,0 +1,3273 @@
+{
+  "generated_by": "tools/gen_feature_matrix.py",
+  "status_counts": {
+    "Completed": 41,
+    "Not Started": 125,
+    "Awaiting Data Provider": 147,
+    "Testing": 10,
+    "Blocked": 3
+  },
+  "total": 326,
+  "features": [
+    {
+      "id": "workspace.overview",
+      "group": "Workspace",
+      "name": "Overview",
+      "route": "/",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "KPIs, data freshness, sources, PK top games"
+    },
+    {
+      "id": "workspace.executive-dashboard",
+      "group": "Workspace",
+      "name": "Executive Dashboard",
+      "route": "/feature/workspace.executive-dashboard",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "workspace.my-applications",
+      "group": "Workspace",
+      "name": "My Applications",
+      "route": "/feature/workspace.my-applications",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "app_store_connect / google_play_console",
+      "note": "Needs owned-app credentials"
+    },
+    {
+      "id": "workspace.watchlists",
+      "group": "Workspace",
+      "name": "Watchlists",
+      "route": "/watchlists",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "workspace.saved-searches",
+      "group": "Workspace",
+      "name": "Saved Searches",
+      "route": "/saved-searches",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Saved from App Explorer"
+    },
+    {
+      "id": "workspace.saved-reports",
+      "group": "Workspace",
+      "name": "Saved Reports",
+      "route": "/feature/workspace.saved-reports",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "workspace.custom-dashboards",
+      "group": "Workspace",
+      "name": "Custom Dashboards",
+      "route": "/feature/workspace.custom-dashboards",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "workspace.notifications",
+      "group": "Workspace",
+      "name": "Notifications",
+      "route": "/activity",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": "Collection job + activity feed"
+    },
+    {
+      "id": "workspace.alerts",
+      "group": "Workspace",
+      "name": "Alerts",
+      "route": "/feature/workspace.alerts",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7 (email/Slack)"
+    },
+    {
+      "id": "workspace.recent-activity",
+      "group": "Workspace",
+      "name": "Recent Activity",
+      "route": "/activity",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": "Org audit trail"
+    },
+    {
+      "id": "app-intelligence.app-explorer",
+      "group": "App Intelligence",
+      "name": "App Explorer",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Server-side filters, AND/OR, sort, export, bulk actions"
+    },
+    {
+      "id": "app-intelligence.app-overview",
+      "group": "App Intelligence",
+      "name": "App Overview",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Open any app from the explorer"
+    },
+    {
+      "id": "app-intelligence.app-details",
+      "group": "App Intelligence",
+      "name": "App Details",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Open any app from the explorer"
+    },
+    {
+      "id": "app-intelligence.top-apps",
+      "group": "App Intelligence",
+      "name": "Top Apps",
+      "route": "/apps?sort=rating_count",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Ranked by observed rating count (proxy, not downloads)"
+    },
+    {
+      "id": "app-intelligence.top-games",
+      "group": "App Intelligence",
+      "name": "Top Games",
+      "route": "/apps?is_game=true&sort=rating_count",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.top-publishers",
+      "group": "App Intelligence",
+      "name": "Top Publishers",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.new-releases",
+      "group": "App Intelligence",
+      "name": "New Releases",
+      "route": "/apps?sort=release_date",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.trending-apps",
+      "group": "App Intelligence",
+      "name": "Trending Apps",
+      "route": "/trending",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Needs >=2 daily snapshots"
+    },
+    {
+      "id": "app-intelligence.breakout-apps",
+      "group": "App Intelligence",
+      "name": "Breakout Apps",
+      "route": "/feature/app-intelligence.breakout-apps",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Needs 30+ days of rank history"
+    },
+    {
+      "id": "app-intelligence.downloads",
+      "group": "App Intelligence",
+      "name": "Downloads",
+      "route": "/feature/app-intelligence.downloads",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": "Shown as 'Insufficient data'"
+    },
+    {
+      "id": "app-intelligence.revenue",
+      "group": "App Intelligence",
+      "name": "Revenue",
+      "route": "/feature/app-intelligence.revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": "Shown as 'Insufficient data'"
+    },
+    {
+      "id": "app-intelligence.revenue-per-download",
+      "group": "App Intelligence",
+      "name": "Revenue Per Download",
+      "route": "/feature/app-intelligence.revenue-per-download",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.market-share",
+      "group": "App Intelligence",
+      "name": "Market Share",
+      "route": "/feature/app-intelligence.market-share",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.category-rankings",
+      "group": "App Intelligence",
+      "name": "Category Rankings",
+      "route": "/charts",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Top 100 per category/country"
+    },
+    {
+      "id": "app-intelligence.country-rankings",
+      "group": "App Intelligence",
+      "name": "Country Rankings",
+      "route": "/charts",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.historical-rankings",
+      "group": "App Intelligence",
+      "name": "Historical Rankings",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "App detail > Rankings tab"
+    },
+    {
+      "id": "app-intelligence.app-update-timeline",
+      "group": "App Intelligence",
+      "name": "App Update Timeline",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "App detail > Versions tab (daily snapshots)"
+    },
+    {
+      "id": "app-intelligence.app-metadata",
+      "group": "App Intelligence",
+      "name": "App Metadata",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.app-screenshots",
+      "group": "App Intelligence",
+      "name": "App Screenshots",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.ratings",
+      "group": "App Intelligence",
+      "name": "Ratings",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "app-intelligence.reviews",
+      "group": "App Intelligence",
+      "name": "Reviews",
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_reviews_rss",
+      "note": "Latest ~500/country"
+    },
+    {
+      "id": "app-intelligence.similar-applications",
+      "group": "App Intelligence",
+      "name": "Similar Applications",
+      "route": "/feature/app-intelligence.similar-applications",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Embedding similarity (Milestone 3)"
+    },
+    {
+      "id": "app-intelligence.competitor-comparison",
+      "group": "App Intelligence",
+      "name": "Competitor Comparison",
+      "route": "/compare",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Select apps in explorer > Compare"
+    },
+    {
+      "id": "app-intelligence.sdk-intelligence",
+      "group": "App Intelligence",
+      "name": "SDK Intelligence",
+      "route": "/feature/app-intelligence.sdk-intelligence",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "store-intelligence.store-overview",
+      "group": "Store Intelligence",
+      "name": "Store Overview",
+      "route": "/charts",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.google-play-intelligence",
+      "group": "Store Intelligence",
+      "name": "Google Play Intelligence",
+      "route": "/feature/store-intelligence.google-play-intelligence",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "google_play_licensed",
+      "note": "No public chart API; licensed feed required"
+    },
+    {
+      "id": "store-intelligence.apple-app-store-intelligence",
+      "group": "Store Intelligence",
+      "name": "Apple App Store Intelligence",
+      "route": "/charts",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.top-free-apps",
+      "group": "Store Intelligence",
+      "name": "Top Free Apps",
+      "route": "/charts?chart=free",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.top-paid-apps",
+      "group": "Store Intelligence",
+      "name": "Top Paid Apps",
+      "route": "/charts?chart=paid",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.top-grossing-apps",
+      "group": "Store Intelligence",
+      "name": "Top Grossing Apps",
+      "route": "/charts?chart=grossing",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.top-free-games",
+      "group": "Store Intelligence",
+      "name": "Top Free Games",
+      "route": "/charts?chart=free&category_id=6014",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.top-grossing-games",
+      "group": "Store Intelligence",
+      "name": "Top Grossing Games",
+      "route": "/charts?chart=grossing&category_id=6014",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.category-performance",
+      "group": "Store Intelligence",
+      "name": "Category Performance",
+      "route": "/feature/store-intelligence.category-performance",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.country-performance",
+      "group": "Store Intelligence",
+      "name": "Country Performance",
+      "route": "/feature/store-intelligence.country-performance",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.market-size",
+      "group": "Store Intelligence",
+      "name": "Market Size",
+      "route": "/feature/store-intelligence.market-size",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.market-growth",
+      "group": "Store Intelligence",
+      "name": "Market Growth",
+      "route": "/feature/store-intelligence.market-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.download-growth",
+      "group": "Store Intelligence",
+      "name": "Download Growth",
+      "route": "/feature/store-intelligence.download-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.revenue-growth",
+      "group": "Store Intelligence",
+      "name": "Revenue Growth",
+      "route": "/feature/store-intelligence.revenue-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.publisher-rankings",
+      "group": "Store Intelligence",
+      "name": "Publisher Rankings",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "By app count / ratings (observed)"
+    },
+    {
+      "id": "store-intelligence.custom-market-segments",
+      "group": "Store Intelligence",
+      "name": "Custom Market Segments",
+      "route": "/feature/store-intelligence.custom-market-segments",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.downloads-by-acquisition-source",
+      "group": "Store Intelligence",
+      "name": "Downloads by Acquisition Source",
+      "route": "/feature/store-intelligence.downloads-by-acquisition-source",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "store-intelligence.store-featuring-analysis",
+      "group": "Store Intelligence",
+      "name": "Store Featuring Analysis",
+      "route": "/feature/store-intelligence.store-featuring-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "App Store editorial collector",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-explorer",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Explorer",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-profile",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Profile",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-portfolio",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Portfolio",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Full portfolio via Lookup refresh"
+    },
+    {
+      "id": "publisher-intelligence.publisher-downloads",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Downloads",
+      "route": "/feature/publisher-intelligence.publisher-downloads",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-revenue",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Revenue",
+      "route": "/feature/publisher-intelligence.publisher-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-growth",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Growth",
+      "route": "/feature/publisher-intelligence.publisher-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-market-share",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Market Share",
+      "route": "/feature/publisher-intelligence.publisher-market-share",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-countries",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Countries",
+      "route": "/feature/publisher-intelligence.publisher-countries",
+      "implemented": false,
+      "status": "Blocked",
+      "data_provider": "DSA trader data / registries",
+      "note": "Apple public API omits developer country"
+    },
+    {
+      "id": "publisher-intelligence.publisher-categories",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Categories",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.top-publisher-applications",
+      "group": "Publisher Intelligence",
+      "name": "Top Publisher Applications",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-launch-history",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Launch History",
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-competitors",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Competitors",
+      "route": "/feature/publisher-intelligence.publisher-competitors",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-advertising-activity",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Advertising Activity",
+      "route": "/feature/publisher-intelligence.publisher-advertising-activity",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": ""
+    },
+    {
+      "id": "publisher-intelligence.publisher-comparison",
+      "group": "Publisher Intelligence",
+      "name": "Publisher Comparison",
+      "route": "/feature/publisher-intelligence.publisher-comparison",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "aso-intelligence.keyword-explorer",
+      "group": "ASO Intelligence",
+      "name": "Keyword Explorer",
+      "route": "/feature/aso-intelligence.keyword-explorer",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-research",
+      "group": "ASO Intelligence",
+      "name": "Keyword Research",
+      "route": "/feature/aso-intelligence.keyword-research",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-suggestions",
+      "group": "ASO Intelligence",
+      "name": "Keyword Suggestions",
+      "route": "/feature/aso-intelligence.keyword-suggestions",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-rankings",
+      "group": "ASO Intelligence",
+      "name": "Keyword Rankings",
+      "route": "/feature/aso-intelligence.keyword-rankings",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-ranking-history",
+      "group": "ASO Intelligence",
+      "name": "Keyword Ranking History",
+      "route": "/feature/aso-intelligence.keyword-ranking-history",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-traffic",
+      "group": "ASO Intelligence",
+      "name": "Keyword Traffic",
+      "route": "/feature/aso-intelligence.keyword-traffic",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-difficulty",
+      "group": "ASO Intelligence",
+      "name": "Keyword Difficulty",
+      "route": "/feature/aso-intelligence.keyword-difficulty",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-opportunity-score",
+      "group": "ASO Intelligence",
+      "name": "Keyword Opportunity Score",
+      "route": "/feature/aso-intelligence.keyword-opportunity-score",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-download-estimates",
+      "group": "ASO Intelligence",
+      "name": "Keyword Download Estimates",
+      "route": "/feature/aso-intelligence.keyword-download-estimates",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.competitor-keywords",
+      "group": "ASO Intelligence",
+      "name": "Competitor Keywords",
+      "route": "/feature/aso-intelligence.competitor-keywords",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.keyword-gap-analysis",
+      "group": "ASO Intelligence",
+      "name": "Keyword Gap Analysis",
+      "route": "/feature/aso-intelligence.keyword-gap-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.organic-visibility",
+      "group": "ASO Intelligence",
+      "name": "Organic Visibility",
+      "route": "/feature/aso-intelligence.organic-visibility",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.search-ads-intelligence",
+      "group": "ASO Intelligence",
+      "name": "Search Ads Intelligence",
+      "route": "/feature/aso-intelligence.search-ads-intelligence",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.metadata-optimization",
+      "group": "ASO Intelligence",
+      "name": "Metadata Optimization",
+      "route": "/feature/aso-intelligence.metadata-optimization",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.localization-opportunities",
+      "group": "ASO Intelligence",
+      "name": "Localization Opportunities",
+      "route": "/feature/aso-intelligence.localization-opportunities",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.app-icon-analysis",
+      "group": "ASO Intelligence",
+      "name": "App Icon Analysis",
+      "route": "/feature/aso-intelligence.app-icon-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.screenshot-analysis",
+      "group": "ASO Intelligence",
+      "name": "Screenshot Analysis",
+      "route": "/feature/aso-intelligence.screenshot-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.description-analysis",
+      "group": "ASO Intelligence",
+      "name": "Description Analysis",
+      "route": "/feature/aso-intelligence.description-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "aso-intelligence.aso-recommendations",
+      "group": "ASO Intelligence",
+      "name": "ASO Recommendations",
+      "route": "/feature/aso-intelligence.aso-recommendations",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-overview",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Overview",
+      "route": "/feature/advertising-intelligence.advertising-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-explorer",
+      "group": "Advertising Intelligence",
+      "name": "Creative Explorer",
+      "route": "/feature/advertising-intelligence.creative-explorer",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.top-advertisers",
+      "group": "Advertising Intelligence",
+      "name": "Top Advertisers",
+      "route": "/feature/advertising-intelligence.top-advertisers",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.top-ad-publishers",
+      "group": "Advertising Intelligence",
+      "name": "Top Ad Publishers",
+      "route": "/feature/advertising-intelligence.top-ad-publishers",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-networks",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Networks",
+      "route": "/feature/advertising-intelligence.advertising-networks",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.image-advertisements",
+      "group": "Advertising Intelligence",
+      "name": "Image Advertisements",
+      "route": "/feature/advertising-intelligence.image-advertisements",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.video-advertisements",
+      "group": "Advertising Intelligence",
+      "name": "Video Advertisements",
+      "route": "/feature/advertising-intelligence.video-advertisements",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.playable-advertisements",
+      "group": "Advertising Intelligence",
+      "name": "Playable Advertisements",
+      "route": "/feature/advertising-intelligence.playable-advertisements",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-formats",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Formats",
+      "route": "/feature/advertising-intelligence.advertising-formats",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-first-seen",
+      "group": "Advertising Intelligence",
+      "name": "Creative First Seen",
+      "route": "/feature/advertising-intelligence.creative-first-seen",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-last-seen",
+      "group": "Advertising Intelligence",
+      "name": "Creative Last Seen",
+      "route": "/feature/advertising-intelligence.creative-last-seen",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-activity-timeline",
+      "group": "Advertising Intelligence",
+      "name": "Creative Activity Timeline",
+      "route": "/feature/advertising-intelligence.creative-activity-timeline",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-variations",
+      "group": "Advertising Intelligence",
+      "name": "Creative Variations",
+      "route": "/feature/advertising-intelligence.creative-variations",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-impressions",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Impressions",
+      "route": "/feature/advertising-intelligence.advertising-impressions",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.share-of-voice",
+      "group": "Advertising Intelligence",
+      "name": "Share of Voice",
+      "route": "/feature/advertising-intelligence.share-of-voice",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-spend-estimates",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Spend Estimates",
+      "route": "/feature/advertising-intelligence.advertising-spend-estimates",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-geography",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Geography",
+      "route": "/feature/advertising-intelligence.advertising-geography",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.campaign-trends",
+      "group": "Advertising Intelligence",
+      "name": "Campaign Trends",
+      "route": "/feature/advertising-intelligence.campaign-trends",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.advertising-placements",
+      "group": "Advertising Intelligence",
+      "name": "Advertising Placements",
+      "route": "/feature/advertising-intelligence.advertising-placements",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-messaging",
+      "group": "Advertising Intelligence",
+      "name": "Creative Messaging",
+      "route": "/feature/advertising-intelligence.creative-messaging",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.cta-analysis",
+      "group": "Advertising Intelligence",
+      "name": "CTA Analysis",
+      "route": "/feature/advertising-intelligence.cta-analysis",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.paid-user-acquisition",
+      "group": "Advertising Intelligence",
+      "name": "Paid User Acquisition",
+      "route": "/feature/advertising-intelligence.paid-user-acquisition",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-comparison",
+      "group": "Advertising Intelligence",
+      "name": "Creative Comparison",
+      "route": "/feature/advertising-intelligence.creative-comparison",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.creative-bookmarks",
+      "group": "Advertising Intelligence",
+      "name": "Creative Bookmarks",
+      "route": "/feature/advertising-intelligence.creative-bookmarks",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "advertising-intelligence.ai-creative-analysis",
+      "group": "Advertising Intelligence",
+      "name": "AI Creative Analysis",
+      "route": "/feature/advertising-intelligence.ai-creative-analysis",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 4"
+    },
+    {
+      "id": "usage-intelligence.usage-overview",
+      "group": "Usage Intelligence",
+      "name": "Usage Overview",
+      "route": "/feature/usage-intelligence.usage-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.daily-active-users",
+      "group": "Usage Intelligence",
+      "name": "Daily Active Users",
+      "route": "/feature/usage-intelligence.daily-active-users",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.weekly-active-users",
+      "group": "Usage Intelligence",
+      "name": "Weekly Active Users",
+      "route": "/feature/usage-intelligence.weekly-active-users",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.monthly-active-users",
+      "group": "Usage Intelligence",
+      "name": "Monthly Active Users",
+      "route": "/feature/usage-intelligence.monthly-active-users",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.dau-mau-ratio",
+      "group": "Usage Intelligence",
+      "name": "DAU/MAU Ratio",
+      "route": "/feature/usage-intelligence.dau-mau-ratio",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.active-user-growth",
+      "group": "Usage Intelligence",
+      "name": "Active User Growth",
+      "route": "/feature/usage-intelligence.active-user-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.session-count",
+      "group": "Usage Intelligence",
+      "name": "Session Count",
+      "route": "/feature/usage-intelligence.session-count",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.session-duration",
+      "group": "Usage Intelligence",
+      "name": "Session Duration",
+      "route": "/feature/usage-intelligence.session-duration",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.session-frequency",
+      "group": "Usage Intelligence",
+      "name": "Session Frequency",
+      "route": "/feature/usage-intelligence.session-frequency",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.time-spent",
+      "group": "Usage Intelligence",
+      "name": "Time Spent",
+      "route": "/feature/usage-intelligence.time-spent",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.d1-retention",
+      "group": "Usage Intelligence",
+      "name": "D1 Retention",
+      "route": "/feature/usage-intelligence.d1-retention",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.d7-retention",
+      "group": "Usage Intelligence",
+      "name": "D7 Retention",
+      "route": "/feature/usage-intelligence.d7-retention",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.d14-retention",
+      "group": "Usage Intelligence",
+      "name": "D14 Retention",
+      "route": "/feature/usage-intelligence.d14-retention",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.d30-retention",
+      "group": "Usage Intelligence",
+      "name": "D30 Retention",
+      "route": "/feature/usage-intelligence.d30-retention",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.churn-rate",
+      "group": "Usage Intelligence",
+      "name": "Churn Rate",
+      "route": "/feature/usage-intelligence.churn-rate",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.install-base",
+      "group": "Usage Intelligence",
+      "name": "Install Base",
+      "route": "/feature/usage-intelligence.install-base",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.market-penetration",
+      "group": "Usage Intelligence",
+      "name": "Market Penetration",
+      "route": "/feature/usage-intelligence.market-penetration",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.audience-overlap",
+      "group": "Usage Intelligence",
+      "name": "Audience Overlap",
+      "route": "/feature/usage-intelligence.audience-overlap",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.geographic-usage",
+      "group": "Usage Intelligence",
+      "name": "Geographic Usage",
+      "route": "/feature/usage-intelligence.geographic-usage",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.metro-usage",
+      "group": "Usage Intelligence",
+      "name": "Metro Usage",
+      "route": "/feature/usage-intelligence.metro-usage",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "usage-intelligence.engagement-benchmarking",
+      "group": "Usage Intelligence",
+      "name": "Engagement Benchmarking",
+      "route": "/feature/usage-intelligence.engagement-benchmarking",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Requires consented panel or licensed usage data"
+    },
+    {
+      "id": "game-iq.game-overview",
+      "group": "Game IQ",
+      "name": "Game Overview",
+      "route": "/feature/game-iq.game-overview",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-explorer",
+      "group": "Game IQ",
+      "name": "Game Explorer",
+      "route": "/feature/game-iq.game-explorer",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-taxonomy",
+      "group": "Game IQ",
+      "name": "Game Taxonomy",
+      "route": "/feature/game-iq.game-taxonomy",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-genres",
+      "group": "Game IQ",
+      "name": "Game Genres",
+      "route": "/feature/game-iq.game-genres",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-subgenres",
+      "group": "Game IQ",
+      "name": "Game Subgenres",
+      "route": "/feature/game-iq.game-subgenres",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.gameplay-mechanics",
+      "group": "Game IQ",
+      "name": "Gameplay Mechanics",
+      "route": "/feature/game-iq.gameplay-mechanics",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.core-gameplay-loops",
+      "group": "Game IQ",
+      "name": "Core Gameplay Loops",
+      "route": "/feature/game-iq.core-gameplay-loops",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.meta-gameplay",
+      "group": "Game IQ",
+      "name": "Meta Gameplay",
+      "route": "/feature/game-iq.meta-gameplay",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.camera-perspective",
+      "group": "Game IQ",
+      "name": "Camera Perspective",
+      "route": "/feature/game-iq.camera-perspective",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.art-styles",
+      "group": "Game IQ",
+      "name": "Art Styles",
+      "route": "/feature/game-iq.art-styles",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-themes",
+      "group": "Game IQ",
+      "name": "Game Themes",
+      "route": "/feature/game-iq.game-themes",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.product-models",
+      "group": "Game IQ",
+      "name": "Product Models",
+      "route": "/feature/game-iq.product-models",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.progression-systems",
+      "group": "Game IQ",
+      "name": "Progression Systems",
+      "route": "/feature/game-iq.progression-systems",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.monetization-models",
+      "group": "Game IQ",
+      "name": "Monetization Models",
+      "route": "/feature/game-iq.monetization-models",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.multiplayer-classification",
+      "group": "Game IQ",
+      "name": "Multiplayer Classification",
+      "route": "/feature/game-iq.multiplayer-classification",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-features",
+      "group": "Game IQ",
+      "name": "Game Features",
+      "route": "/feature/game-iq.game-features",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.trending-mechanics",
+      "group": "Game IQ",
+      "name": "Trending Mechanics",
+      "route": "/feature/game-iq.trending-mechanics",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.emerging-genres",
+      "group": "Game IQ",
+      "name": "Emerging Genres",
+      "route": "/feature/game-iq.emerging-genres",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-launches",
+      "group": "Game IQ",
+      "name": "Game Launches",
+      "route": "/feature/game-iq.game-launches",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.genre-performance",
+      "group": "Game IQ",
+      "name": "Genre Performance",
+      "route": "/feature/game-iq.genre-performance",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.subgenre-performance",
+      "group": "Game IQ",
+      "name": "Subgenre Performance",
+      "route": "/feature/game-iq.subgenre-performance",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.market-saturation",
+      "group": "Game IQ",
+      "name": "Market Saturation",
+      "route": "/feature/game-iq.market-saturation",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-comparison",
+      "group": "Game IQ",
+      "name": "Game Comparison",
+      "route": "/feature/game-iq.game-comparison",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "game-iq.game-opportunity-finder",
+      "group": "Game IQ",
+      "name": "Game Opportunity Finder",
+      "route": "/feature/game-iq.game-opportunity-finder",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Original Eshvyn taxonomy + LLM tagging",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "monetization-intelligence.monetization-overview",
+      "group": "Monetization Intelligence",
+      "name": "Monetization Overview",
+      "route": "/feature/monetization-intelligence.monetization-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.iap-revenue",
+      "group": "Monetization Intelligence",
+      "name": "IAP Revenue",
+      "route": "/feature/monetization-intelligence.iap-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.paid-app-revenue",
+      "group": "Monetization Intelligence",
+      "name": "Paid App Revenue",
+      "route": "/feature/monetization-intelligence.paid-app-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.subscription-revenue",
+      "group": "Monetization Intelligence",
+      "name": "Subscription Revenue",
+      "route": "/feature/monetization-intelligence.subscription-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.advertising-revenue",
+      "group": "Monetization Intelligence",
+      "name": "Advertising Revenue",
+      "route": "/feature/monetization-intelligence.advertising-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.web-store-revenue",
+      "group": "Monetization Intelligence",
+      "name": "Web Store Revenue",
+      "route": "/feature/monetization-intelligence.web-store-revenue",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.gross-consumer-spending",
+      "group": "Monetization Intelligence",
+      "name": "Gross Consumer Spending",
+      "route": "/feature/monetization-intelligence.gross-consumer-spending",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.estimated-developer-proceeds",
+      "group": "Monetization Intelligence",
+      "name": "Estimated Developer Proceeds",
+      "route": "/feature/monetization-intelligence.estimated-developer-proceeds",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.revenue-per-download",
+      "group": "Monetization Intelligence",
+      "name": "Revenue Per Download",
+      "route": "/feature/monetization-intelligence.revenue-per-download",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.arpu",
+      "group": "Monetization Intelligence",
+      "name": "ARPU",
+      "route": "/feature/monetization-intelligence.arpu",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.arpdau",
+      "group": "Monetization Intelligence",
+      "name": "ARPDAU",
+      "route": "/feature/monetization-intelligence.arpdau",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.revenue-per-paying-user",
+      "group": "Monetization Intelligence",
+      "name": "Revenue Per Paying User",
+      "route": "/feature/monetization-intelligence.revenue-per-paying-user",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ad-revenue-per-user",
+      "group": "Monetization Intelligence",
+      "name": "Ad Revenue Per User",
+      "route": "/feature/monetization-intelligence.ad-revenue-per-user",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ad-revenue-per-session",
+      "group": "Monetization Intelligence",
+      "name": "Ad Revenue Per Session",
+      "route": "/feature/monetization-intelligence.ad-revenue-per-session",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ad-revenue-per-minute",
+      "group": "Monetization Intelligence",
+      "name": "Ad Revenue Per Minute",
+      "route": "/feature/monetization-intelligence.ad-revenue-per-minute",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ad-impression-estimates",
+      "group": "Monetization Intelligence",
+      "name": "Ad Impression Estimates",
+      "route": "/feature/monetization-intelligence.ad-impression-estimates",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ad-network-revenue-distribution",
+      "group": "Monetization Intelligence",
+      "name": "Ad Network Revenue Distribution",
+      "route": "/feature/monetization-intelligence.ad-network-revenue-distribution",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.monetization-mix",
+      "group": "Monetization Intelligence",
+      "name": "Monetization Mix",
+      "route": "/feature/monetization-intelligence.monetization-mix",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.monetization-benchmarking",
+      "group": "Monetization Intelligence",
+      "name": "Monetization Benchmarking",
+      "route": "/feature/monetization-intelligence.monetization-benchmarking",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "monetization-intelligence.ecpm-analysis",
+      "group": "Monetization Intelligence",
+      "name": "eCPM Analysis",
+      "route": "/feature/monetization-intelligence.ecpm-analysis",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed) / admob_reporting",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.live-ops-overview",
+      "group": "Live Ops Intelligence",
+      "name": "Live Ops Overview",
+      "route": "/feature/live-ops-intelligence.live-ops-overview",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.game-event-calendar",
+      "group": "Live Ops Intelligence",
+      "name": "Game Event Calendar",
+      "route": "/feature/live-ops-intelligence.game-event-calendar",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.in-game-events",
+      "group": "Live Ops Intelligence",
+      "name": "In-Game Events",
+      "route": "/feature/live-ops-intelligence.in-game-events",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.event-history",
+      "group": "Live Ops Intelligence",
+      "name": "Event History",
+      "route": "/feature/live-ops-intelligence.event-history",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.promotional-offers",
+      "group": "Live Ops Intelligence",
+      "name": "Promotional Offers",
+      "route": "/feature/live-ops-intelligence.promotional-offers",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.limited-time-events",
+      "group": "Live Ops Intelligence",
+      "name": "Limited-Time Events",
+      "route": "/feature/live-ops-intelligence.limited-time-events",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.seasonal-events",
+      "group": "Live Ops Intelligence",
+      "name": "Seasonal Events",
+      "route": "/feature/live-ops-intelligence.seasonal-events",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.battle-pass-analysis",
+      "group": "Live Ops Intelligence",
+      "name": "Battle Pass Analysis",
+      "route": "/feature/live-ops-intelligence.battle-pass-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.reward-system-analysis",
+      "group": "Live Ops Intelligence",
+      "name": "Reward System Analysis",
+      "route": "/feature/live-ops-intelligence.reward-system-analysis",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.game-update-monitoring",
+      "group": "Live Ops Intelligence",
+      "name": "Game Update Monitoring",
+      "route": "/feature/live-ops-intelligence.game-update-monitoring",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.event-mechanics",
+      "group": "Live Ops Intelligence",
+      "name": "Event Mechanics",
+      "route": "/feature/live-ops-intelligence.event-mechanics",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.game-deconstruction",
+      "group": "Live Ops Intelligence",
+      "name": "Game Deconstruction",
+      "route": "/feature/live-ops-intelligence.game-deconstruction",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.event-and-revenue-correlation",
+      "group": "Live Ops Intelligence",
+      "name": "Event and Revenue Correlation",
+      "route": "/feature/live-ops-intelligence.event-and-revenue-correlation",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "live-ops-intelligence.live-ops-benchmarking",
+      "group": "Live Ops Intelligence",
+      "name": "Live Ops Benchmarking",
+      "route": "/feature/live-ops-intelligence.live-ops-benchmarking",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Analyst CMS + App Store In-App Events",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.steam-intelligence",
+      "group": "PC & Console",
+      "name": "Steam Intelligence",
+      "route": "/feature/pc-console.steam-intelligence",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.playstation-intelligence",
+      "group": "PC & Console",
+      "name": "PlayStation Intelligence",
+      "route": "/feature/pc-console.playstation-intelligence",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Console store data (licensing TBD)",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.xbox-intelligence",
+      "group": "PC & Console",
+      "name": "Xbox Intelligence",
+      "route": "/feature/pc-console.xbox-intelligence",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Console store data (licensing TBD)",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.pc-game-explorer",
+      "group": "PC & Console",
+      "name": "PC Game Explorer",
+      "route": "/feature/pc-console.pc-game-explorer",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.console-game-explorer",
+      "group": "PC & Console",
+      "name": "Console Game Explorer",
+      "route": "/feature/pc-console.console-game-explorer",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Console store data (licensing TBD)",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.game-sales-estimates",
+      "group": "PC & Console",
+      "name": "Game Sales Estimates",
+      "route": "/feature/pc-console.game-sales-estimates",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.premium-revenue-estimates",
+      "group": "PC & Console",
+      "name": "Premium Revenue Estimates",
+      "route": "/feature/pc-console.premium-revenue-estimates",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.current-game-prices",
+      "group": "PC & Console",
+      "name": "Current Game Prices",
+      "route": "/feature/pc-console.current-game-prices",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.historical-pricing",
+      "group": "PC & Console",
+      "name": "Historical Pricing",
+      "route": "/feature/pc-console.historical-pricing",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.discounts",
+      "group": "PC & Console",
+      "name": "Discounts",
+      "route": "/feature/pc-console.discounts",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.estimated-wishlists",
+      "group": "PC & Console",
+      "name": "Estimated Wishlists",
+      "route": "/feature/pc-console.estimated-wishlists",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.wishlist-growth",
+      "group": "PC & Console",
+      "name": "Wishlist Growth",
+      "route": "/feature/pc-console.wishlist-growth",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.wishlist-conversion",
+      "group": "PC & Console",
+      "name": "Wishlist Conversion",
+      "route": "/feature/pc-console.wishlist-conversion",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.followers",
+      "group": "PC & Console",
+      "name": "Followers",
+      "route": "/feature/pc-console.followers",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.reviews-steam",
+      "group": "PC & Console",
+      "name": "Reviews (Steam)",
+      "route": "/feature/pc-console.reviews-steam",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.player-counts",
+      "group": "PC & Console",
+      "name": "Player Counts",
+      "route": "/feature/pc-console.player-counts",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.concurrent-players",
+      "group": "PC & Console",
+      "name": "Concurrent Players",
+      "route": "/feature/pc-console.concurrent-players",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.average-playtime",
+      "group": "PC & Console",
+      "name": "Average Playtime",
+      "route": "/feature/pc-console.average-playtime",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.release-calendar",
+      "group": "PC & Console",
+      "name": "Release Calendar",
+      "route": "/feature/pc-console.release-calendar",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.developer-rankings",
+      "group": "PC & Console",
+      "name": "Developer Rankings",
+      "route": "/feature/pc-console.developer-rankings",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.publisher-rankings-pc",
+      "group": "PC & Console",
+      "name": "Publisher Rankings (PC)",
+      "route": "/feature/pc-console.publisher-rankings-pc",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.genre-trends",
+      "group": "PC & Console",
+      "name": "Genre Trends",
+      "route": "/feature/pc-console.genre-trends",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.upcoming-games",
+      "group": "PC & Console",
+      "name": "Upcoming Games",
+      "route": "/feature/pc-console.upcoming-games",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pc-console.market-analytics",
+      "group": "PC & Console",
+      "name": "Market Analytics",
+      "route": "/feature/pc-console.market-analytics",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "steam_web_api",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "digital-advertising.digital-advertising-overview",
+      "group": "Digital Advertising",
+      "name": "Digital Advertising Overview",
+      "route": "/feature/digital-advertising.digital-advertising-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.facebook-advertising",
+      "group": "Digital Advertising",
+      "name": "Facebook Advertising",
+      "route": "/feature/digital-advertising.facebook-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.instagram-advertising",
+      "group": "Digital Advertising",
+      "name": "Instagram Advertising",
+      "route": "/feature/digital-advertising.instagram-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.tiktok-advertising",
+      "group": "Digital Advertising",
+      "name": "TikTok Advertising",
+      "route": "/feature/digital-advertising.tiktok-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.youtube-advertising",
+      "group": "Digital Advertising",
+      "name": "YouTube Advertising",
+      "route": "/feature/digital-advertising.youtube-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.snapchat-advertising",
+      "group": "Digital Advertising",
+      "name": "Snapchat Advertising",
+      "route": "/feature/digital-advertising.snapchat-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.linkedin-advertising",
+      "group": "Digital Advertising",
+      "name": "LinkedIn Advertising",
+      "route": "/feature/digital-advertising.linkedin-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.display-advertising",
+      "group": "Digital Advertising",
+      "name": "Display Advertising",
+      "route": "/feature/digital-advertising.display-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.ctv-and-ott-advertising",
+      "group": "Digital Advertising",
+      "name": "CTV and OTT Advertising",
+      "route": "/feature/digital-advertising.ctv-and-ott-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.advertiser-rankings",
+      "group": "Digital Advertising",
+      "name": "Advertiser Rankings",
+      "route": "/feature/digital-advertising.advertiser-rankings",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.publisher-rankings-ads",
+      "group": "Digital Advertising",
+      "name": "Publisher Rankings (Ads)",
+      "route": "/feature/digital-advertising.publisher-rankings-ads",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.advertising-spend",
+      "group": "Digital Advertising",
+      "name": "Advertising Spend",
+      "route": "/feature/digital-advertising.advertising-spend",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.impression-estimates",
+      "group": "Digital Advertising",
+      "name": "Impression Estimates",
+      "route": "/feature/digital-advertising.impression-estimates",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.advertising-channel-mix",
+      "group": "Digital Advertising",
+      "name": "Advertising Channel Mix",
+      "route": "/feature/digital-advertising.advertising-channel-mix",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.share-of-voice-digital",
+      "group": "Digital Advertising",
+      "name": "Share of Voice (Digital)",
+      "route": "/feature/digital-advertising.share-of-voice-digital",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.creative-explorer-digital",
+      "group": "Digital Advertising",
+      "name": "Creative Explorer (Digital)",
+      "route": "/feature/digital-advertising.creative-explorer-digital",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.campaign-history",
+      "group": "Digital Advertising",
+      "name": "Campaign History",
+      "route": "/feature/digital-advertising.campaign-history",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.programmatic-advertising",
+      "group": "Digital Advertising",
+      "name": "Programmatic Advertising",
+      "route": "/feature/digital-advertising.programmatic-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "digital-advertising.brand-comparison",
+      "group": "Digital Advertising",
+      "name": "Brand Comparison",
+      "route": "/feature/digital-advertising.brand-comparison",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-overview",
+      "group": "Audience Intelligence",
+      "name": "Audience Overview",
+      "route": "/feature/audience-intelligence.audience-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-demographics",
+      "group": "Audience Intelligence",
+      "name": "Audience Demographics",
+      "route": "/feature/audience-intelligence.audience-demographics",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-interests",
+      "group": "Audience Intelligence",
+      "name": "Audience Interests",
+      "route": "/feature/audience-intelligence.audience-interests",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-segments",
+      "group": "Audience Intelligence",
+      "name": "Audience Segments",
+      "route": "/feature/audience-intelligence.audience-segments",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-overlap-audience",
+      "group": "Audience Intelligence",
+      "name": "Audience Overlap (Audience)",
+      "route": "/feature/audience-intelligence.audience-overlap-audience",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.cross-app-behavior",
+      "group": "Audience Intelligence",
+      "name": "Cross-App Behavior",
+      "route": "/feature/audience-intelligence.cross-app-behavior",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.cross-platform-behavior",
+      "group": "Audience Intelligence",
+      "name": "Cross-Platform Behavior",
+      "route": "/feature/audience-intelligence.cross-platform-behavior",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.competitor-audiences",
+      "group": "Audience Intelligence",
+      "name": "Competitor Audiences",
+      "route": "/feature/audience-intelligence.competitor-audiences",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.advertising-exposure",
+      "group": "Audience Intelligence",
+      "name": "Advertising Exposure",
+      "route": "/feature/audience-intelligence.advertising-exposure",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.geographic-distribution",
+      "group": "Audience Intelligence",
+      "name": "Geographic Distribution",
+      "route": "/feature/audience-intelligence.geographic-distribution",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.audience-reach",
+      "group": "Audience Intelligence",
+      "name": "Audience Reach",
+      "route": "/feature/audience-intelligence.audience-reach",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "audience-intelligence.campaign-audience-insights",
+      "group": "Audience Intelligence",
+      "name": "Campaign Audience Insights",
+      "route": "/feature/audience-intelligence.campaign-audience-insights",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "opt_in_panel or licensed usage data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.website-explorer",
+      "group": "Web Intelligence",
+      "name": "Website Explorer",
+      "route": "/feature/web-intelligence.website-explorer",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.website-overview",
+      "group": "Web Intelligence",
+      "name": "Website Overview",
+      "route": "/feature/web-intelligence.website-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.estimated-website-visits",
+      "group": "Web Intelligence",
+      "name": "Estimated Website Visits",
+      "route": "/feature/web-intelligence.estimated-website-visits",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.unique-visitors",
+      "group": "Web Intelligence",
+      "name": "Unique Visitors",
+      "route": "/feature/web-intelligence.unique-visitors",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.visits-per-user",
+      "group": "Web Intelligence",
+      "name": "Visits Per User",
+      "route": "/feature/web-intelligence.visits-per-user",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.website-traffic-growth",
+      "group": "Web Intelligence",
+      "name": "Website Traffic Growth",
+      "route": "/feature/web-intelligence.website-traffic-growth",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.mobile-traffic",
+      "group": "Web Intelligence",
+      "name": "Mobile Traffic",
+      "route": "/feature/web-intelligence.mobile-traffic",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.desktop-traffic",
+      "group": "Web Intelligence",
+      "name": "Desktop Traffic",
+      "route": "/feature/web-intelligence.desktop-traffic",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.referral-sources",
+      "group": "Web Intelligence",
+      "name": "Referral Sources",
+      "route": "/feature/web-intelligence.referral-sources",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.organic-search-traffic",
+      "group": "Web Intelligence",
+      "name": "Organic Search Traffic",
+      "route": "/feature/web-intelligence.organic-search-traffic",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.paid-search-traffic",
+      "group": "Web Intelligence",
+      "name": "Paid Search Traffic",
+      "route": "/feature/web-intelligence.paid-search-traffic",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.traffic-geography",
+      "group": "Web Intelligence",
+      "name": "Traffic Geography",
+      "route": "/feature/web-intelligence.traffic-geography",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.conversion-paths",
+      "group": "Web Intelligence",
+      "name": "Conversion Paths",
+      "route": "/feature/web-intelligence.conversion-paths",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.web-and-app-comparison",
+      "group": "Web Intelligence",
+      "name": "Web and App Comparison",
+      "route": "/feature/web-intelligence.web-and-app-comparison",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.ai-referral-traffic-web",
+      "group": "Web Intelligence",
+      "name": "AI Referral Traffic (Web)",
+      "route": "/feature/web-intelligence.ai-referral-traffic-web",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "web-intelligence.competitor-website-comparison",
+      "group": "Web Intelligence",
+      "name": "Competitor Website Comparison",
+      "route": "/feature/web-intelligence.competitor-website-comparison",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Tranco / CrUX / Cloudflare Radar / opt-in extension panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.retail-media-overview",
+      "group": "Retail Media",
+      "name": "Retail Media Overview",
+      "route": "/feature/retail-media.retail-media-overview",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.retailer-explorer",
+      "group": "Retail Media",
+      "name": "Retailer Explorer",
+      "route": "/feature/retail-media.retailer-explorer",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.brand-explorer",
+      "group": "Retail Media",
+      "name": "Brand Explorer",
+      "route": "/feature/retail-media.brand-explorer",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.product-advertising",
+      "group": "Retail Media",
+      "name": "Product Advertising",
+      "route": "/feature/retail-media.product-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.retail-advertising-creatives",
+      "group": "Retail Media",
+      "name": "Retail Advertising Creatives",
+      "route": "/feature/retail-media.retail-advertising-creatives",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.onsite-advertising",
+      "group": "Retail Media",
+      "name": "Onsite Advertising",
+      "route": "/feature/retail-media.onsite-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.offsite-advertising",
+      "group": "Retail Media",
+      "name": "Offsite Advertising",
+      "route": "/feature/retail-media.offsite-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.co-branded-advertising",
+      "group": "Retail Media",
+      "name": "Co-Branded Advertising",
+      "route": "/feature/retail-media.co-branded-advertising",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.retail-share-of-voice",
+      "group": "Retail Media",
+      "name": "Retail Share of Voice",
+      "route": "/feature/retail-media.retail-share-of-voice",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.retail-search-intelligence",
+      "group": "Retail Media",
+      "name": "Retail Search Intelligence",
+      "route": "/feature/retail-media.retail-search-intelligence",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "retail-media.brand-comparison-retail",
+      "group": "Retail Media",
+      "name": "Brand Comparison (Retail)",
+      "route": "/feature/retail-media.brand-comparison-retail",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Retail media partnership / licensed data",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-platform-overview",
+      "group": "Generative AI",
+      "name": "AI Platform Overview",
+      "route": "/feature/generative-ai.ai-platform-overview",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-referral-traffic",
+      "group": "Generative AI",
+      "name": "AI Referral Traffic",
+      "route": "/feature/generative-ai.ai-referral-traffic",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-platform-comparison",
+      "group": "Generative AI",
+      "name": "AI Platform Comparison",
+      "route": "/feature/generative-ai.ai-platform-comparison",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-brand-visibility",
+      "group": "Generative AI",
+      "name": "AI Brand Visibility",
+      "route": "/feature/generative-ai.ai-brand-visibility",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-prompt-insights",
+      "group": "Generative AI",
+      "name": "AI Prompt Insights",
+      "route": "/feature/generative-ai.ai-prompt-insights",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-category-intelligence",
+      "group": "Generative AI",
+      "name": "AI Category Intelligence",
+      "route": "/feature/generative-ai.ai-category-intelligence",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "generative-ai.ai-traffic-trends",
+      "group": "Generative AI",
+      "name": "AI Traffic Trends",
+      "route": "/feature/generative-ai.ai-traffic-trends",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "note": "Milestone 6"
+    },
+    {
+      "id": "sdk-intelligence.sdk-explorer",
+      "group": "SDK Intelligence",
+      "name": "SDK Explorer",
+      "route": "/feature/sdk-intelligence.sdk-explorer",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-details",
+      "group": "SDK Intelligence",
+      "name": "SDK Details",
+      "route": "/feature/sdk-intelligence.sdk-details",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-version-tracking",
+      "group": "SDK Intelligence",
+      "name": "SDK Version Tracking",
+      "route": "/feature/sdk-intelligence.sdk-version-tracking",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-adoption-trends",
+      "group": "SDK Intelligence",
+      "name": "SDK Adoption Trends",
+      "route": "/feature/sdk-intelligence.sdk-adoption-trends",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-market-share",
+      "group": "SDK Intelligence",
+      "name": "SDK Market Share",
+      "route": "/feature/sdk-intelligence.sdk-market-share",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.apps-using-sdk",
+      "group": "SDK Intelligence",
+      "name": "Apps Using SDK",
+      "route": "/feature/sdk-intelligence.apps-using-sdk",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-competitor-comparison",
+      "group": "SDK Intelligence",
+      "name": "SDK Competitor Comparison",
+      "route": "/feature/sdk-intelligence.sdk-competitor-comparison",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.sdk-integration-timeline",
+      "group": "SDK Intelligence",
+      "name": "SDK Integration Timeline",
+      "route": "/feature/sdk-intelligence.sdk-integration-timeline",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.game-engine-distribution",
+      "group": "SDK Intelligence",
+      "name": "Game Engine Distribution",
+      "route": "/feature/sdk-intelligence.game-engine-distribution",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "sdk-intelligence.mediation-platform-distribution",
+      "group": "SDK Intelligence",
+      "name": "Mediation Platform Distribution",
+      "route": "/feature/sdk-intelligence.mediation-platform-distribution",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": "Milestone 5"
+    },
+    {
+      "id": "pakistan-games.pakistani-mobile-games",
+      "group": "Pakistan Games",
+      "name": "Pakistani Mobile Games",
+      "route": "/pakistan",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Games charting in the PK App Store"
+    },
+    {
+      "id": "pakistan-games.top-downloaded-games",
+      "group": "Pakistan Games",
+      "name": "Top Downloaded Games",
+      "route": "/pakistan?chart=free",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "By Top Free rank (download estimates pending)"
+    },
+    {
+      "id": "pakistan-games.top-revenue-games",
+      "group": "Pakistan Games",
+      "name": "Top Revenue Games",
+      "route": "/pakistan?chart=grossing",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "By Top Grossing rank"
+    },
+    {
+      "id": "pakistan-games.trending-genres",
+      "group": "Pakistan Games",
+      "name": "Trending Genres",
+      "route": "/pakistan",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Genre mix of charting games"
+    },
+    {
+      "id": "pakistan-games.pakistani-game-publishers",
+      "group": "Pakistan Games",
+      "name": "Pakistani Game Publishers",
+      "route": "/feature/pakistan-games.pakistani-game-publishers",
+      "implemented": false,
+      "status": "Blocked",
+      "data_provider": "DSA trader data / manual verification",
+      "note": "Developer country not in Apple API"
+    },
+    {
+      "id": "pakistan-games.pakistani-game-developers",
+      "group": "Pakistan Games",
+      "name": "Pakistani Game Developers",
+      "route": "/feature/pakistan-games.pakistani-game-developers",
+      "implemented": false,
+      "status": "Blocked",
+      "data_provider": "DSA trader data / manual verification",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.fastest-growing-games",
+      "group": "Pakistan Games",
+      "name": "Fastest Growing Games",
+      "route": "/feature/pakistan-games.fastest-growing-games",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": "Needs rank history"
+    },
+    {
+      "id": "pakistan-games.recently-released-games",
+      "group": "Pakistan Games",
+      "name": "Recently Released Games",
+      "route": "/apps?ranked_in=pk&is_game=true&sort=release_date",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.emerging-game-studios",
+      "group": "Pakistan Games",
+      "name": "Emerging Game Studios",
+      "route": "/feature/pakistan-games.emerging-game-studios",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.successful-advertising-campaigns",
+      "group": "Pakistan Games",
+      "name": "Successful Advertising Campaigns",
+      "route": "/feature/pakistan-games.successful-advertising-campaigns",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "meta_ad_library / google_ads_transparency / tiktok_commercial_content",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.trending-game-mechanics",
+      "group": "Pakistan Games",
+      "name": "Trending Game Mechanics",
+      "route": "/feature/pakistan-games.trending-game-mechanics",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Game IQ taxonomy",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.competitor-launch-patterns",
+      "group": "Pakistan Games",
+      "name": "Competitor Launch Patterns",
+      "route": "/feature/pakistan-games.competitor-launch-patterns",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.monetization-analysis",
+      "group": "Pakistan Games",
+      "name": "Monetization Analysis",
+      "route": "/feature/pakistan-games.monetization-analysis",
+      "implemented": false,
+      "status": "Awaiting Data Provider",
+      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.sdk-and-engine-distribution",
+      "group": "Pakistan Games",
+      "name": "SDK and Engine Distribution",
+      "route": "/feature/pakistan-games.sdk-and-engine-distribution",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.market-opportunity-finder",
+      "group": "Pakistan Games",
+      "name": "Market Opportunity Finder",
+      "route": "/feature/pakistan-games.market-opportunity-finder",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Game IQ + estimates",
+      "note": ""
+    },
+    {
+      "id": "pakistan-games.six-month-production-roadmap",
+      "group": "Pakistan Games",
+      "name": "Six-Month Production Roadmap",
+      "route": "/feature/pakistan-games.six-month-production-roadmap",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "Opportunity finder + AI",
+      "note": "Up to 30 non-puzzle concepts"
+    },
+    {
+      "id": "pakistan-games.competitor-watchlist",
+      "group": "Pakistan Games",
+      "name": "Competitor Watchlist",
+      "route": "/watchlists",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
+      "note": ""
+    },
+    {
+      "id": "ai-assistant.ask-eshvyn",
+      "group": "AI Assistant",
+      "name": "Ask Eshvyn",
+      "route": "/feature/ai-assistant.ask-eshvyn",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "ai-assistant.market-reports",
+      "group": "AI Assistant",
+      "name": "Market Reports",
+      "route": "/feature/ai-assistant.market-reports",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "ai-assistant.opportunity-generator",
+      "group": "AI Assistant",
+      "name": "Opportunity Generator",
+      "route": "/feature/ai-assistant.opportunity-generator",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "ai-assistant.roadmap-generator",
+      "group": "AI Assistant",
+      "name": "Roadmap Generator",
+      "route": "/feature/ai-assistant.roadmap-generator",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "developer.api-keys",
+      "group": "Developer",
+      "name": "API Keys",
+      "route": "/settings",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": "Create/revoke personal API keys"
+    },
+    {
+      "id": "developer.api-documentation",
+      "group": "Developer",
+      "name": "API Documentation",
+      "route": "http://localhost:8000/docs",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": "OpenAPI (FastAPI)"
+    },
+    {
+      "id": "developer.webhooks",
+      "group": "Developer",
+      "name": "Webhooks",
+      "route": "/feature/developer.webhooks",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "developer.data-feeds",
+      "group": "Developer",
+      "name": "Data Feeds",
+      "route": "/feature/developer.data-feeds",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "developer.mcp-server",
+      "group": "Developer",
+      "name": "MCP Server",
+      "route": "/feature/developer.mcp-server",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "developer.api-usage-dashboard",
+      "group": "Developer",
+      "name": "API Usage Dashboard",
+      "route": "/feature/developer.api-usage-dashboard",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 7"
+    },
+    {
+      "id": "administration.admin-overview",
+      "group": "Administration",
+      "name": "Admin Overview",
+      "route": "/admin",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "",
+      "note": "DB stats, freshness, completeness"
+    },
+    {
+      "id": "administration.user-management",
+      "group": "Administration",
+      "name": "User Management",
+      "route": "/admin/users",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": ""
+    },
+    {
+      "id": "administration.organization-management",
+      "group": "Administration",
+      "name": "Organization Management",
+      "route": "/feature/administration.organization-management",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Single internal org for now"
+    },
+    {
+      "id": "administration.subscription-management",
+      "group": "Administration",
+      "name": "Subscription Management",
+      "route": "/feature/administration.subscription-management",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Billing architecture only"
+    },
+    {
+      "id": "administration.data-providers",
+      "group": "Administration",
+      "name": "Data Providers",
+      "route": "/admin/providers",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": ""
+    },
+    {
+      "id": "administration.data-collection-jobs",
+      "group": "Administration",
+      "name": "Data Collection Jobs",
+      "route": "/admin/jobs",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "",
+      "note": "Trigger + monitor"
+    },
+    {
+      "id": "administration.failed-jobs",
+      "group": "Administration",
+      "name": "Failed Jobs",
+      "route": "/admin/jobs?status=failed",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "",
+      "note": ""
+    },
+    {
+      "id": "administration.feature-flags",
+      "group": "Administration",
+      "name": "Feature Flags",
+      "route": "/admin/flags",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": ""
+    },
+    {
+      "id": "administration.audit-logs",
+      "group": "Administration",
+      "name": "Audit Logs",
+      "route": "/admin/audit",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "",
+      "note": ""
+    },
+    {
+      "id": "administration.estimation-model-monitoring",
+      "group": "Administration",
+      "name": "Estimation Model Monitoring",
+      "route": "/feature/administration.estimation-model-monitoring",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Milestone 3"
+    },
+    {
+      "id": "administration.worker-monitoring",
+      "group": "Administration",
+      "name": "Worker Monitoring",
+      "route": "/feature/administration.worker-monitoring",
+      "implemented": false,
+      "status": "Not Started",
+      "data_provider": "",
+      "note": "Celery/Flower in docker"
+    }
+  ]
+}

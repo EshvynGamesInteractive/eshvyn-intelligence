@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Eshvyn Intelligence design tokens (original palette: deep teal + warm amber accent) */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand-50: #effcf9;
+  --color-brand-100: #c9f4ea;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-900: #134e4a;
+  --color-accent-500: #f59e0b;
+}
+
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --border: #e4e7ec;
+  --muted: #667085;
+  --text: #101828;
+}
+.dark {
+  --bg: #0b1016;
+  --panel: #121a23;
+  --border: #223041;
+  --muted: #8a99ad;
+  --text: #e6edf5;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--bg); color: var(--text); font-feature-settings: "tnum"; }
+
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 0.75rem; }
+.text-muted { color: var(--muted); }
+.border-app { border-color: var(--border); }
+.bg-panel { background: var(--panel); }
+.bg-app { background: var(--bg); }
+
+/* compact data tables */
+.data-table th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.data-table td, .data-table th { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table tr:hover td { background: color-mix(in srgb, var(--color-brand-500) 6%, transparent); }
+
+.skeleton { background: linear-gradient(90deg, var(--border) 0%, color-mix(in srgb, var(--border) 40%, transparent) 50%, var(--border) 100%);
+  background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 0.375rem; }
+@keyframes sk { from { background-position: 200% 0 } to { background-position: -200% 0 } }

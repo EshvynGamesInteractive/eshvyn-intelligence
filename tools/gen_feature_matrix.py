@@ -1,0 +1,253 @@
+"""Single source of truth for navigation + feature status.
+
+Writes:
+  FEATURE_MATRIX.json                                  (repo root; served by /api/features)
+  packages/shared/src/navigation.generated.json        (sidebar + feature status pages)
+
+Statuses: Not Started | Researching | Implementing | Awaiting Data Provider | Testing | Completed | Blocked
+"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+NS, IMPL, AWAIT, TEST, DONE, BLOCK = "Not Started", "Implementing", "Awaiting Data Provider", "Testing", "Completed", "Blocked"
+
+# Data provider shorthands
+APPLE = "apple_itunes_rss + apple_itunes_lookup"
+EST = "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)"
+GP = "google_play_licensed"
+PANEL = "opt_in_panel or licensed usage data"
+ADS = "meta_ad_library / google_ads_transparency / tiktok_commercial_content"
+STEAM = "steam_web_api"
+SDK = "APK/IPA analysis pipeline (lawful sources) + app-ads.txt"
+WEB = "Tranco / CrUX / Cloudflare Radar / opt-in extension panel"
+LLM = "LLM provider keys (Claude / OpenAI / local)"
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+# (name, route or None, status, data_provider, note)
+G = {
+    "Workspace": [
+        ("Overview", "/", TEST, APPLE, "KPIs, data freshness, sources, PK top games"),
+        ("Executive Dashboard", None, NS, APPLE, "Milestone 7"),
+        ("My Applications", None, AWAIT, "app_store_connect / google_play_console", "Needs owned-app credentials"),
+        ("Watchlists", "/watchlists", TEST, APPLE, ""),
+        ("Saved Searches", "/saved-searches", TEST, APPLE, "Saved from App Explorer"),
+        ("Saved Reports", None, NS, "", "Milestone 7"),
+        ("Custom Dashboards", None, NS, "", "Milestone 7"),
+        ("Notifications", "/activity", TEST, "", "Collection job + activity feed"),
+        ("Alerts", None, NS, "", "Milestone 7 (email/Slack)"),
+        ("Recent Activity", "/activity", TEST, "", "Org audit trail"),
+    ],
+    "App Intelligence": [
+        ("App Explorer", "/apps", TEST, APPLE, "Server-side filters, AND/OR, sort, export, bulk actions"),
+        ("App Overview", "/apps", TEST, APPLE, "Open any app from the explorer"),
+        ("App Details", "/apps", TEST, APPLE, "Open any app from the explorer"),
+        ("Top Apps", "/apps?sort=rating_count", TEST, APPLE, "Ranked by observed rating count (proxy, not downloads)"),
+        ("Top Games", "/apps?is_game=true&sort=rating_count", TEST, APPLE, ""),
+        ("Top Publishers", "/publishers", TEST, APPLE, ""),
+        ("New Releases", "/apps?sort=release_date", TEST, APPLE, ""),
+        ("Trending Apps", "/trending", TEST, APPLE, "Needs >=2 daily snapshots"),
+        ("Breakout Apps", None, NS, APPLE, "Needs 30+ days of rank history"),
+        ("Downloads", None, AWAIT, EST, "Shown as 'Insufficient data'"),
+        ("Revenue", None, AWAIT, EST, "Shown as 'Insufficient data'"),
+        ("Revenue Per Download", None, AWAIT, EST, ""),
+        ("Market Share", None, AWAIT, EST, ""),
+        ("Category Rankings", "/charts", TEST, APPLE, "Top 100 per category/country"),
+        ("Country Rankings", "/charts", TEST, APPLE, ""),
+        ("Historical Rankings", "/apps", TEST, APPLE, "App detail > Rankings tab"),
+        ("App Update Timeline", "/apps", TEST, APPLE, "App detail > Versions tab (daily snapshots)"),
+        ("App Metadata", "/apps", TEST, APPLE, ""),
+        ("App Screenshots", "/apps", TEST, APPLE, ""),
+        ("Ratings", "/apps", TEST, APPLE, ""),
+        ("Reviews", "/apps", TEST, "apple_reviews_rss", "Latest ~500/country"),
+        ("Similar Applications", None, NS, APPLE, "Embedding similarity (Milestone 3)"),
+        ("Competitor Comparison", "/compare", TEST, APPLE, "Select apps in explorer > Compare"),
+        ("SDK Intelligence", None, NS, SDK, "Milestone 5"),
+    ],
+    "Store Intelligence": [
+        ("Store Overview", "/charts", TEST, APPLE, ""),
+        ("Google Play Intelligence", None, AWAIT, GP, "No public chart API; licensed feed required"),
+        ("Apple App Store Intelligence", "/charts", TEST, APPLE, ""),
+        ("Top Free Apps", "/charts?chart=free", TEST, APPLE, ""),
+        ("Top Paid Apps", "/charts?chart=paid", TEST, APPLE, ""),
+        ("Top Grossing Apps", "/charts?chart=grossing", TEST, APPLE, ""),
+        ("Top Free Games", "/charts?chart=free&category_id=6014", TEST, APPLE, ""),
+        ("Top Grossing Games", "/charts?chart=grossing&category_id=6014", TEST, APPLE, ""),
+        ("Category Performance", None, AWAIT, EST, ""),
+        ("Country Performance", None, AWAIT, EST, ""),
+        ("Market Size", None, AWAIT, EST, ""),
+        ("Market Growth", None, AWAIT, EST, ""),
+        ("Download Growth", None, AWAIT, EST, ""),
+        ("Revenue Growth", None, AWAIT, EST, ""),
+        ("Publisher Rankings", "/publishers", TEST, APPLE, "By app count / ratings (observed)"),
+        ("Custom Market Segments", None, NS, APPLE, ""),
+        ("Downloads by Acquisition Source", None, AWAIT, EST, ""),
+        ("Store Featuring Analysis", None, NS, "App Store editorial collector", ""),
+    ],
+    "Publisher Intelligence": [
+        ("Publisher Explorer", "/publishers", TEST, APPLE, ""),
+        ("Publisher Profile", "/publishers", TEST, APPLE, ""),
+        ("Publisher Portfolio", "/publishers", TEST, APPLE, "Full portfolio via Lookup refresh"),
+        ("Publisher Downloads", None, AWAIT, EST, ""),
+        ("Publisher Revenue", None, AWAIT, EST, ""),
+        ("Publisher Growth", None, AWAIT, EST, ""),
+        ("Publisher Market Share", None, AWAIT, EST, ""),
+        ("Publisher Countries", None, BLOCK, "DSA trader data / registries", "Apple public API omits developer country"),
+        ("Publisher Categories", "/publishers", TEST, APPLE, ""),
+        ("Top Publisher Applications", "/publishers", TEST, APPLE, ""),
+        ("Publisher Launch History", "/publishers", TEST, APPLE, ""),
+        ("Publisher Competitors", None, NS, APPLE, ""),
+        ("Publisher Advertising Activity", None, AWAIT, ADS, ""),
+        ("Publisher Comparison", None, NS, APPLE, ""),
+    ],
+    "ASO Intelligence": [(n, None, NS, "Apple Search API + Apple Search Ads popularity", "Milestone 4") for n in [
+        "Keyword Explorer", "Keyword Research", "Keyword Suggestions", "Keyword Rankings", "Keyword Ranking History",
+        "Keyword Traffic", "Keyword Difficulty", "Keyword Opportunity Score", "Keyword Download Estimates",
+        "Competitor Keywords", "Keyword Gap Analysis", "Organic Visibility", "Search Ads Intelligence",
+        "Metadata Optimization", "Localization Opportunities", "App Icon Analysis", "Screenshot Analysis",
+        "Description Analysis", "ASO Recommendations"]],
+    "Advertising Intelligence": [(n, None, AWAIT, ADS, "Milestone 4") for n in [
+        "Advertising Overview", "Creative Explorer", "Top Advertisers", "Top Ad Publishers", "Advertising Networks",
+        "Image Advertisements", "Video Advertisements", "Playable Advertisements", "Advertising Formats",
+        "Creative First Seen", "Creative Last Seen", "Creative Activity Timeline", "Creative Variations",
+        "Advertising Impressions", "Share of Voice", "Advertising Spend Estimates", "Advertising Geography",
+        "Campaign Trends", "Advertising Placements", "Creative Messaging", "CTA Analysis", "Paid User Acquisition",
+        "Creative Comparison", "Creative Bookmarks", "AI Creative Analysis"]],
+    "Usage Intelligence": [(n, None, AWAIT, PANEL, "Requires consented panel or licensed usage data") for n in [
+        "Usage Overview", "Daily Active Users", "Weekly Active Users", "Monthly Active Users", "DAU/MAU Ratio",
+        "Active User Growth", "Session Count", "Session Duration", "Session Frequency", "Time Spent", "D1 Retention",
+        "D7 Retention", "D14 Retention", "D30 Retention", "Churn Rate", "Install Base", "Market Penetration",
+        "Audience Overlap", "Geographic Usage", "Metro Usage", "Engagement Benchmarking"]],
+    "Game IQ": [(n, None, NS, "Original Eshvyn taxonomy + LLM tagging", "Milestone 3") for n in [
+        "Game Overview", "Game Explorer", "Game Taxonomy", "Game Genres", "Game Subgenres", "Gameplay Mechanics",
+        "Core Gameplay Loops", "Meta Gameplay", "Camera Perspective", "Art Styles", "Game Themes", "Product Models",
+        "Progression Systems", "Monetization Models", "Multiplayer Classification", "Game Features",
+        "Trending Mechanics", "Emerging Genres", "Game Launches", "Genre Performance", "Subgenre Performance",
+        "Market Saturation", "Game Comparison", "Game Opportunity Finder"]],
+    "Monetization Intelligence": [(n, None, AWAIT, EST + " / admob_reporting", "Milestone 5") for n in [
+        "Monetization Overview", "IAP Revenue", "Paid App Revenue", "Subscription Revenue", "Advertising Revenue",
+        "Web Store Revenue", "Gross Consumer Spending", "Estimated Developer Proceeds", "Revenue Per Download", "ARPU",
+        "ARPDAU", "Revenue Per Paying User", "Ad Revenue Per User", "Ad Revenue Per Session", "Ad Revenue Per Minute",
+        "Ad Impression Estimates", "Ad Network Revenue Distribution", "Monetization Mix", "Monetization Benchmarking",
+        "eCPM Analysis"]],
+    "Live Ops Intelligence": [(n, None, NS, "Analyst CMS + App Store In-App Events", "Milestone 5") for n in [
+        "Live Ops Overview", "Game Event Calendar", "In-Game Events", "Event History", "Promotional Offers",
+        "Limited-Time Events", "Seasonal Events", "Battle Pass Analysis", "Reward System Analysis",
+        "Game Update Monitoring", "Event Mechanics", "Game Deconstruction", "Event and Revenue Correlation",
+        "Live Ops Benchmarking"]],
+    "PC & Console": [(n, None, AWAIT if n in ("PlayStation Intelligence", "Xbox Intelligence", "Console Game Explorer")
+                      else NS, STEAM if n not in ("PlayStation Intelligence", "Xbox Intelligence", "Console Game Explorer")
+                      else "Console store data (licensing TBD)", "Milestone 5") for n in [
+        "Steam Intelligence", "PlayStation Intelligence", "Xbox Intelligence", "PC Game Explorer",
+        "Console Game Explorer", "Game Sales Estimates", "Premium Revenue Estimates", "Current Game Prices",
+        "Historical Pricing", "Discounts", "Estimated Wishlists", "Wishlist Growth", "Wishlist Conversion", "Followers",
+        "Reviews (Steam)", "Player Counts", "Concurrent Players", "Average Playtime", "Release Calendar",
+        "Developer Rankings", "Publisher Rankings (PC)", "Genre Trends", "Upcoming Games", "Market Analytics"]],
+    "Digital Advertising": [(n, None, AWAIT, ADS, "Milestone 6") for n in [
+        "Digital Advertising Overview", "Facebook Advertising", "Instagram Advertising", "TikTok Advertising",
+        "YouTube Advertising", "Snapchat Advertising", "LinkedIn Advertising", "Display Advertising",
+        "CTV and OTT Advertising", "Advertiser Rankings", "Publisher Rankings (Ads)", "Advertising Spend",
+        "Impression Estimates", "Advertising Channel Mix", "Share of Voice (Digital)", "Creative Explorer (Digital)",
+        "Campaign History", "Programmatic Advertising", "Brand Comparison"]],
+    "Audience Intelligence": [(n, None, AWAIT, PANEL, "Milestone 6") for n in [
+        "Audience Overview", "Audience Demographics", "Audience Interests", "Audience Segments",
+        "Audience Overlap (Audience)", "Cross-App Behavior", "Cross-Platform Behavior", "Competitor Audiences",
+        "Advertising Exposure", "Geographic Distribution", "Audience Reach", "Campaign Audience Insights"]],
+    "Web Intelligence": [(n, None, AWAIT, WEB, "Milestone 6") for n in [
+        "Website Explorer", "Website Overview", "Estimated Website Visits", "Unique Visitors", "Visits Per User",
+        "Website Traffic Growth", "Mobile Traffic", "Desktop Traffic", "Referral Sources", "Organic Search Traffic",
+        "Paid Search Traffic", "Traffic Geography", "Conversion Paths", "Web and App Comparison",
+        "AI Referral Traffic (Web)", "Competitor Website Comparison"]],
+    "Retail Media": [(n, None, AWAIT, "Retail media partnership / licensed data", "Milestone 6") for n in [
+        "Retail Media Overview", "Retailer Explorer", "Brand Explorer", "Product Advertising",
+        "Retail Advertising Creatives", "Onsite Advertising", "Offsite Advertising", "Co-Branded Advertising",
+        "Retail Share of Voice", "Retail Search Intelligence", "Brand Comparison (Retail)"]],
+    "Generative AI": [(n, None, NS, LLM + " prompt panel", "Milestone 6") for n in [
+        "AI Platform Overview", "AI Referral Traffic", "AI Platform Comparison", "AI Brand Visibility",
+        "AI Prompt Insights", "AI Category Intelligence", "AI Traffic Trends"]],
+    "SDK Intelligence": [(n, None, NS, SDK, "Milestone 5") for n in [
+        "SDK Explorer", "SDK Details", "SDK Version Tracking", "SDK Adoption Trends", "SDK Market Share",
+        "Apps Using SDK", "SDK Competitor Comparison", "SDK Integration Timeline", "Game Engine Distribution",
+        "Mediation Platform Distribution"]],
+    "Pakistan Games": [
+        ("Pakistani Mobile Games", "/pakistan", TEST, APPLE, "Games charting in the PK App Store"),
+        ("Top Downloaded Games", "/pakistan?chart=free", TEST, APPLE, "By Top Free rank (download estimates pending)"),
+        ("Top Revenue Games", "/pakistan?chart=grossing", TEST, APPLE, "By Top Grossing rank"),
+        ("Trending Genres", "/pakistan", TEST, APPLE, "Genre mix of charting games"),
+        ("Pakistani Game Publishers", None, BLOCK, "DSA trader data / manual verification", "Developer country not in Apple API"),
+        ("Pakistani Game Developers", None, BLOCK, "DSA trader data / manual verification", ""),
+        ("Fastest Growing Games", None, NS, APPLE, "Needs rank history"),
+        ("Recently Released Games", "/apps?ranked_in=pk&is_game=true&sort=release_date", TEST, APPLE, ""),
+        ("Emerging Game Studios", None, NS, APPLE, ""),
+        ("Successful Advertising Campaigns", None, AWAIT, ADS, ""),
+        ("Trending Game Mechanics", None, NS, "Game IQ taxonomy", ""),
+        ("Competitor Launch Patterns", None, NS, APPLE, ""),
+        ("Monetization Analysis", None, AWAIT, EST, ""),
+        ("SDK and Engine Distribution", None, NS, SDK, ""),
+        ("Market Opportunity Finder", None, NS, "Game IQ + estimates", ""),
+        ("Six-Month Production Roadmap", None, NS, "Opportunity finder + AI", "Up to 30 non-puzzle concepts"),
+        ("Competitor Watchlist", "/watchlists", TEST, APPLE, ""),
+    ],
+    "AI Assistant": [(n, None, NS, LLM, "Milestone 7") for n in [
+        "Ask Eshvyn", "Market Reports", "Opportunity Generator", "Roadmap Generator"]],
+    "Developer": [
+        ("API Keys", "/settings", TEST, "", "Create/revoke personal API keys"),
+        ("API Documentation", "http://localhost:8000/docs", TEST, "", "OpenAPI (FastAPI)"),
+        ("Webhooks", None, NS, "", "Milestone 7"),
+        ("Data Feeds", None, NS, "", "Milestone 7"),
+        ("MCP Server", None, NS, "", "Milestone 7"),
+        ("API Usage Dashboard", None, NS, "", "Milestone 7"),
+    ],
+    "Administration": [
+        ("Admin Overview", "/admin", TEST, "", "DB stats, freshness, completeness"),
+        ("User Management", "/admin/users", TEST, "", ""),
+        ("Organization Management", None, NS, "", "Single internal org for now"),
+        ("Subscription Management", None, NS, "", "Billing architecture only"),
+        ("Data Providers", "/admin/providers", TEST, "", ""),
+        ("Data Collection Jobs", "/admin/jobs", TEST, "", "Trigger + monitor"),
+        ("Failed Jobs", "/admin/jobs?status=failed", TEST, "", ""),
+        ("Feature Flags", "/admin/flags", TEST, "", ""),
+        ("Audit Logs", "/admin/audit", TEST, "", ""),
+        ("Estimation Model Monitoring", None, NS, "", "Milestone 3"),
+        ("Worker Monitoring", None, NS, "", "Celery/Flower in docker"),
+    ],
+}
+
+# Browser-verified on 2026-11-26 against real Apple data AND covered by backend/frontend tests.
+VERIFIED = {
+    "Overview", "Watchlists", "Saved Searches", "App Explorer", "App Overview", "App Details", "Top Apps", "Top Games",
+    "Top Publishers", "New Releases", "Category Rankings", "Country Rankings", "Historical Rankings", "App Metadata",
+    "App Screenshots", "Ratings", "Reviews", "Competitor Comparison", "Store Overview", "Apple App Store Intelligence",
+    "Top Free Apps", "Top Paid Apps", "Top Grossing Apps", "Top Free Games", "Top Grossing Games", "Publisher Rankings",
+    "Publisher Explorer", "Publisher Profile", "Publisher Portfolio", "Publisher Categories", "Top Publisher Applications",
+    "Publisher Launch History", "Pakistani Mobile Games", "Top Downloaded Games", "Top Revenue Games", "Trending Genres",
+    "Recently Released Games", "Competitor Watchlist", "Admin Overview", "Data Collection Jobs", "Failed Jobs",
+}
+
+items, groups = [], []
+for gname, rows in G.items():
+    g = {"id": slug(gname), "name": gname, "items": []}
+    for name, route, status, provider, note in rows:
+        fid = f"{slug(gname)}.{slug(name)}"
+        item = {"id": fid, "group": gname, "name": name, "route": route or f"/feature/{fid}", "implemented": bool(route),
+                "status": DONE if (route and name in VERIFIED) else status, "data_provider": provider, "note": note}
+        g["items"].append(item)
+        items.append(item)
+    groups.append(g)
+
+counts = {}
+for i in items:
+    counts[i["status"]] = counts.get(i["status"], 0) + 1
+
+(ROOT / "FEATURE_MATRIX.json").write_text(json.dumps(
+    {"generated_by": "tools/gen_feature_matrix.py", "status_counts": counts, "total": len(items), "features": items},
+    indent=2))
+out = ROOT / "packages/shared/src/navigation.generated.json"
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(json.dumps(groups, indent=1))
+print(len(items), counts)

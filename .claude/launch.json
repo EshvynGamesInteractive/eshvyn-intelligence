@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "eshvyn-api", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/dev-api.sh"], "port": 8000 },
+    { "name": "eshvyn-web", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/dev-web.sh"], "port": 5173 }
+  ]
+}

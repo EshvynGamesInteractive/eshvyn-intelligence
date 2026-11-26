@@ -1,0 +1,41 @@
+# TASKS — Eshvyn Intelligence
+
+_Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MATRIX.json` (41 Completed · 10 Testing · 147 Awaiting Data Provider · 125 Not Started · 3 Blocked)._
+
+## Milestone 1: REA research and foundation ✅
+- [x] REA tools discovered and run (5 browser-scenario captures: sensortower.com, app top charts, VGI, AppMagic, plus the earlier homepage). Evidence in `research/evidence/`
+- [x] Research docs in `research/` (REA_FINDINGS, SENSOR_TOWER_RESEARCH, COMPLETE_FEATURE_MATRIX, DASHBOARD_PAGE_MAP, API_RESEARCH, DATA_SOURCE_RESEARCH, ESTIMATION_RESEARCH, DATABASE_ARCHITECTURE, SYSTEM_ARCHITECTURE, IMPLEMENTATION_TASKS)
+- [x] Monorepo scaffold, git, npm workspaces, Python venv
+- [x] DB models + Alembic initial migration (SQLite native / Postgres in compose)
+- [x] FastAPI backend, auth (cookie JWT + API keys), roles, audit log
+- [x] React app shell: collapsible nested sidebar (all 326 features), breadcrumbs, ⌘K palette, light/dark, notifications
+- [x] Docker Compose (Timescale, Redis, API, Celery worker/beat, Nginx web), CI workflow
+
+## Milestone 2: real app intelligence (mostly done)
+- [x] Apple charts / Lookup / Search / Reviews providers (rate limit, retry, 403 respected, normalization, dedupe, provenance)
+- [x] Historical snapshots: hourly rank snapshots, daily app metadata snapshots
+- [x] App Explorer, App Details, Publisher Explorer/Profile, Charts, Compare, Watchlists, Saved Searches, exports
+- [x] Pakistan Games (charting games, exclude puzzle, genre mix)
+- [ ] **Schedule collection on this Mac** (launchd plist calling `scripts/collect.sh`). Trending and history need ≥ 2 days of snapshots
+- [ ] Widen coverage: add countries `in gb ae sa bd id tr` (≈ 54 requests per country)
+- [ ] Google Play: choose a licensed provider (42matters / AppFigures / AppTweak API). **Awaiting purchase approval**
+- [ ] Publisher country: parse EU DSA trader info where available, plus a manual verification UI for Pakistani studios
+- [ ] Playwright e2e suite (manual browser verification was done this session; automation pending)
+
+## Milestone 3: market intelligence (next)
+- [ ] **Next executable task:** connect App Store Connect API for Eshvyn Games' own apps (needs an API key from you) → `calibration_truth` table
+- [ ] Rank→downloads model v0 (segmented power law, per country), with backtest, MAE/RMSE/MAPE and bias, stored in `model_versions`. Writes `estimates` with lower/upper bounds and confidence. Behind the `estimates` feature flag
+- [ ] Revenue model v0 from grossing ranks
+- [ ] Original Game IQ taxonomy (YAML) + LLM tagging pipeline + review UI
+- [ ] Market size, category and country analysis, opportunity finder
+- [ ] Six-month roadmap generator (up to 30 non-puzzle concepts), evidence-linked
+
+## Milestones 4–7
+See `research/IMPLEMENTATION_TASKS.md`.
+
+## Known issues / decisions
+- Docker daemon was not running on this Mac, so `docker compose up` is **untested**. The native path is verified.
+- macOS privacy settings blocked the app's preview launcher from reading `~/Desktop`, so the servers were started from the shell.
+- Apple's legacy RSS caps lists at 100. The newer Marketing Tools RSS returned 504 when tested.
+- Apple's reviews RSS returns no entries for some apps and countries (e.g. Roblox US). Shown as an empty state.
+- In-app purchase presence and developer country are not exposed by Apple's public APIs, so they're shown as Unknown.

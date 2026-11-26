@@ -1,0 +1,206 @@
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, ListPlus, RefreshCw } from "lucide-react";
+import { EChart, barOption, rankOption } from "@eshvyn/charts";
+import { api, post } from "@/lib/api";
+import { useUi } from "@/lib/store";
+import { flag, fmtDate, fmtDateTime, fmtInt, fmtPrice } from "@/lib/utils";
+import {
+  AppIcon, Badge, Button, Card, CardHeader, Dialog, EmptyState, ErrorState, Kpi, MetricValue, Notice, ProvenanceBadge,
+  Select, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger,
+} from "@/components/ui";
+import { Stars } from "@/components/AppCells";
+
+const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
+
+export function AppDetail() {
+  const { id } = useParams();
+  const qc = useQueryClient();
+  const dark = useUi((s) => s.theme === "dark");
+  const { data: a, isLoading, error, refetch } = useQuery({ queryKey: ["app", id], queryFn: () => api(`/apps/${id}`) });
+  const cats = useQuery({ queryKey: ["categories"], queryFn: () => api<any[]>("/meta/categories"), staleTime: Infinity });
+  const catName = (cid: string) => cats.data?.find((c) => c.id === cid)?.name ?? cid;
+  const refresh = useMutation({ mutationFn: () => post(`/apps/${id}/refresh`), onSuccess: () => qc.invalidateQueries() });
+  const [wlOpen, setWlOpen] = useState(false);
+  const wls = useQuery({ queryKey: ["watchlists"], queryFn: () => api<any[]>("/watchlists"), enabled: wlOpen });
+  const addWl = useMutation({ mutationFn: (w: number) => post(`/watchlists/${w}/apps/${id}`), onSuccess: () => setWlOpen(false) });
+
+  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (isLoading || !a) return <div className="space-y-3"><Skeleton className="h-20" /><Skeleton className="h-64" /></div>;
+  const m = a.metrics;
+  return (
+    <div className="space-y-4">
+      <Card className="flex flex-wrap items-center gap-4 p-4">
+        <AppIcon src={a.icon_url} name={a.name} size={72} />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl font-semibold">{a.name}</h1>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted">
+            {a.publisher && <Link to={`/publishers/${a.publisher.id}`} className="text-brand-700 hover:underline">{a.publisher.name}</Link>}
+            <span>·</span><span>{a.primary_genre}</span>{a.is_game && <Badge tone="violet">Game</Badge>}
+            <span>·</span><span>App Store ID {a.external_id}</span><span>·</span><span className="truncate">{a.bundle_id}</span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => setWlOpen(true)}><ListPlus size={14} />Watch</Button>
+          <Button size="sm" onClick={() => refresh.mutate()} disabled={refresh.isPending}><RefreshCw size={14} className={refresh.isPending ? "animate-spin" : ""} />Refresh data</Button>
+          {a.store_url && <Button size="sm" asChild><a href={a.store_url} target="_blank" rel="noreferrer"><ExternalLink size={14} />App Store</a></Button>}
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="Rating" value={<Stars v={m.rating.value} />} provenance={m.rating.provenance} hint={`Metadata country: ${a.metadata_country.toUpperCase()}`} />
+        <Kpi label="Ratings count" value={fmtInt(m.rating_count.value)} provenance={m.rating_count.provenance} />
+        <Kpi label="Price" value={fmtPrice(m.price.value, a.currency)} provenance={m.price.provenance} />
+        <Kpi label="Downloads (30d)" value={<MetricValue m={m.downloads_30d} />} provenance="unavailable" />
+        <Kpi label="Revenue (30d)" value={<MetricValue m={m.revenue_30d} />} provenance="unavailable" />
+        <Kpi label="Daily active users" value={<MetricValue m={m.dau} />} provenance="unavailable" />
+      </div>
+
+      <Tabs defaultValue="overview">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="rankings">Rankings</TabsTrigger>
+          <TabsTrigger value="reviews">Ratings & Reviews</TabsTrigger>
+          <TabsTrigger value="versions">Versions</TabsTrigger>
+          <TabsTrigger value="estimates">Estimates</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="mt-4 grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader title="Description" subtitle={`Observed from Apple Lookup API · enriched ${fmtDateTime(a.enriched_at)}`} />
+            <p className="max-h-80 overflow-y-auto whitespace-pre-line p-4 text-sm leading-relaxed">{a.description || "No description collected yet. Use Refresh data."}</p>
+            {a.screenshots?.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto border-t border-app p-4">
+                {a.screenshots.map((s: string) => <img key={s} src={s} alt="Screenshot" loading="lazy" className="h-64 rounded-lg border border-app" />)}
+              </div>
+            )}
+          </Card>
+          <div className="space-y-4">
+            <Card>
+              <CardHeader title="Release details" />
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 p-4 text-xs">
+                {[["Current version", a.current_version], ["Last updated", fmtDate(a.current_version_date)], ["Released", fmtDate(a.release_date)],
+                  ["Content rating", a.content_rating], ["Min iOS", a.min_os], ["Size", a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(1)} MB` : "—"],
+                  ["Languages", (a.languages ?? []).slice(0, 8).join(", ") || "—"], ["Genres", (a.genres ?? []).join(", ") || a.primary_genre],
+                  ["Publisher country", a.publisher?.country ?? "Unknown (not in Apple API)"], ["In-app purchases", "Unknown (not in Apple API)"]].map(([k, v]) => (
+                  <div key={k as string} className="contents"><dt className="text-muted">{k}</dt><dd className="font-medium">{v || "—"}</dd></div>
+                ))}
+              </dl>
+            </Card>
+            <Card>
+              <CardHeader title="Chart presence" subtitle="Best observed rank per chart" />
+              <ul className="max-h-64 space-y-1 overflow-y-auto p-4 text-xs">
+                {a.chart_presence.map((c: any) => (
+                  <li key={c.country + c.category_id + c.chart} className="flex justify-between gap-2">
+                    <span>{flag(c.country)} {CHART_LABEL[c.chart]} · {catName(c.category_id)}</span><b>#{c.best_rank}</b>
+                  </li>
+                ))}
+                {a.chart_presence.length === 0 && <li className="text-muted">Not observed in collected charts.</li>}
+              </ul>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="rankings" className="mt-4"><RankTab appId={id!} presence={a.chart_presence} catName={catName} dark={dark} /></TabsContent>
+        <TabsContent value="reviews" className="mt-4"><ReviewsTab appId={id!} dark={dark} /></TabsContent>
+        <TabsContent value="versions" className="mt-4"><VersionsTab appId={id!} notes={a.release_notes} version={a.current_version} /></TabsContent>
+        <TabsContent value="estimates" className="mt-4">
+          <Card className="p-4">
+            <EmptyState title="Insufficient data for estimates">
+              Downloads, revenue, ad revenue and usage estimates need a model calibrated on ground truth (App Store Connect data for Eshvyn's own apps, or a licensed dataset).
+              Until then Eshvyn shows no number rather than an invented one. Status: <b>Awaiting Data Provider</b> (Milestone 3).
+            </EmptyState>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <Dialog open={wlOpen} onOpenChange={setWlOpen} title="Add to watchlist">
+        <div className="space-y-2">
+          {(wls.data ?? []).map((w) => <Button key={w.id} className="w-full justify-between" onClick={() => addWl.mutate(w.id)}>{w.name}<span className="text-xs text-muted">{w.count}</span></Button>)}
+          {wls.data?.length === 0 && <p className="text-sm text-muted">Create a watchlist first on the Watchlists page.</p>}
+        </div>
+      </Dialog>
+    </div>
+  );
+}
+
+function RankTab({ appId, presence, catName, dark }: { appId: string; presence: any[]; catName: (c: string) => string; dark: boolean }) {
+  const [sel, setSel] = useState(presence[0] ? `${presence[0].country}|${presence[0].category_id}|${presence[0].chart}` : "us|0|free");
+  const [days, setDays] = useState(90);
+  const [country, category_id, chart] = sel.split("|");
+  const { data, isLoading } = useQuery({ queryKey: ["ranks", appId, sel, days], queryFn: () => api(`/apps/${appId}/ranks`, { params: { country, category_id, chart, days } }) });
+  const option = useMemo(() => rankOption([{ name: `${country.toUpperCase()} ${CHART_LABEL[chart]} · ${catName(category_id)}`, points: (data?.data ?? []).map((p: any) => [p.t + "Z", p.rank]) }]), [data, sel]);
+  return (
+    <Card>
+      <CardHeader title="Historical rankings" subtitle={<>Observed hourly/daily snapshots <ProvenanceBadge p="observed" /></>} actions={<>
+        <Select className="h-8 text-xs" value={sel} onChange={(e) => setSel(e.target.value)}>
+          {presence.map((c) => <option key={c.country + c.category_id + c.chart} value={`${c.country}|${c.category_id}|${c.chart}`}>{flag(c.country)} {CHART_LABEL[c.chart]} · {catName(c.category_id)}</option>)}
+          {presence.length === 0 && <option value="us|0|free">No chart presence</option>}
+        </Select>
+        <Select className="h-8 text-xs" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90, 365].map((d) => <option key={d} value={d}>{d} days</option>)}</Select>
+      </>} />
+      <div className="p-3">
+        {isLoading ? <Skeleton className="h-72" /> : data?.data.length ? <EChart option={option} height={300} dark={dark} /> : <EmptyState title="No rank history in this window" />}
+        <Notice>{data?.meta?.note} History accumulates with each scheduled collection. A single point means only one snapshot exists so far.</Notice>
+      </div>
+    </Card>
+  );
+}
+
+function ReviewsTab({ appId, dark }: { appId: string; dark: boolean }) {
+  const [rating, setRating] = useState<string>("");
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useQuery({ queryKey: ["reviews", appId, rating, page], queryFn: () => api(`/apps/${appId}/reviews`, { params: { rating, page } }) });
+  const hist = data?.meta.histogram ?? {};
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card>
+        <CardHeader title="Rating distribution" subtitle="Collected recent reviews" />
+        <div className="p-3">{Object.values(hist).some((v: any) => v > 0)
+          ? <EChart option={barOption(["5★", "4★", "3★", "2★", "1★"], [5, 4, 3, 2, 1].map((k) => hist[k] ?? 0), true)} height={220} dark={dark} />
+          : <EmptyState title="No reviews collected" />}</div>
+        <p className="px-4 pb-4 text-xs text-muted">{data?.meta.note}</p>
+      </Card>
+      <Card className="lg:col-span-2">
+        <CardHeader title={`Reviews (${fmtInt(data?.meta.total)})`} actions={
+          <Select className="h-8 text-xs" value={rating} onChange={(e) => { setRating(e.target.value); setPage(1); }}>
+            <option value="">All ratings</option>{[5, 4, 3, 2, 1].map((r) => <option key={r} value={r}>{r} stars</option>)}
+          </Select>} />
+        {isLoading ? <Skeleton className="m-4 h-40" /> : data?.data.length ? (
+          <ul className="divide-y divide-[var(--border)]">
+            {data.data.map((r: any) => (
+              <li key={r.id} className="px-4 py-3 text-sm">
+                <div className="flex items-center justify-between gap-2"><b>{r.title}</b><span className="text-accent-500">{"★".repeat(r.rating)}<span className="text-gray-300">{"★".repeat(5 - r.rating)}</span></span></div>
+                <p className="mt-1 whitespace-pre-line text-[13px]">{r.body}</p>
+                <div className="mt-1 text-xs text-muted">{r.author} · v{r.version} · {flag(r.country)} · {fmtDate(r.posted_at)}</div>
+              </li>
+            ))}
+          </ul>
+        ) : <EmptyState title="No reviews collected yet">Use “Refresh data” to pull the latest reviews. Apple’s public review feed returns no entries for some apps/countries; Eshvyn shows nothing rather than inferring reviews.</EmptyState>}
+        <div className="flex justify-end gap-2 border-t border-app p-2">
+          <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+          <Button size="sm" disabled={!data || page * data.meta.page_size >= data.meta.total} onClick={() => setPage(page + 1)}>Next</Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function VersionsTab({ appId, notes, version }: { appId: string; notes: string; version: string }) {
+  const { data } = useQuery({ queryKey: ["snapshots", appId], queryFn: () => api(`/apps/${appId}/snapshots`) });
+  return (
+    <Card>
+      <CardHeader title="Update timeline" subtitle="Daily metadata snapshots (version, rating, price). Builds up over time." />
+      <div className="p-4">
+        <div className="mb-4 rounded-lg border border-app p-3 text-sm"><b>Current version {version}</b><p className="mt-1 whitespace-pre-line text-[13px] text-muted">{notes || "No release notes."}</p></div>
+        <table className="data-table w-full text-xs">
+          <thead><tr className="text-left text-muted"><th>Snapshot</th><th>Country</th><th>Version</th><th>Version date</th><th>Rating</th><th>Ratings</th><th>Price</th></tr></thead>
+          <tbody>{(data?.data ?? []).slice().reverse().map((s: any) => (
+            <tr key={s.date + s.country}><td>{s.date}</td><td>{flag(s.country)}</td><td>{s.version}</td><td>{s.version_date ?? "—"}</td><td>{s.rating?.toFixed(2) ?? "—"}</td><td>{fmtInt(s.rating_count)}</td><td>{s.price ?? "—"}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}

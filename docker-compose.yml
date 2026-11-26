@@ -1,0 +1,37 @@
+# Full stack: docker compose up --build
+#   web  http://localhost:5173   api  http://localhost:8000   docs http://localhost:8000/docs
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: eshvyn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eshvyn-dev}
+      POSTGRES_DB: eshvyn
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U eshvyn"], interval: 5s, retries: 20 }
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  api:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    env_file: [.env]
+    environment:
+      ESHVYN_DATABASE_URL: postgresql+psycopg://eshvyn:${POSTGRES_PASSWORD:-eshvyn-dev}@db:5432/eshvyn
+      ESHVYN_REDIS_URL: redis://redis:6379/0
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    ports: ["8000:8000"]
+  worker:
+    build: { context: ., dockerfile: infrastructure/docker/api.Dockerfile }
+    command: ["celery", "-A", "workers.celery_app", "worker", "-B", "--loglevel=info"]
+    env_file: [.env]
+    environment:
+      ESHVYN_DATABASE_URL: postgresql+psycopg://eshvyn:${POSTGRES_PASSWORD:-eshvyn-dev}@db:5432/eshvyn
+      ESHVYN_REDIS_URL: redis://redis:6379/0
+    depends_on: [api]
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile }
+    ports: ["5173:80"]
+    depends_on: [api]
+volumes:
+  pgdata:

@@ -1,0 +1,22 @@
+HTTP/2 200 
+age: 21422
+cache-control: public,max-age=0,must-revalidate
+cache-status: "Netlify Edge"; hit; ttl=31514578
+content-security-policy: frame-ancestors 'self' https://app.contentful.com
+content-type: text/html; charset=utf-8
+date: Thu, 26 Nov 2026 08:44:34 GMT
+etag: "72p8k4g15a5pis"
+netlify-vary: query=__nextDataReq|_rsc, header=x-nextjs-data|x-next-debug-logging|next-router-prefetch|next-router-segment-prefetch|next-router-state-tree|next-url|rsc|accept-encoding, language=en-US|zh-CN|ja|ko, cookie=__prerender_bypass|__next_preview_data|NEXT_LOCALE
+permissions-policy: microphone=(), camera=()
+referrer-policy: strict-origin-when-cross-origin
+server: Netlify
+strict-transport-security: max-age=31536000
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-nextjs-date: Thu, 26 Nov 2026 08:10:30 GMT
+x-nf-request-id: 01M8BGE9SDFCN5Y7K1JN9TJ3X2
+x-powered-by: Next.js
+x-xss-protection: 1; mode=block
+content-length: 266431
+

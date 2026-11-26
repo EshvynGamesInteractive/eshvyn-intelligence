@@ -1,0 +1,2179 @@
+{
+  "generated": "2026-11-26",
+  "target": "sensortower.com / app.sensortower.com",
+  "total_features": 53,
+  "difficulty_scale": "1=trivial … 5=requires proprietary panel or large crawler fleet",
+  "evidence_status_values": {
+    "verified-observed": "seen in browser/REA capture",
+    "verified-route": "route/API string present in public JS bundles; page not accessed (gated)",
+    "hypothesis": "inferred"
+  },
+  "features": [
+    {
+      "id": "top_charts",
+      "name": "Top Charts",
+      "module": "App Performance Insights (Store Intelligence)",
+      "url": "app.sensortower.com/top-charts",
+      "access": "Public (logged-out, partial)",
+      "purpose": "Daily ranked lists of Free / Paid / Grossing apps per store, country, category, device.",
+      "ui_components": [
+        "store toggle",
+        "date picker",
+        "country select w/ flags",
+        "category select",
+        "IAP filter",
+        "device select",
+        "3-column ranked card list",
+        "pagination (offset/limit)"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "date (single day)",
+        "country",
+        "category",
+        "in-app purchases (All/Yes/No)",
+        "device (iPhone/iPad/Android)"
+      ],
+      "input_parameters": [
+        "os",
+        "device",
+        "country",
+        "category",
+        "date",
+        "offset",
+        "limit"
+      ],
+      "output_metrics": [
+        "rank",
+        "app name",
+        "publisher",
+        "rating",
+        "rating count",
+        "price",
+        "IAP flag",
+        "rank change"
+      ],
+      "chart_types": [
+        "ranked card list"
+      ],
+      "required_data": [
+        "daily chart snapshots per store×country×category×device×chart"
+      ],
+      "backend_requirements": [
+        "chart collector (hourly/daily)",
+        "rank_snapshots table partitioned by date",
+        "Redis cache by query string"
+      ],
+      "independent_implementation": "iOS: Apple RSS/Marketing Tools generator feeds (top free/paid per country/genre) + iTunes Lookup for metadata; Google Play: licensed data provider or ToS-compliant collector. Store hourly snapshots.",
+      "difficulty_1to5": 2,
+      "infrastructure": "1 collector worker, ~155 countries × ~60 categories × 3 charts × 2 stores ≈ 56k lists/day; Postgres partitioned (~5 GB/yr compressed)",
+      "evidence": "evidence/topcharts_requests.tsv (GET /api/ios/category_rankings), screenshots/02_app_top_charts_public.png",
+      "evidence_status": "verified-observed"
+    },
+    {
+      "id": "trending",
+      "name": "7-Day Trending Apps",
+      "module": "App Performance Insights",
+      "url": "app.sensortower.com/?app_tab=trending",
+      "access": "Public (logged-out, partial)",
+      "purpose": "Logged-out homepage showing apps with biggest 7-day rank gains.",
+      "ui_components": [
+        "rank-delta list (↑N)",
+        "app detail side panel",
+        "7-day low/high rank"
+      ],
+      "filters": [
+        "category",
+        "store (iOS/Google Play/unified)",
+        "country"
+      ],
+      "input_parameters": [
+        "app_tab",
+        "category",
+        "app_id"
+      ],
+      "output_metrics": [
+        "rank change (7d)",
+        "7d low",
+        "7d high"
+      ],
+      "chart_types": [
+        "list",
+        "mini rank card"
+      ],
+      "required_data": [
+        "rank history"
+      ],
+      "backend_requirements": [
+        "window function over rank history"
+      ],
+      "independent_implementation": "Compute rank deltas from own rank_snapshots.",
+      "difficulty_1to5": 1,
+      "infrastructure": "trivial on top of top_charts",
+      "evidence": "screenshots/06_app_home_logged_out.jpg; get_page_text",
+      "evidence_status": "verified-observed"
+    },
+    {
+      "id": "app_overview",
+      "name": "App Overview",
+      "module": "App Performance Insights",
+      "url": "app.sensortower.com/overview/:app_id",
+      "access": "Public (logged-out, partial) / full when gated",
+      "purpose": "Single-app profile: metadata, downloads/revenue (bucketed when logged out), RPD, DAU, time spent, sessions, category rank, personas, release details, description.",
+      "ui_components": [
+        "header w/ icon & IDs",
+        "country select",
+        "KPI tiles (blurred when not entitled)",
+        "tabs: About, Category Rankings, Organic UA, Ratings & Reviews",
+        "release details table",
+        "auto-generated summary paragraph"
+      ],
+      "filters": [
+        "country"
+      ],
+      "input_parameters": [
+        "app_id",
+        "country"
+      ],
+      "output_metrics": [
+        "downloads (last month, WW)",
+        "revenue (last month, WW)",
+        "RPD",
+        "avg DAU",
+        "time spent",
+        "session count",
+        "category rank",
+        "top personas",
+        "top countries",
+        "publisher country",
+        "release dates",
+        "min OS",
+        "file size",
+        "languages",
+        "content rating",
+        "ad activity flag"
+      ],
+      "chart_types": [
+        "KPI tiles",
+        "sparkline/rank chart"
+      ],
+      "required_data": [
+        "app metadata",
+        "estimates",
+        "usage",
+        "rank history"
+      ],
+      "backend_requirements": [
+        "app entity service",
+        "estimate store",
+        "entitlement middleware (bucketed values for anonymous)"
+      ],
+      "independent_implementation": "iTunes Lookup / Play metadata + own estimates; bucket values for free tier.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API + cache",
+      "evidence": "screenshots/03_app_overview_public.jpg",
+      "evidence_status": "verified-observed"
+    },
+    {
+      "id": "downloads",
+      "name": "Downloads",
+      "module": "App Performance Insights (Download Estimates)",
+      "url": "/app-analysis/downloads",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Daily/weekly/monthly download estimates per app & country.",
+      "ui_components": [
+        "entity picker (multi-app)",
+        "date range",
+        "granularity",
+        "country multi-select",
+        "line/stacked charts",
+        "data grid",
+        "CSV export"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "date range",
+        "granularity (day/week/month/quarter)",
+        "device (iPhone/iPad/Android)"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "countries[]",
+        "start_date",
+        "end_date",
+        "date_granularity",
+        "device"
+      ],
+      "output_metrics": [
+        "downloads",
+        "share %",
+        "growth %"
+      ],
+      "chart_types": [
+        "line",
+        "stacked area",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "download estimates time series"
+      ],
+      "backend_requirements": [
+        "estimates fact table (app×country×day)",
+        "aggregations",
+        "export service"
+      ],
+      "independent_implementation": "Rank→downloads power-law model calibrated with opted-in developer ground truth (see ESTIMATION_MODELS.md §1).",
+      "difficulty_1to5": 4,
+      "infrastructure": "model training (weekly) + daily inference ~2M app-country-days",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "revenue",
+      "name": "Revenue",
+      "module": "App Performance Insights (Revenue Estimates)",
+      "url": "/app-analysis/revenue",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Net/gross IAP revenue estimates.",
+      "ui_components": [
+        "same as downloads",
+        "currency/net-gross toggle"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "date range",
+        "granularity"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "countries[]",
+        "start_date",
+        "end_date"
+      ],
+      "output_metrics": [
+        "revenue (USD)",
+        "RPD",
+        "ARPDAU (derived)"
+      ],
+      "chart_types": [
+        "line",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "revenue estimates"
+      ],
+      "backend_requirements": [
+        "same as downloads"
+      ],
+      "independent_implementation": "Grossing-rank→revenue model + price-tier priors + calibration (§2).",
+      "difficulty_1to5": 4,
+      "infrastructure": "same pipeline",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "units_revenue_overview",
+      "name": "Units & Revenue / Sales Metrics",
+      "module": "App Performance Insights",
+      "url": "/units-and-revenue, /sales-metrics",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Combined downloads+revenue summaries.",
+      "ui_components": [
+        "KPI tiles",
+        "charts"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "entity",
+        "dates"
+      ],
+      "output_metrics": [
+        "units",
+        "revenue"
+      ],
+      "chart_types": [
+        "line",
+        "bar"
+      ],
+      "required_data": [
+        "estimates"
+      ],
+      "backend_requirements": [
+        "aggregation API"
+      ],
+      "independent_implementation": "Derived from estimate tables.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "category_rankings",
+      "name": "Category Rankings (history)",
+      "module": "App Performance Insights",
+      "url": "/app-analysis/category-rankings",
+      "access": "Gated (login + entitlement) (1-week public preview)",
+      "purpose": "Historical rank chart per app/category/chart type.",
+      "ui_components": [
+        "rank line chart (inverted y)",
+        "chart_type tabs"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "category",
+        "device (iPhone/iPad/Android)",
+        "date range",
+        "chart_type (free/paid/grossing)"
+      ],
+      "input_parameters": [
+        "app_id",
+        "category",
+        "country",
+        "device",
+        "start_date",
+        "end_date",
+        "os",
+        "chart_type"
+      ],
+      "output_metrics": [
+        "rank by day/hour"
+      ],
+      "chart_types": [
+        "inverted line"
+      ],
+      "required_data": [
+        "rank snapshots"
+      ],
+      "backend_requirements": [
+        "rank history query"
+      ],
+      "independent_implementation": "Own rank snapshots.",
+      "difficulty_1to5": 1,
+      "infrastructure": "see top_charts",
+      "evidence": "browser link on trending page",
+      "evidence_status": "verified-observed"
+    },
+    {
+      "id": "active_users",
+      "name": "Active Users (DAU/WAU/MAU)",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/active-users, /dau-and-mau, /usage-intel/legacy-active-users",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Estimated active users and stickiness.",
+      "ui_components": [
+        "metric toggle DAU/WAU/MAU",
+        "line chart",
+        "comparison"
+      ],
+      "filters": [
+        "country",
+        "date range",
+        "device (iPhone/iPad/Android)",
+        "granularity"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "countries[]",
+        "dates"
+      ],
+      "output_metrics": [
+        "DAU",
+        "WAU",
+        "MAU",
+        "DAU/MAU"
+      ],
+      "chart_types": [
+        "line",
+        "bar"
+      ],
+      "required_data": [
+        "panel usage events"
+      ],
+      "backend_requirements": [
+        "panel ingestion, weighting, projection"
+      ],
+      "independent_implementation": "Requires consented panel; otherwise downloads-retention model (§3).",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel infra (event ingest ~10k ev/s), Spark/DuckDB batch",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "retention",
+      "name": "Retention",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/retention, /usage-intel/retention, /consumer-intel/retention",
+      "access": "Gated (login + entitlement)",
+      "purpose": "D1–D90 / week-over-week retention curves & cohorts.",
+      "ui_components": [
+        "cohort heatmap",
+        "retention curve"
+      ],
+      "filters": [
+        "country",
+        "date range",
+        "cohort period"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "cohort_start",
+        "cohort_end"
+      ],
+      "output_metrics": [
+        "Dn retention %",
+        "churn"
+      ],
+      "chart_types": [
+        "line",
+        "heatmap"
+      ],
+      "required_data": [
+        "panel user-level installs + sessions"
+      ],
+      "backend_requirements": [
+        "cohort engine"
+      ],
+      "independent_implementation": "Panel or partner SDK data.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "engagement",
+      "name": "Time Spent / Session Count / Session Duration",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/time-spent, /app-analysis/session-count, /usage-intel/{time-spent,session-count,session-duration,total-*}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Engagement depth, hourly/daily usage patterns.",
+      "ui_components": [
+        "line/bar",
+        "hour-of-day heatmap"
+      ],
+      "filters": [
+        "country",
+        "date range",
+        "device (iPhone/iPad/Android)"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "dates"
+      ],
+      "output_metrics": [
+        "avg time per user",
+        "sessions per user",
+        "session length",
+        "total time"
+      ],
+      "chart_types": [
+        "line",
+        "bar",
+        "heatmap"
+      ],
+      "required_data": [
+        "panel sessions"
+      ],
+      "backend_requirements": [
+        "panel aggregation"
+      ],
+      "independent_implementation": "Panel only.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "app_overlap",
+      "name": "App Overlap / Cohort Overlap",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/app-overlap, /usage-intel/app-overlap, /consumer-intel/cohort-overlap",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Cross-app usage affinity.",
+      "ui_components": [
+        "overlap table",
+        "Venn/bar"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "overlap %",
+        "affinity index"
+      ],
+      "chart_types": [
+        "bar",
+        "table",
+        "venn"
+      ],
+      "required_data": [
+        "panel app co-usage"
+      ],
+      "backend_requirements": [
+        "co-occurrence matrices"
+      ],
+      "independent_implementation": "Panel only; index = P(B|A)/P(B).",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "demographics",
+      "name": "Demographics",
+      "module": "Usage / Audience Intelligence",
+      "url": "/app-analysis/demographics, /usage-intel/demographics, /audience-insights/demographics",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Age/gender split of app users.",
+      "ui_components": [
+        "bar/pie"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "age buckets",
+        "gender %"
+      ],
+      "chart_types": [
+        "bar",
+        "donut"
+      ],
+      "required_data": [
+        "panel self-reported demographics"
+      ],
+      "backend_requirements": [
+        "weighting/raking"
+      ],
+      "independent_implementation": "Panel with consented demographics; raking to census.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "install_base",
+      "name": "Install Base Penetration",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/install-base-penetration",
+      "access": "Gated (login + entitlement)",
+      "purpose": "% of devices with app installed.",
+      "ui_components": [
+        "line"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "penetration %"
+      ],
+      "chart_types": [
+        "line"
+      ],
+      "required_data": [
+        "panel installed-apps lists"
+      ],
+      "backend_requirements": [
+        "projection"
+      ],
+      "independent_implementation": "Panel only.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "metro",
+      "name": "Metro Insights",
+      "module": "Usage Intelligence",
+      "url": "/app-analysis/metro-insights",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Usage by metro area (US DMAs).",
+      "ui_components": [
+        "choropleth/table"
+      ],
+      "filters": [
+        "metro",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "users by metro"
+      ],
+      "chart_types": [
+        "map",
+        "table"
+      ],
+      "required_data": [
+        "panel geo"
+      ],
+      "backend_requirements": [
+        "geo aggregation w/ k-anonymity"
+      ],
+      "independent_implementation": "Panel only.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "download_channels",
+      "name": "Download Channels / Organic UA",
+      "module": "App Performance Insights",
+      "url": "/app-analysis/download-channels; overview tab 'Organic User Acquisition'",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Split downloads into organic search, browse, paid, referral.",
+      "ui_components": [
+        "stacked bar"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "% organic search",
+        "% paid",
+        "% browse"
+      ],
+      "chart_types": [
+        "stacked area"
+      ],
+      "required_data": [
+        "keyword ranks × popularity, ad activity, featured"
+      ],
+      "backend_requirements": [
+        "attribution model"
+      ],
+      "independent_implementation": "Model: organic search share = Σ keyword traffic×CTR(rank); paid from ad-intel; remainder browse.",
+      "difficulty_1to5": 4,
+      "infrastructure": "batch",
+      "evidence": "app_all_paths.txt; overview tabs",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "iap_insights",
+      "name": "IAP Insights",
+      "module": "App Performance Insights",
+      "url": "/app-analysis/iap-insights",
+      "access": "Gated (login + entitlement)",
+      "purpose": "In-app purchase SKU catalog & price points.",
+      "ui_components": [
+        "table"
+      ],
+      "filters": [
+        "country"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "IAP names",
+        "prices",
+        "rank of SKU"
+      ],
+      "chart_types": [
+        "table"
+      ],
+      "required_data": [
+        "store listing IAP lists"
+      ],
+      "backend_requirements": [
+        "metadata crawler"
+      ],
+      "independent_implementation": "App Store product page 'Top In-App Purchases' via lookup/listing data.",
+      "difficulty_1to5": 2,
+      "infrastructure": "crawler",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "webstore_revenue",
+      "name": "Web-store (D2C) Revenue",
+      "module": "App Performance Insights",
+      "url": "/app-analysis/web-store-revenue",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Revenue from off-store web shops (post-DMA/Epic ruling).",
+      "ui_components": [
+        "line"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "web revenue"
+      ],
+      "chart_types": [
+        "line"
+      ],
+      "required_data": [
+        "panel purchase receipts / partner data"
+      ],
+      "backend_requirements": [
+        "model"
+      ],
+      "independent_implementation": "Hard; partner data or panel e-receipts.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "ad_monetization",
+      "name": "Ad Monetization",
+      "module": "App Advertising Insights",
+      "url": "/app-analysis/ad-monetization",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Which ad networks an app monetizes with; est. ad revenue.",
+      "ui_components": [
+        "network table"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "networks present",
+        "impression share as publisher"
+      ],
+      "chart_types": [
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "SDK detection + panel ad observations"
+      ],
+      "backend_requirements": [
+        "SDK scanner"
+      ],
+      "independent_implementation": "Static SDK detection from APKs + app-ads.txt.",
+      "difficulty_1to5": 3,
+      "infrastructure": "APK fetch + scanner",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "sdk_analysis",
+      "name": "SDK Analysis / Top SDKs",
+      "module": "App Performance Insights",
+      "url": "/app-analysis/sdk-analysis, /market-analysis/top-sdks, /sdk/:id",
+      "access": "Gated (login + entitlement)",
+      "purpose": "SDKs installed in apps; adoption trends.",
+      "ui_components": [
+        "SDK list",
+        "adoption chart"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "category",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id or sdk_id"
+      ],
+      "output_metrics": [
+        "SDKs",
+        "install/uninstall dates",
+        "market share"
+      ],
+      "chart_types": [
+        "line",
+        "table"
+      ],
+      "required_data": [
+        "binary/APK analysis"
+      ],
+      "backend_requirements": [
+        "APK/IPA scanner, SDK signature DB"
+      ],
+      "independent_implementation": "Decompile public APKs (where ToS permits) and match class-prefix signatures; app-ads.txt; privacy manifests.",
+      "difficulty_1to5": 3,
+      "infrastructure": "scanner workers, object storage for APKs",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "firebase_metrics",
+      "name": "Firebase Metrics",
+      "module": "App Performance Insights",
+      "url": "/firebase-metrics",
+      "access": "Gated (login + entitlement)",
+      "purpose": "(Inferred) Connected first-party Firebase metrics.",
+      "ui_components": [
+        "charts"
+      ],
+      "filters": [
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "first-party metrics"
+      ],
+      "chart_types": [
+        "line"
+      ],
+      "required_data": [
+        "customer OAuth to Firebase/GA4"
+      ],
+      "backend_requirements": [
+        "OAuth connector"
+      ],
+      "independent_implementation": "GA4/Firebase Data API connector for own apps.",
+      "difficulty_1to5": 3,
+      "infrastructure": "connector",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "hypothesis"
+    },
+    {
+      "id": "compare",
+      "name": "Compare Apps",
+      "module": "Competitive Analysis",
+      "url": "/app-analysis/compare",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Side-by-side comparison of apps across metrics.",
+      "ui_components": [
+        "multi-entity picker",
+        "metric selector",
+        "grid + charts"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_ids[]",
+        "metrics[]"
+      ],
+      "output_metrics": [
+        "all app metrics"
+      ],
+      "chart_types": [
+        "multi-line",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "all estimates"
+      ],
+      "backend_requirements": [
+        "aggregation API"
+      ],
+      "independent_implementation": "Compose from metric APIs.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "ratings_reviews",
+      "name": "Ratings & Reviews",
+      "module": "Store Marketing",
+      "url": "/store-marketing/reviews, /store-marketing/ratings, /ratings-and-reviews",
+      "access": "Gated (login + entitlement) (summary public)",
+      "purpose": "Review feed, rating histogram, sentiment, tagging.",
+      "ui_components": [
+        "review list",
+        "rating histogram",
+        "sentiment chart",
+        "filters by star/version/keyword"
+      ],
+      "filters": [
+        "country",
+        "stars",
+        "version",
+        "language",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "avg rating",
+        "rating count",
+        "review text",
+        "sentiment"
+      ],
+      "chart_types": [
+        "histogram",
+        "line",
+        "table"
+      ],
+      "required_data": [
+        "store reviews"
+      ],
+      "backend_requirements": [
+        "review collector + NLP"
+      ],
+      "independent_implementation": "App Store customer-reviews RSS (JSON) per country; Play via licensed provider; sentiment with a small transformer/LLM.",
+      "difficulty_1to5": 2,
+      "infrastructure": "collector + NLP worker",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "update_timeline",
+      "name": "Update Timeline & Annotations",
+      "module": "App Performance Insights",
+      "url": "/update-timeline, /api/insights/{timeline,official_annotations,custom_annotations}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Version history, metadata changes, events overlaid on charts.",
+      "ui_components": [
+        "timeline",
+        "chart annotations"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id"
+      ],
+      "output_metrics": [
+        "versions",
+        "release notes",
+        "screenshot/title changes"
+      ],
+      "chart_types": [
+        "timeline",
+        "annotated line"
+      ],
+      "required_data": [
+        "metadata diffs"
+      ],
+      "backend_requirements": [
+        "metadata snapshotter + diff"
+      ],
+      "independent_implementation": "Daily metadata snapshots, diff fields.",
+      "difficulty_1to5": 2,
+      "infrastructure": "crawler",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "featured",
+      "name": "Featured (Today/Apps/Games)",
+      "module": "Store Marketing",
+      "url": "/featured/today, /featured/apps, /featured/games",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Store editorial featuring history.",
+      "ui_components": [
+        "calendar",
+        "list"
+      ],
+      "filters": [
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "country",
+        "date"
+      ],
+      "output_metrics": [
+        "featured placements"
+      ],
+      "chart_types": [
+        "calendar",
+        "table"
+      ],
+      "required_data": [
+        "Today tab & editorial collections"
+      ],
+      "backend_requirements": [
+        "collector"
+      ],
+      "independent_implementation": "Collect App Store editorial/Today stories per country.",
+      "difficulty_1to5": 3,
+      "infrastructure": "collector",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "publisher",
+      "name": "Publisher Overview",
+      "module": "Publisher Intelligence",
+      "url": "/publisher/{ios,android,unified}/:id",
+      "access": "Public (logged-out, partial) / full when gated",
+      "purpose": "Publisher portfolio with downloads per app, top categories, top countries.",
+      "ui_components": [
+        "header KPIs",
+        "data grid (page/page_size)",
+        "most downloaded app"
+      ],
+      "filters": [
+        "country",
+        "page",
+        "page_size"
+      ],
+      "input_parameters": [
+        "publisher_id",
+        "page",
+        "page_size"
+      ],
+      "output_metrics": [
+        "total apps (active/inactive)",
+        "downloads (last month)",
+        "per-app downloads",
+        "price",
+        "release date",
+        "last update"
+      ],
+      "chart_types": [
+        "table",
+        "KPI tiles"
+      ],
+      "required_data": [
+        "publisher→apps mapping, estimates"
+      ],
+      "backend_requirements": [
+        "publisher entity, unified mapping"
+      ],
+      "independent_implementation": "iTunes Lookup by artistId; Play developer page; unify publishers across stores via name/website/domain matching.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API",
+      "evidence": "screenshots/05_publisher_overview_public.jpg",
+      "evidence_status": "verified-observed"
+    },
+    {
+      "id": "top_publishers",
+      "name": "Top Publishers / Publisher Breakdown",
+      "module": "Publisher Intelligence",
+      "url": "/store-intel/top-publishers, /store-intel/publisher-breakdown, /api/company_tree",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Rank publishers by downloads/revenue; parent-company roll-ups.",
+      "ui_components": [
+        "ranked grid",
+        "company tree"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "category",
+        "date range"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "publisher downloads/revenue",
+        "share"
+      ],
+      "chart_types": [
+        "table",
+        "treemap"
+      ],
+      "required_data": [
+        "estimates + company hierarchy"
+      ],
+      "backend_requirements": [
+        "company tree (parent/subsidiary)"
+      ],
+      "independent_implementation": "Wikidata/OpenCorporates/GLEIF for corporate hierarchy.",
+      "difficulty_1to5": 3,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "market_size",
+      "name": "Market Size",
+      "module": "Market Intelligence",
+      "url": "/market-analysis/market-size, /api/alerts/estimate_app_market_size",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Category/country totals over time.",
+      "ui_components": [
+        "stacked area",
+        "table"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "category",
+        "date range",
+        "granularity"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "total downloads",
+        "total revenue",
+        "growth"
+      ],
+      "chart_types": [
+        "stacked area",
+        "bar"
+      ],
+      "required_data": [
+        "estimates"
+      ],
+      "backend_requirements": [
+        "OLAP rollups"
+      ],
+      "independent_implementation": "Sum of app estimates + long-tail correction.",
+      "difficulty_1to5": 3,
+      "infrastructure": "ClickHouse/Timescale rollups",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "top_apps",
+      "name": "Top Apps (Market Analysis)",
+      "module": "Market Intelligence",
+      "url": "/market-analysis/top-apps",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Rank apps by estimated downloads/revenue/DAU over any period.",
+      "ui_components": [
+        "advanced filter panel",
+        "data grid premium",
+        "CSV"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "category",
+        "date range",
+        "metric",
+        "Game IQ facets",
+        "custom fields"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "downloads",
+        "revenue",
+        "growth",
+        "DAU"
+      ],
+      "chart_types": [
+        "table",
+        "bar"
+      ],
+      "required_data": [
+        "estimates"
+      ],
+      "backend_requirements": [
+        "filtered aggregation"
+      ],
+      "independent_implementation": "Own estimates.",
+      "difficulty_1to5": 3,
+      "infrastructure": "OLAP",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "iq_explorer",
+      "name": "Game IQ Explorer",
+      "module": "Game Intelligence (mobile)",
+      "url": "/market-analysis/iq-explorer, /api/game_taxonomy/{stats,ip_media_type_hierarchy}, /docs/taxonomy",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Analyze mobile games by sub-genre, theme, art style, monetization, meta features, IP.",
+      "ui_components": [
+        "faceted taxonomy tree",
+        "treemap",
+        "table"
+      ],
+      "filters": [
+        "genre",
+        "sub-genre (70+)",
+        "theme",
+        "art style",
+        "monetization",
+        "IP/media type",
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "taxonomy filters"
+      ],
+      "output_metrics": [
+        "downloads",
+        "revenue by taxonomy node"
+      ],
+      "chart_types": [
+        "treemap",
+        "stacked bar",
+        "table"
+      ],
+      "required_data": [
+        "game taxonomy labels"
+      ],
+      "backend_requirements": [
+        "taxonomy store + labeling workflow"
+      ],
+      "independent_implementation": "LLM-assisted tagging from store text+screenshots with human QA; original taxonomy.",
+      "difficulty_1to5": 3,
+      "infrastructure": "labeling tool, GPU/LLM API",
+      "evidence": "pages/product_mobile-app_game-iq.txt; app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "live_ops",
+      "name": "Live Ops (Playliner)",
+      "module": "Game Intelligence (mobile)",
+      "url": "/playliner/beta/{articles,calendar}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Event calendar & deconstruction articles for 400+ top games.",
+      "ui_components": [
+        "calendar",
+        "article library",
+        "screenshot gallery"
+      ],
+      "filters": [
+        "game",
+        "event type",
+        "date range"
+      ],
+      "input_parameters": [
+        "game_id"
+      ],
+      "output_metrics": [
+        "events",
+        "offers",
+        "updates"
+      ],
+      "chart_types": [
+        "calendar/timeline"
+      ],
+      "required_data": [
+        "manual analyst capture"
+      ],
+      "backend_requirements": [
+        "CMS for analyst content"
+      ],
+      "independent_implementation": "Analyst team + in-game capture; CMS (e.g., Payload/Strapi).",
+      "difficulty_1to5": 4,
+      "infrastructure": "editorial team",
+      "evidence": "pages/product_live-ops.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "vgi",
+      "name": "Video Game Insights (PC/Console)",
+      "module": "Game Intelligence (PC/console)",
+      "url": "/vgi/beta/{top-games,games-database,game/:id,publishers-database,developers-database,compare,market-size,ratings-and-reviews}, /wishlists-and-followers, /player-insights, /player-overlap",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Steam/PlayStation/Xbox units, revenue, CCU/active players, wishlists, reviews, playtime.",
+      "ui_components": [
+        "database grids",
+        "game page",
+        "compare",
+        "XLSX export"
+      ],
+      "filters": [
+        "platform",
+        "genre/sub-genre/tags",
+        "country",
+        "date range",
+        "price"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "units sold",
+        "revenue (premium vs add-on)",
+        "active players",
+        "wishlists/followers",
+        "reviews",
+        "playtime",
+        "demographics"
+      ],
+      "chart_types": [
+        "line",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "Steam API, review counts, CCU, panel"
+      ],
+      "backend_requirements": [
+        "separate service /vgi/api/v1, v4 OpenAPI docs"
+      ],
+      "independent_implementation": "Steam Web API (app list, reviews, CCU via ISteamUserStats GetNumberOfCurrentPlayers), store prices; review→units Boxleiter-style model (§6). Console: limited; use store rank + trophies proxies.",
+      "difficulty_1to5": 3,
+      "infrastructure": "collector + model",
+      "evidence": "app_all_paths.txt; pages/product-video-game-insights.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "ad_intel_network",
+      "name": "App Advertising: Network Analysis & Impression Share",
+      "module": "Advertising Intelligence",
+      "url": "/app-analysis/impression-share, /api/ads/ad_platforms/timeseries",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Share of voice by ad network/DSP for mobile advertisers.",
+      "ui_components": [
+        "SOV stacked chart",
+        "network table"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "network",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id or category"
+      ],
+      "output_metrics": [
+        "impression share %",
+        "SOV",
+        "active networks"
+      ],
+      "chart_types": [
+        "stacked area",
+        "bar"
+      ],
+      "required_data": [
+        "observed ad impressions (panel)"
+      ],
+      "backend_requirements": [
+        "impression attribution pipeline"
+      ],
+      "independent_implementation": "Hard without panel; partial via public ad libraries (Meta/TikTok/Google).",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel/ad-capture",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "creative_gallery",
+      "name": "Creative Gallery / Ad Creative Library",
+      "module": "Advertising Intelligence",
+      "url": "/app-analysis/creative-gallery(/creative-analysis), /ad-intel/advertisers/gallery, /market-analysis/top-creatives, /api/creatives/facets",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Browse ad creatives (video/image/playable) with first/last seen, networks, share.",
+      "ui_components": [
+        "masonry gallery",
+        "video player",
+        "facet sidebar",
+        "creative detail drawer"
+      ],
+      "filters": [
+        "network",
+        "format",
+        "country",
+        "advertiser",
+        "date range",
+        "language",
+        "theme"
+      ],
+      "input_parameters": [
+        "facets"
+      ],
+      "output_metrics": [
+        "creative",
+        "first seen",
+        "last seen",
+        "impression share",
+        "networks"
+      ],
+      "chart_types": [
+        "gallery",
+        "timeline"
+      ],
+      "required_data": [
+        "captured creatives"
+      ],
+      "backend_requirements": [
+        "object storage + CDN, perceptual hashing, facet search"
+      ],
+      "independent_implementation": "Meta Ad Library API, Google Ads Transparency Center, TikTok Commercial Content Library, LinkedIn Ad Library; dedupe with pHash; tag with vision LLM.",
+      "difficulty_1to5": 4,
+      "infrastructure": "S3 + CDN (TBs of video), OpenSearch",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "top_advertisers",
+      "name": "Top Advertisers",
+      "module": "Advertising Intelligence",
+      "url": "/market-analysis/top-advertisers, /api/ads/top/games, /api/ads/timeseries/games",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Rank advertisers by SOV/impressions.",
+      "ui_components": [
+        "ranked grid"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "category",
+        "network",
+        "date range"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "SOV",
+        "impressions",
+        "creatives count"
+      ],
+      "chart_types": [
+        "table",
+        "bar"
+      ],
+      "required_data": [
+        "ad observations"
+      ],
+      "backend_requirements": [
+        "aggregation"
+      ],
+      "independent_implementation": "Creative counts × run-days proxy until panel exists.",
+      "difficulty_1to5": 4,
+      "infrastructure": "batch",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "aso_keywords",
+      "name": "ASO: Keyword Management / Rank Tracking",
+      "module": "ASO Intelligence",
+      "url": "/store-marketing/aso/keyword-management, /store-marketing/aso/performance-tracking",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Track app keyword rankings & popularity per country.",
+      "ui_components": [
+        "keyword grid",
+        "rank history chart",
+        "add-keyword dialog"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country",
+        "device (iPhone/iPad/Android)",
+        "date range"
+      ],
+      "input_parameters": [
+        "app_id",
+        "keywords[]"
+      ],
+      "output_metrics": [
+        "rank",
+        "popularity/traffic",
+        "difficulty",
+        "# apps",
+        "est. downloads from keyword"
+      ],
+      "chart_types": [
+        "line",
+        "table"
+      ],
+      "required_data": [
+        "search result snapshots, popularity"
+      ],
+      "backend_requirements": [
+        "search crawler (daily)"
+      ],
+      "independent_implementation": "Daily search-result snapshots via store search endpoints within ToS; popularity from Apple Search Ads (own account).",
+      "difficulty_1to5": 3,
+      "infrastructure": "crawler (rate-limited)",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "aso_ideas",
+      "name": "ASO: Keyword Ideas / Research",
+      "module": "Keyword Research",
+      "url": "/store-marketing/aso/keyword-ideas, /api/ios/keywords/translate_text",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Suggest keywords from competitors, autocomplete, translations.",
+      "ui_components": [
+        "suggestion table",
+        "translate tool"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country"
+      ],
+      "input_parameters": [
+        "seed keyword or app"
+      ],
+      "output_metrics": [
+        "suggested keywords",
+        "popularity",
+        "difficulty"
+      ],
+      "chart_types": [
+        "table"
+      ],
+      "required_data": [
+        "autocomplete, competitor ranks"
+      ],
+      "backend_requirements": [
+        "suggest service"
+      ],
+      "independent_implementation": "Store autocomplete + competitor keyword ranks + embeddings similarity.",
+      "difficulty_1to5": 3,
+      "infrastructure": "API",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "aso_competitors",
+      "name": "ASO: Competitor Analysis",
+      "module": "ASO Intelligence",
+      "url": "/store-marketing/aso/competitor-analysis",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Keyword overlap/gap vs competitors.",
+      "ui_components": [
+        "matrix table"
+      ],
+      "filters": [
+        "store (iOS/Google Play/unified)",
+        "country"
+      ],
+      "input_parameters": [
+        "app_id",
+        "competitor_ids[]"
+      ],
+      "output_metrics": [
+        "shared keywords",
+        "gap"
+      ],
+      "chart_types": [
+        "table",
+        "heatmap"
+      ],
+      "required_data": [
+        "keyword ranks"
+      ],
+      "backend_requirements": [
+        "set ops"
+      ],
+      "independent_implementation": "From own rank snapshots.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "paid_search",
+      "name": "Paid Search (Apple Search Ads) Intelligence",
+      "module": "ASO Intelligence",
+      "url": "/store-marketing/paid-search/keyword-research, /api/paid_search/{competitors,available_countries}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Which apps bid on which keywords; share of ads.",
+      "ui_components": [
+        "keyword table",
+        "competitor table"
+      ],
+      "filters": [
+        "country",
+        "keyword"
+      ],
+      "input_parameters": [
+        "keyword or app"
+      ],
+      "output_metrics": [
+        "ad share",
+        "bidders"
+      ],
+      "chart_types": [
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "observed search ads"
+      ],
+      "backend_requirements": [
+        "search-ad capture"
+      ],
+      "independent_implementation": "Observe sponsored result on search snapshots.",
+      "difficulty_1to5": 3,
+      "infrastructure": "crawler",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "pathmatics",
+      "name": "Pathmatics Digital Advertising",
+      "module": "Pathmatics",
+      "url": "/pathmatics/{overview,brand,category,publisher,top-advertisers,top-categories,compare/*,report-builder}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Web/social/OTT ad spend, impressions, creatives across brands, categories, publishers.",
+      "ui_components": [
+        "overview dashboards",
+        "brand page",
+        "creative grid",
+        "compare",
+        "report builder"
+      ],
+      "filters": [
+        "channel (social/display/video/OTT/RMN)",
+        "platform",
+        "country",
+        "brand category",
+        "date range",
+        "device"
+      ],
+      "input_parameters": [
+        "brand_id/category/publisher"
+      ],
+      "output_metrics": [
+        "spend",
+        "impressions",
+        "SOV",
+        "creatives",
+        "placements",
+        "flighting"
+      ],
+      "chart_types": [
+        "stacked area",
+        "bar",
+        "donut",
+        "table",
+        "gallery"
+      ],
+      "required_data": [
+        "panel + crawlers + partnerships"
+      ],
+      "backend_requirements": [
+        "/api/ads/* services"
+      ],
+      "independent_implementation": "Public ad libraries for creatives; spend modeled with CPM priors × estimated impressions; crawlers for display placements where permitted.",
+      "difficulty_1to5": 5,
+      "infrastructure": "crawler fleet + model + TBs storage",
+      "evidence": "app_all_paths.txt; pages/product_digital-advertising_pathmatics.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "retail_media",
+      "name": "Retail Media Insights",
+      "module": "Retail Media Intelligence",
+      "url": "/pathmatics/retail-media-network(/creatives), /pathmatics/top-retail-media-advertisers, /api/ads/retail_media/top/{advertisers,brands}, /api/ads/categories/retail_media/stats",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Onsite/offsite retail media (Walmart, Target, Instacart…) SOV, top brands/advertisers.",
+      "ui_components": [
+        "top lists",
+        "timeseries",
+        "creatives"
+      ],
+      "filters": [
+        "retailer/RMN",
+        "channel (onsite/offsite)",
+        "category",
+        "date range"
+      ],
+      "input_parameters": [
+        "filters"
+      ],
+      "output_metrics": [
+        "impressions share",
+        "top brands",
+        "sponsored product counts"
+      ],
+      "chart_types": [
+        "line",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "sponsored search result captures"
+      ],
+      "backend_requirements": [
+        "RMN crawler"
+      ],
+      "independent_implementation": "Capture sponsored listings on retailer search pages (ToS-permitting) for a fixed query panel.",
+      "difficulty_1to5": 5,
+      "infrastructure": "crawler + storage",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "audience",
+      "name": "Audience Insights",
+      "module": "Audience Intelligence",
+      "url": "/audience-insights/{overview,demographics,persona-overlap,top-apps,top-app-categories,top-advertisers,top-ad-categories,top-social-ad-channels}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Who uses an app: personas, other apps used, ads seen, social channels.",
+      "ui_components": [
+        "persona cards",
+        "overlap charts",
+        "top lists"
+      ],
+      "filters": [
+        "entity",
+        "country",
+        "date range",
+        "persona"
+      ],
+      "input_parameters": [
+        "entity_id"
+      ],
+      "output_metrics": [
+        "persona overlap",
+        "top apps",
+        "top advertisers seen",
+        "top social ad channels"
+      ],
+      "chart_types": [
+        "bar",
+        "timeseries",
+        "table"
+      ],
+      "required_data": [
+        "panel app usage + ad exposure"
+      ],
+      "backend_requirements": [
+        "/api/audience/* averages & timeseries"
+      ],
+      "independent_implementation": "Panel only.",
+      "difficulty_1to5": 5,
+      "infrastructure": "panel",
+      "evidence": "app_api_paths.txt; pages/product_audiences_audience-insights.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "web_insights",
+      "name": "Web Insights",
+      "module": "Web Intelligence",
+      "url": "/web-insights/{overview,top-websites,traffic-channels,traffic-flow,paths,paths-journey,top-paths,overlap,website-overlap,compare,seo/*,sense-ai}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Website traffic, channels (paid/organic/referral/social/GenAI), paths, overlap with apps, SEO keywords.",
+      "ui_components": [
+        "overview KPIs",
+        "sankey traffic flow",
+        "channel stacked area",
+        "path tables"
+      ],
+      "filters": [
+        "domain",
+        "country",
+        "device (desktop/mobile web)",
+        "date range"
+      ],
+      "input_parameters": [
+        "domain"
+      ],
+      "output_metrics": [
+        "visits",
+        "unique visitors (deduped w/ app)",
+        "duration",
+        "bounce",
+        "channel mix",
+        "referrers",
+        "keywords"
+      ],
+      "chart_types": [
+        "line",
+        "stacked area",
+        "sankey",
+        "table"
+      ],
+      "required_data": [
+        "panel browser/extension clickstream"
+      ],
+      "backend_requirements": [
+        "/api/web_insights/*"
+      ],
+      "independent_implementation": "Opt-in browser extension panel; public proxies: Tranco, CrUX, Cloudflare Radar.",
+      "difficulty_1to5": 5,
+      "infrastructure": "extension panel + clickstream pipeline",
+      "evidence": "app_all_paths.txt; pages/product_website_web-insights.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "gen_ai",
+      "name": "Gen-AI: Brand Mentions, Citations, LLM Market Share",
+      "module": "Web Intelligence (additional)",
+      "url": "/gen-ai/{brand-mentions,llm-market-share}, /web-insights/gen-ai/{citations,referral-traffic}, /api/gen_ai/*",
+      "access": "Gated (login + entitlement)",
+      "purpose": "How LLMs cite/mention brands; AI referral traffic; LLM app/web share.",
+      "ui_components": [
+        "mention trend",
+        "citation table"
+      ],
+      "filters": [
+        "brand",
+        "LLM",
+        "country",
+        "date range"
+      ],
+      "input_parameters": [
+        "brand"
+      ],
+      "output_metrics": [
+        "mention rate",
+        "citation share",
+        "AI referral visits"
+      ],
+      "chart_types": [
+        "line",
+        "bar",
+        "table"
+      ],
+      "required_data": [
+        "LLM prompt panels, referral clickstream"
+      ],
+      "backend_requirements": [
+        "prompt runner + parser"
+      ],
+      "independent_implementation": "Schedule a fixed prompt panel across LLM APIs; parse mentions/citations.",
+      "difficulty_1to5": 3,
+      "infrastructure": "LLM API budget",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "sense_ai",
+      "name": "Sense AI Assistant",
+      "module": "Platform (additional)",
+      "url": "/sense-ai, /api/chatbot/{assistant,sessions,insights,navigation,export,tool_result}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Natural-language Q&A over datasets with tool calls and navigation.",
+      "ui_components": [
+        "chat panel",
+        "tool result cards"
+      ],
+      "filters": [],
+      "input_parameters": [
+        "prompt"
+      ],
+      "output_metrics": [
+        "answers, charts, deep links"
+      ],
+      "chart_types": [
+        "inline charts"
+      ],
+      "required_data": [
+        "all datasets"
+      ],
+      "backend_requirements": [
+        "LLM orchestration w/ tools"
+      ],
+      "independent_implementation": "LLM w/ function-calling over own API.",
+      "difficulty_1to5": 3,
+      "infrastructure": "LLM API",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "dashboards",
+      "name": "Dashboards / Saved Reports / Data Studio",
+      "module": "Reports",
+      "url": "/dashboards, /workspace/saved-reports, /data-studio",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Custom dashboards of widgets; saved report views.",
+      "ui_components": [
+        "widget grid",
+        "drag/drop",
+        "share"
+      ],
+      "filters": [
+        "per widget"
+      ],
+      "input_parameters": [
+        "dashboard config"
+      ],
+      "output_metrics": [
+        "any metric"
+      ],
+      "chart_types": [
+        "all"
+      ],
+      "required_data": [
+        "saved views"
+      ],
+      "backend_requirements": [
+        "dashboards table JSON configs"
+      ],
+      "independent_implementation": "react-grid-layout + saved query configs.",
+      "difficulty_1to5": 3,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "csv_builder",
+      "name": "CSV Builder / Custom CSV",
+      "module": "Reports",
+      "url": "/app-analysis/csv-builder(/new), /api/custom_csv, /api/apps/timeseries/csv_report",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Build bulk exports.",
+      "ui_components": [
+        "wizard"
+      ],
+      "filters": [
+        "all"
+      ],
+      "input_parameters": [
+        "entities, metrics, dates"
+      ],
+      "output_metrics": [
+        "CSV/XLSX"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "estimates"
+      ],
+      "backend_requirements": [
+        "async export jobs"
+      ],
+      "independent_implementation": "Celery/Arq jobs → S3 signed URL.",
+      "difficulty_1to5": 2,
+      "infrastructure": "workers + S3",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "report_builder",
+      "name": "Pathmatics Report Builder",
+      "module": "Reports",
+      "url": "/pathmatics/report-builder(/my-reports), /api/ads/reports/{templates,preview}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Templated ad reports (PDF/CSV).",
+      "ui_components": [
+        "template picker",
+        "preview"
+      ],
+      "filters": [
+        "template params"
+      ],
+      "input_parameters": [
+        "template_id"
+      ],
+      "output_metrics": [
+        "PDF/CSV"
+      ],
+      "chart_types": [
+        "charts in PDF"
+      ],
+      "required_data": [
+        "ad data"
+      ],
+      "backend_requirements": [
+        "report renderer"
+      ],
+      "independent_implementation": "Server-side render with Playwright→PDF.",
+      "difficulty_1to5": 3,
+      "infrastructure": "workers",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "alerts",
+      "name": "Alerts (email/Slack)",
+      "module": "Alerts",
+      "url": "/alerts/configurations(/new|/edit/:id), /alerts/notifications, /api/alerts/*",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Rule-based alerts on downloads spikes, rating drops, price changes, new releases.",
+      "ui_components": [
+        "rule builder",
+        "notification inbox",
+        "Slack connect"
+      ],
+      "filters": [
+        "entity",
+        "metric",
+        "threshold",
+        "frequency"
+      ],
+      "input_parameters": [
+        "configuration JSON"
+      ],
+      "output_metrics": [
+        "notifications"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "metric deltas"
+      ],
+      "backend_requirements": [
+        "rule engine + scheduler + Slack/email senders"
+      ],
+      "independent_implementation": "Cron rule evaluation after daily load; Slack webhook/OAuth.",
+      "difficulty_1to5": 2,
+      "infrastructure": "scheduler + workers",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "watchlists",
+      "name": "Watchlists / My Apps / Tags / Custom Fields / Entity Groups",
+      "module": "Watchlists",
+      "url": "/api/app_intel/user_apps, /api/app_tag/*, /api/custom_field/*, /api/entity_groups, /bookmark",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Track sets of apps, tag them, add custom attributes for filtering.",
+      "ui_components": [
+        "lists",
+        "tag editor"
+      ],
+      "filters": [],
+      "input_parameters": [
+        "entity ids"
+      ],
+      "output_metrics": [
+        "lists"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "user data"
+      ],
+      "backend_requirements": [
+        "CRUD"
+      ],
+      "independent_implementation": "Standard CRUD.",
+      "difficulty_1to5": 1,
+      "infrastructure": "API",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "connect_api",
+      "name": "Connect: API, Scheduled Data Feed, Snowflake, Salesforce, MCP",
+      "module": "Connect",
+      "url": "/api/docs, /users/edit/{api-mcp-settings,snowflake-settings,salesforce-app}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Programmatic data delivery.",
+      "ui_components": [
+        "token settings",
+        "docs"
+      ],
+      "filters": [],
+      "input_parameters": [
+        "API token"
+      ],
+      "output_metrics": [
+        "JSON/CSV/Parquet"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "all"
+      ],
+      "backend_requirements": [
+        "public API gateway, rate limits, data credits"
+      ],
+      "independent_implementation": "FastAPI public API + OpenAPI docs; Parquet exports to S3; Snowflake/BigQuery shares; MCP server wrapping API.",
+      "difficulty_1to5": 3,
+      "infrastructure": "gateway + workers",
+      "evidence": "pages/product_connect.txt; pages/mcp-server-demo.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "account",
+      "name": "Account, Org, Billing, Security, Data Credits",
+      "module": "Platform",
+      "url": "/users/edit/{profile,security,credentials,company-users,invoices,payment-info,saml-settings,ui-settings,cookies,data-credits,custom-fields,pathmatics-defaults,steam-credentials}",
+      "access": "Gated (login + entitlement)",
+      "purpose": "Account & org admin.",
+      "ui_components": [
+        "settings tabs"
+      ],
+      "filters": [],
+      "input_parameters": [],
+      "output_metrics": [],
+      "chart_types": [],
+      "required_data": [
+        "users/orgs"
+      ],
+      "backend_requirements": [
+        "auth, billing (Stripe), SSO"
+      ],
+      "independent_implementation": "FastAPI + Postgres; Stripe; SAML via python3-saml; OIDC.",
+      "difficulty_1to5": 2,
+      "infrastructure": "API",
+      "evidence": "app_all_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "search",
+      "name": "Global Search / Advanced Search",
+      "module": "Platform",
+      "url": "/search, /api/autocomplete_search, /api/advanced_search, /api/v2/apps/facets",
+      "access": "Public (logged-out, partial) (autocomplete) / Gated (login + entitlement)",
+      "purpose": "Find apps, publishers, brands, websites.",
+      "ui_components": [
+        "typeahead",
+        "results page with facets"
+      ],
+      "filters": [
+        "entity type",
+        "store (iOS/Google Play/unified)",
+        "country"
+      ],
+      "input_parameters": [
+        "q"
+      ],
+      "output_metrics": [
+        "entities"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "entity index"
+      ],
+      "backend_requirements": [
+        "search engine"
+      ],
+      "independent_implementation": "Postgres pg_trgm or OpenSearch/Meilisearch.",
+      "difficulty_1to5": 2,
+      "infrastructure": "search cluster",
+      "evidence": "app_api_paths.txt",
+      "evidence_status": "verified-route"
+    },
+    {
+      "id": "chrome_ext",
+      "name": "Browser Extension (Web Insights in browser)",
+      "module": "Web Intelligence (additional)",
+      "url": "sensortower.com banner 'Add to Chrome'",
+      "access": "Public (logged-out, partial)",
+      "purpose": "Shows web metrics for current site; (hypothesis) also a data-collection surface.",
+      "ui_components": [
+        "popup"
+      ],
+      "filters": [],
+      "input_parameters": [
+        "current domain"
+      ],
+      "output_metrics": [
+        "traffic metrics"
+      ],
+      "chart_types": [],
+      "required_data": [
+        "web insights"
+      ],
+      "backend_requirements": [
+        "extension API"
+      ],
+      "independent_implementation": "Original extension; if collecting data, strict opt-in.",
+      "difficulty_1to5": 3,
+      "infrastructure": "extension store",
+      "evidence": "screenshots/01_homepage.png",
+      "evidence_status": "verified-observed"
+    }
+  ]
+}
