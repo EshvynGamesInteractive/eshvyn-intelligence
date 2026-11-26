@@ -408,3 +408,72 @@ def test_refresh_counters_covers_all_charting_play_apps(db):
     assert job.status == "succeeded" and job.records_written == 1
     snap = db.scalar(select(AppSnapshot).where(AppSnapshot.app_id == a.id))
     assert snap.max_installs == 123456
+
+
+# ------------------------------------------------------------------ revenue model calibrated on own revenue
+def _import_revenue(client, app_id, downloads_per_day, revenue_per_day, days=30, currency="USD"):
+    start = dt.date.today() - dt.timedelta(days=days)
+    rows = ["date,country,downloads,revenue,currency"] + [
+        f"{start + dt.timedelta(days=i)},ww,{downloads_per_day},{revenue_per_day},{currency}" for i in range(days)]
+    r = client.post(f"/api/my-apps/{app_id}/downloads/import", json={"csv": "\n".join(rows), "preview": False})
+    assert r.status_code == 200, r.text
+
+
+def _competitor_with_installs(client, db, app_id_str="com.rival.game", installs_7d=70_000):
+    a = _play_app(db, dict(ROW, appId=app_id_str, title="Rival Game", maxInstalls=1_000_000))
+    _backdate(db, a.id, 8)
+    db.add(AppSnapshot(app_id=a.id, country="pk", captured_on=dt.date.today(), max_installs=1_000_000 + installs_7d))
+    db.commit()
+    _track(client, a.id, "competitor")
+    return a
+
+
+def test_revenue_model_needs_own_revenue_first(client, owner, db):
+    rival = _competitor_with_installs(client, db)
+    est = client.get(f"/api/apps/{rival.id}/revenue-estimate").json()
+    assert est["available"] is False and "Import revenue" in est["reason"]
+    assert client.get("/api/revenue-model").json()["status"] == "needs_data"
+
+
+def test_revenue_estimate_scales_installs_by_own_rpi(client, owner, db):
+    mine = _play_app(db)
+    _track(client, mine.id, "own")
+    _import_revenue(client, mine.id, downloads_per_day=1000, revenue_per_day=50)     # RPI = 0.05 USD
+    cal = client.get("/api/revenue-model").json()
+    assert cal["status"] == "ready" and cal["apps"][0]["rpi"] == 0.05 and cal["currency"] == "USD"
+    assert cal["backtest"]["available"] is False                                     # one app: no backtest
+    rival = _competitor_with_installs(client, db, installs_7d=70_000)
+    est = client.get(f"/api/apps/{rival.id}/revenue-estimate").json()
+    w = est["last_7d"]
+    assert est["available"] and w["installs"] == 70_000 and w["value"] == 3500.0
+    assert w["low"] == 1750.0 and w["high"] == 7000.0 and est["confidence"] == 0.15   # ×0.5…×2 with one calibration app
+    assert est["provenance"] == "estimated" and est["basis"] == "same category"
+    row = client.get("/api/my-apps", params={"kind": "competitor"}).json()["data"][0]
+    assert row["revenue_estimate"]["last_7d"]["value"] == 3500.0
+    assert "estimated_revenue_7d_calibrated" in client.get("/api/my-apps/export").text.splitlines()[0]
+
+
+def test_revenue_backtest_and_org_privacy(client, owner, db):
+    a = _play_app(db)
+    b = _play_app(db, dict(ROW, appId="com.mine.two", title="Mine Two"))
+    for x in (a, b):
+        _track(client, x.id, "own")
+    _import_revenue(client, a.id, 1000, 50)     # RPI 0.05
+    _import_revenue(client, b.id, 1000, 100)    # RPI 0.10
+    bt = client.get("/api/revenue-model").json()["backtest"]
+    assert bt["available"] and bt["median_abs_pct_error"] is not None and len(bt["leave_one_out"]) == 2
+    rival = _competitor_with_installs(client, db)
+    client.cookies.clear()
+    client.cookies.set("eshvyn_session", _second_org_client(client, db))
+    other = client.get(f"/api/apps/{rival.id}/revenue-estimate").json()
+    assert other["available"] is False          # another org can't use this org's private calibration
+
+
+def test_revenue_mixed_currency_is_refused(client, owner, db):
+    a = _play_app(db)
+    b = _play_app(db, dict(ROW, appId="com.mine.pkr", title="Mine PKR"))
+    for x in (a, b):
+        _track(client, x.id, "own")
+    _import_revenue(client, a.id, 1000, 50, currency="USD")
+    _import_revenue(client, b.id, 1000, 9000, currency="PKR")
+    assert client.get("/api/revenue-model").json()["status"] == "mixed_currency"

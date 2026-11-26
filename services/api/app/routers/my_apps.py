@@ -56,8 +56,11 @@ def list_apps(kind: str = Query("own", pattern="^(own|competitor)$"), user: User
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids) if kind == "own" else {}
     inst = tracking.install_metrics_for(db, ids)
+    from app import revenue_model as rm
+    cal = rm.calibration(db, user.org_id)
     return {"data": [{**app_row(t.app, est=est.get(t.app_id)), "tracked_kind": t.kind,
                       "actual_downloads_30d": actual.get(t.app_id, []), "play_install_counter": inst.get(t.app_id),
+                      "revenue_estimate": rm.estimate_for(db, user.org_id, t.app, cal, inst.get(t.app_id)) if t.kind == "competitor" else None,
                       "added_at": t.added_at.isoformat()}
                      for t in tracked],
             "meta": {"kind": kind, "note": "Public app tracking does not connect or verify a developer account."}}
@@ -205,7 +208,9 @@ EXPORT_COLUMNS = ["app_id", "tracked_as", "store", "store_id", "name", "publishe
                   "estimated_lifetime_downloads_us", "estimate_low", "estimate_high", "estimate_confidence",
                   "estimate_model", "observed_play_installs_last_day", "observed_play_installs_7d",
                   "observed_play_installs_30d", "observed_play_install_counter", "actual_downloads_30d_imported",
-                  "actual_days_covered", "actual_revenue_30d_imported", "actual_revenue_currency", "actual_source"]
+                  "actual_days_covered", "actual_revenue_30d_imported", "actual_revenue_currency", "actual_source",
+                  "estimated_revenue_7d_calibrated", "estimated_revenue_7d_low", "estimated_revenue_7d_high",
+                  "estimated_revenue_currency", "estimated_revenue_model"]
 
 
 def _export_rows(db, user, kind):
@@ -216,6 +221,8 @@ def _export_rows(db, user, kind):
     actual = download_summary(db, user.org_id, ids)
     moves = tracking.rank_moves(db, ids)
     inst = tracking.install_metrics_for(db, ids)
+    from app import revenue_model as rm
+    cal = rm.calibration(db, user.org_id)
     for t in tracked:
         a = t.app
         g = tracking.growth(list(a_snaps(db, a.id)))
@@ -234,7 +241,7 @@ def _export_rows(db, user, kind):
                (inst.get(a.id) or {}).get("counter"),
                act["value"] if act else None, act["days_covered"] if act else None,
                act.get("revenue_30d") if act else None, act.get("revenue_currency") if act else "",
-               "user_import" if act else ""]
+               "user_import" if act else ""] + _rev_cols(rm.estimate_for(db, user.org_id, a, cal, inst.get(a.id)) if t.kind == "competitor" else None)
 
 
 def a_snaps(db, app_id):
@@ -317,3 +324,10 @@ def actuals(app_id: int, granularity: str = Query("day", pattern="^(day|week|mon
             "first_day": rows[0].day.isoformat() if rows else None, "last_day": rows[-1].day.isoformat() if rows else None,
             "provenance": "first_party", "note": "Only days you imported are counted; missing days are not zero-filled. "
             "If countries overlap with a 'ww' total, filter by country to avoid double counting."}}
+
+
+def _rev_cols(r):
+    if not r or not r.get("available") or (r.get("last_7d") or {}).get("value") is None or not r["last_7d"].get("complete", True):
+        return [None, None, None, (r or {}).get("currency") or "", (r or {}).get("model", "") if r and r.get("available") else ""]
+    w = r["last_7d"]
+    return [w["value"], w["low"], w["high"], r["currency"], r["model"]]

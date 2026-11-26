@@ -86,6 +86,7 @@ export function InstallsPanel({ appId }: { appId: string }) {
         <div><div className="text-xs text-muted">Last 30 days</div><div className="text-xl font-semibold">{windowText(m.last_30d)}</div></div>
         <div><div className="text-xs text-muted">Lifetime counter</div><div className="text-xl font-semibold">{fmtInt(m.counter)}</div><div className="text-[11px] text-muted">as of {fmtDate(m.as_of)}</div></div>
       </div>
+      <RevenueEstimateRow appId={appId} />
       {m.daily.length > 0 && <div className="px-3"><EChart option={option} height={200} dark={dark} /></div>}
       {m.by_month.length > 0 && <table className="data-table mx-4 mb-2 text-xs"><thead><tr className="text-left text-muted"><th>Month</th><th className="text-right">Installs</th><th className="text-right">Days covered</th></tr></thead>
         <tbody>{m.by_month.map((r: any) => <tr key={r.month}><td>{r.month}</td><td className="text-right">{fmtInt(r.installs)}</td><td className="text-right">{r.days_covered}</td></tr>)}</tbody></table>}
@@ -118,4 +119,21 @@ export function ActualsTab({ appId }: { appId: string }) {
         <p className="px-4 pb-4 text-[11px] text-muted">{data.meta.note}</p></>}
     </Card>
   );
+}
+
+
+function RevenueEstimateRow({ appId }: { appId: string }) {
+  const { data: r } = useQuery({ queryKey: ["rev-est", appId], queryFn: () => api(`/apps/${appId}/revenue-estimate`) });
+  if (!r) return null;
+  const cell = (k: string, label: string) => {
+    const w = r[k];
+    return <div><div className="text-xs text-muted">{label}</div><div className="text-lg font-semibold">{w && w.value !== null
+      ? <>~{Math.round(w.value).toLocaleString()} {r.currency}<div className="text-[11px] font-normal text-muted">{Math.round(w.low).toLocaleString()}–{Math.round(w.high).toLocaleString()}{w.complete === false ? ` · ${w.days_covered}d so far` : ""}</div></>
+      : <span className="text-sm font-normal italic text-muted">{w?.reason ?? "—"}</span>}</div></div>;
+  };
+  return <div className="mx-4 mb-3 rounded-lg border border-sky-200 bg-sky-50/50 p-3 dark:border-sky-500/30 dark:bg-sky-500/5">
+    <div className="mb-2 flex items-center gap-2 text-xs font-semibold">Revenue (estimated) <ProvenanceBadge p="estimated" />
+      <a href="/revenue" className="font-normal text-brand-700 hover:underline">how it's calculated</a></div>
+    {!r.available ? <p className="text-xs text-muted">{r.reason}</p> : <div className="grid grid-cols-3 gap-3">{cell("last_day", "Last day")}{cell("last_7d", "Last 7 days")}{cell("last_30d", "Last 30 days")}</div>}
+  </div>;
 }

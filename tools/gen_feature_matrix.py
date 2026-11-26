@@ -295,6 +295,7 @@ UPDATES = {
     "Saved Reports": ("/reports", "Redefined: printable competitor report (Print → Save as PDF) from live data; not stored", OBS),
     "Download Growth": ("/apps", "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day", OBS),
     "Publisher Countries": None,
+    "Revenue": ("/revenue", "Competitor revenue = observed Play installs × your own revenue per install (calibrated on your imports); estimated, with range + backtest", OBS),
     "MCP Server": ("/settings", "services/mcp stdio server (11 tools) using an Eshvyn API key", ""),
 }
 # Features that need something we don't have (keys, accounts, licensed data, analysts). Kept visible.

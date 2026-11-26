@@ -33,6 +33,8 @@ def executive(user: User = Depends(current_user), db: Session = Depends(get_db))
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids)
     inst = tracking.install_metrics_for(db, ids)
+    from app import revenue_model as rm
+    cal = rm.calibration(db, user.org_id)
     rows, change_feed = [], []
     for app_id, a in apps.items():
         g = tracking.growth(snaps[app_id])
@@ -44,12 +46,14 @@ def executive(user: User = Depends(current_user), db: Session = Depends(get_db))
                                   "history_days": gm.get("days_of_history", 0),
                                   "install_bracket": a.play_listing.installs if getattr(a, "play_listing", None) else None,
                                   "best_rank": best[0] if best else None},
-                     "actual_downloads_30d": actual.get(app_id, []), "play_install_counter": inst.get(app_id)})
+                     "actual_downloads_30d": actual.get(app_id, []), "play_install_counter": inst.get(app_id),
+                     "revenue_estimate": rm.estimate_for(db, user.org_id, a, cal, inst.get(app_id)) if kinds[app_id] == "competitor" else None})
         for c in tracking.changes(snaps[app_id])[:5]:
             change_feed.append({**c, "app_id": app_id, "app": a.name, "tracked_kind": kinds[app_id]})
     change_feed.sort(key=lambda c: c["date"], reverse=True)
     unread = db.scalar(select(func.count()).where(Notification.org_id == user.org_id, Notification.read_at.is_(None)))
-    return {"apps": rows, "changes": change_feed[:30],
+    return {"apps": rows, "changes": change_feed[:30], "revenue_model": {"status": cal["status"], "currency": cal["currency"],
+            "calibration_apps": len(cal["apps"]), "message": cal["message"]},
             "summary": {"own": sum(1 for k in kinds.values() if k == "own"),
                         "competitors": sum(1 for k in kinds.values() if k == "competitor"),
                         "charting": sum(1 for i in ids if moves.get(i)), "unread_alerts": unread or 0},

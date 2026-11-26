@@ -196,3 +196,22 @@ def model_monitoring(_: User = Depends(require_role("admin")), db: Session = Dep
                      "estimates": stats[0], "last_computed": stats[1], "avg_confidence": round(stats[2] or 0, 3),
                      "validation": statuses, "by_country": by_country, "metrics": mv.metrics})
     return {"data": rows, "meta": {"note": "No backtest metrics until ground truth (App Store Connect or imported actuals for iOS apps) exists."}}
+
+
+# ------------------------------------------------------------------ revenue model (org-private calibration)
+@router.get("/revenue-model")
+def revenue_model(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from app import revenue_model as rm
+    cal = rm.calibration(db, user.org_id)
+    for a in cal["apps"]:
+        a["rpi"] = round(a["rpi"], 4)
+    return {**cal, "method": rm.__doc__}
+
+
+@router.get("/apps/{app_id}/revenue-estimate")
+def app_revenue_estimate(app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    from app import revenue_model as rm
+    a = db.get(App, app_id)
+    if not a:
+        raise HTTPException(404, "App not found")
+    return rm.estimate_for(db, user.org_id, a)

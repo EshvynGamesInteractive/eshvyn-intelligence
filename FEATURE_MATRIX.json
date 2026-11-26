@@ -3,15 +3,15 @@
   "status_counts": {
     "Completed": 87,
     "Not Started": 19,
-    "Testing": 22,
-    "Awaiting Data Provider": 180,
+    "Testing": 23,
+    "Awaiting Data Provider": 179,
     "Blocked": 20
   },
   "bucket_counts": {
     "working_verified": 87,
     "implementable_public": 19,
-    "working_needs_verification": 22,
-    "requires_external": 180,
+    "working_needs_verification": 23,
+    "requires_external": 179,
     "redefined_or_unsupported": 20
   },
   "bucket_definitions": {
@@ -269,12 +269,12 @@
       "id": "app-intelligence.revenue",
       "group": "App Intelligence",
       "name": "Revenue",
-      "route": "/feature/app-intelligence.revenue",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-      "note": "Shown as 'Insufficient data'",
-      "bucket": "requires_external"
+      "route": "/revenue",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "public store observations",
+      "note": "Competitor revenue = observed Play installs \u00d7 your own revenue per install (calibrated on your imports); estimated, with range + backtest",
+      "bucket": "working_needs_verification"
     },
     {
       "id": "app-intelligence.revenue-per-download",

@@ -16,6 +16,7 @@ import { Explorer } from "@/pages/Explorer";
 import { AppDetail } from "@/pages/AppDetail";
 import { PublisherCompare, PublisherList, PublisherProfile } from "@/pages/Publishers";
 import { Report } from "@/pages/Report";
+import { RevenueModel } from "@/pages/RevenueModel";
 import { Compare, Pakistan, Trending } from "@/pages/Insights";
 import { Activity, FeatureStatus, SavedSearches, Settings, Watchlists } from "@/pages/Workspace";
 import { AdminAudit, AdminFlags, AdminJobs, AdminModels, AdminOverview, AdminProviders, AdminUsers } from "@/pages/admin/Admin";
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="publishers/compare" element={<PublisherCompare />} />
         <Route path="publishers/:id" element={<PublisherProfile />} />
         <Route path="reports" element={<Report />} />
+        <Route path="revenue" element={<RevenueModel />} />
         <Route path="trending" element={<Trending />} />
         <Route path="pakistan" element={<Pakistan />} />
         <Route path="compare" element={<Compare />} />

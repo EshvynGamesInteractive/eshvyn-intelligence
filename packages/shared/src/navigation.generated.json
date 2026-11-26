@@ -255,12 +255,12 @@
     "id": "app-intelligence.revenue",
     "group": "App Intelligence",
     "name": "Revenue",
-    "route": "/feature/app-intelligence.revenue",
-    "implemented": false,
-    "status": "Awaiting Data Provider",
-    "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-    "note": "Shown as 'Insufficient data'",
-    "bucket": "requires_external"
+    "route": "/revenue",
+    "implemented": true,
+    "status": "Testing",
+    "data_provider": "public store observations",
+    "note": "Competitor revenue = observed Play installs \u00d7 your own revenue per install (calibrated on your imports); estimated, with range + backtest",
+    "bucket": "working_needs_verification"
    },
    {
     "id": "app-intelligence.revenue-per-download",
