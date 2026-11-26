@@ -6,7 +6,7 @@ import io
 from collections import Counter
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, joinedload
@@ -179,13 +179,23 @@ def _get_app(db: Session, app_id: int) -> App:
 
 
 @router.get("/{app_id}")
-def detail(app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def detail(app_id: int, tasks: BackgroundTasks, user: User = Depends(current_user), db: Session = Depends(get_db)):
     a = _get_app(db, app_id)
     from app.models import TrackedApp
+    from app.play_ingest import capture_counter_if_stale
+    from app.models import utcnow as _now
+    a.last_viewed_at = _now()
+    db.commit()
+    if a.store == "google_play":
+        tasks.add_task(capture_counter_if_stale, a.id)
     t = db.get(TrackedApp, (user.org_id, a.id))
     by_country = {cc: est_mod.load(db, [a.id], cc).get(a.id, {}) for cc in ("us", "pk")}
     d = app_detail(a, est=by_country["us"])
     d["tracked_kind"] = t.kind if t else None
+    d["play_lifetime_average"] = _lifetime_average(a)
+    if a.store == "google_play":
+        from app import revenue_model as rm
+        d["revenue_estimate"] = rm.estimate_for(db, user.org_id, a)
     d["estimates_by_country"] = {cc: {m: est_mod.metric_or_reason(e, m) for m in est_mod.METRICS}
                                  for cc, e in by_country.items()}
     latest = db.execute(
@@ -275,3 +285,16 @@ def app_history(app_id: int, days: int = Query(365, ge=7, le=3650), _: User = De
     h["ranks"] = tracking.rank_moves(db, [app_id]).get(app_id, [])
     h["meta"] = {"provenance": "observed", "note": "Daily snapshots of public listings. Values appear from the first day the app was collected; earlier history is not available from free sources."}
     return h
+
+
+def _lifetime_average(a: App):
+    """Observed lifetime install counter ÷ days since release × 30. An average since launch, NOT the last 30 days."""
+    listing = getattr(a, "play_listing", None)
+    if a.store != "google_play" or not listing or not listing.max_installs or not a.release_date:
+        return None
+    age = (dt.date.today() - a.release_date).days
+    if age < 30:
+        return None
+    return {"value": round(listing.max_installs / age * 30), "counter": listing.max_installs, "age_days": age,
+            "release_date": a.release_date.isoformat(), "provenance": "observed",
+            "note": "Lifetime installs ÷ days since release × 30. An average over the app's whole life, not the last 30 days."}

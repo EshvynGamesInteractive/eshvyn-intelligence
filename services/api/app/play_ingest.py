@@ -215,6 +215,9 @@ def refresh_counters(db, days: int = 2, limit: int = 600, provider=None):
     country_for = {}
     for app_id, cc in rows:
         country_for.setdefault(app_id, cc)
+    viewed_since = utcnow() - dt.timedelta(days=30)
+    for a in db.scalars(select(App).where(App.store == STORE, App.last_viewed_at >= viewed_since)):
+        country_for.setdefault(a.id, a.metadata_country or "us")
     apps = list(db.scalars(select(App).where(App.id.in_(list(country_for)), App.store == STORE).limit(limit)))
     job = _start_job(db, SOURCE, "play_counters", {"apps": len(apps), "days": days})
     done, errors = 0, []
@@ -231,3 +234,23 @@ def refresh_counters(db, days: int = 2, limit: int = 600, provider=None):
             db.rollback()
             errors.append(f"{a.external_id}: {exc}")
     return _finish_job(db, job, provider.requests_made, done, errors)
+
+
+def capture_counter_if_stale(app_id: int) -> None:
+    """Background task: record today's install counter for a Play app opened in the UI (once per day)."""
+    from app.db import SessionLocal
+    db = SessionLocal()
+    try:
+        a = db.get(App, app_id)
+        if not a or a.store != STORE:
+            return
+        if db.scalar(select(AppSnapshot.id).where(AppSnapshot.app_id == a.id, AppSnapshot.captured_on == dt.date.today(),
+                                                  AppSnapshot.max_installs.isnot(None))):
+            return
+        try:
+            upsert(db, GooglePlayProvider().app(a.external_id, a.metadata_country or "us"), a.metadata_country or "us", full=True)
+            db.commit()
+        except ProviderError:
+            db.rollback()
+    finally:
+        db.close()

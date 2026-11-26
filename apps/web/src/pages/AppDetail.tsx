@@ -60,8 +60,8 @@ export function AppDetail() {
         <Kpi label="Price" value={fmtPrice(m.price.value, a.currency)} provenance={m.price.provenance} />
         {play ? <>
           <Kpi label="Installs · worldwide lifetime (≥)" value={<PlayInstallsCell m={a.play_installs} />} provenance={a.play_installs.provenance} hint="Public install bracket, not exact downloads" />
-          <Kpi label="Downloads · last 30 days" value="Unavailable" provenance="unavailable" />
-          <Kpi label="Revenue" value="Unavailable" provenance="unavailable" />
+          <PlayInstalls30Kpi appId={a.id} lifetime={a.play_lifetime_average} />
+          <RevenueKpi r={a.revenue_estimate} />
         </> : <>        <Kpi label="Est. downloads · lifetime (US)" value={<DownloadsCell m={m.downloads_lifetime} compact={false} />} provenance={m.downloads_lifetime.provenance}
           hint={m.downloads_lifetime.value ? `Range ${fmtInt(m.downloads_lifetime.lower)} – ${fmtInt(m.downloads_lifetime.upper)}` : undefined} />
         <Kpi label="Est. downloads · lifetime (PK)" value={<DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />}
@@ -272,4 +272,28 @@ function LocalizationCard({ appId, store }: { appId: number; store: string }) {
       <div className="mb-1">This app: {d.app_languages.join(", ") || "—"}</div>
       {d.missing_languages.length ? <ul className="space-y-0.5">{d.missing_languages.slice(0, 8).map((m: any) => <li key={m.language}><b>{m.language}</b> <span className="text-muted">supported by {m.competitors_supporting} ({Math.round(m.share * 100)}%)</span></li>)}</ul>
         : <span className="text-muted">No gaps against the compared apps.</span>}</>}</div></Card>;
+}
+
+
+function PlayInstalls30Kpi({ appId, lifetime }: { appId: number; lifetime: any }) {
+  const { data } = useQuery({ queryKey: ["history", String(appId), 365], queryFn: () => api(`/apps/${appId}/history`, { params: { days: 365 } }) });
+  const w = data?.installs?.last_30d;
+  const real = w && w.value !== null && w.value !== undefined;
+  return <Kpi label={real ? "Installs · last 30 days" : "Avg installs / 30 days (since launch)"}
+    value={real ? <>{fmtInt(w.value)}{!w.complete && <span className="ml-1 text-xs font-normal text-muted">({w.days_covered}d)</span>}</>
+      : lifetime ? fmtInt(lifetime.value) : <span className="text-sm italic text-muted">Collecting from today</span>}
+    provenance={real || lifetime ? "observed" : "unavailable"}
+    hint={real ? "From Google Play's public install counter (worldwide)"
+      : lifetime ? `Lifetime ${fmtInt(lifetime.counter)} ÷ ${fmtInt(lifetime.age_days)} days. Last-30-day figure builds up daily from today.`
+      : "Daily install tracking started when you opened this app"} />;
+}
+
+function RevenueKpi({ r }: { r: any }) {
+  const w = r?.available ? (r.last_30d?.value !== null && r.last_30d?.value !== undefined ? { ...r.last_30d, label: "30 days" }
+    : r.last_7d?.value !== null && r.last_7d?.value !== undefined ? { ...r.last_7d, label: "7 days" }
+    : r.last_day?.value !== null && r.last_day?.value !== undefined ? { ...r.last_day, label: "last day" } : null) : null;
+  return <Kpi label={w ? `Revenue · ${w.label} (estimated)` : "Revenue (estimated)"} provenance={w ? "estimated" : "unavailable"}
+    value={w ? `~${Math.round(w.value).toLocaleString()} ${r.currency}`
+      : <Link to="/revenue" className="text-sm font-normal text-brand-700 hover:underline">{!r?.available && r?.reason?.startsWith("Import") ? "Import your revenue to enable" : (r?.available ? "Needs install history" : r?.reason ?? "Unavailable")}</Link>}
+    hint={w ? `Range ${Math.round(w.low).toLocaleString()}–${Math.round(w.high).toLocaleString()} · installs × your revenue/install` : "Calibrated on your own games' imported revenue"} />;
 }

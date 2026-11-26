@@ -170,6 +170,8 @@ class App(Base):
     first_seen: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     last_seen: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
     enriched_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True)
+    # Set when someone opens the app page: viewed Play apps get their install counter collected daily for 30 days
+    last_viewed_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime, nullable=True, index=True)
     publisher: Mapped[Optional[Publisher]] = relationship(back_populates="apps")
     play_listing: Mapped[Optional["PlayListing"]] = relationship(back_populates="app", uselist=False, lazy="selectin", cascade="all, delete-orphan")
 

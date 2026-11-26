@@ -477,3 +477,22 @@ def test_revenue_mixed_currency_is_refused(client, owner, db):
     _import_revenue(client, a.id, 1000, 50, currency="USD")
     _import_revenue(client, b.id, 1000, 9000, currency="PKR")
     assert client.get("/api/revenue-model").json()["status"] == "mixed_currency"
+
+
+def test_opening_a_play_app_marks_it_for_daily_counters_and_shows_lifetime_average(client, owner, db, monkeypatch):
+    from app import play_ingest
+    calls = []
+    monkeypatch.setattr(play_ingest, "capture_counter_if_stale", lambda app_id: calls.append(app_id))
+    a = _play_app(db, dict(ROW, maxInstalls=365_000, released="Nov 26, 2025"))
+    a.release_date = dt.date.today() - dt.timedelta(days=365)
+    db.commit()
+    d = client.get(f"/api/apps/{a.id}").json()
+    assert calls == [a.id]                                   # background counter capture scheduled
+    db.refresh(a)
+    assert a.last_viewed_at is not None
+    avg = d["play_lifetime_average"]
+    assert avg["value"] == 30_000 and avg["age_days"] == 365 and "not the last 30 days" in avg["note"]
+    assert d["revenue_estimate"]["available"] is False
+    # viewed apps are included in the daily counter refresh even when not charting
+    job = play_ingest.refresh_counters(db, provider=FakePlay(dict(ROW, maxInstalls=366_000)))
+    assert job.records_written == 1
