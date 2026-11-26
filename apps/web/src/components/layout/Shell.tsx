@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { api, type AppRow, type Paged } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { AppIcon, StatusBadge } from "@/components/ui";
+import { FetchDataButton } from "./FetchDataButton";
 
 function Sidebar() {
   const { sidebarCollapsed, openGroups, toggleGroup } = useUi();
@@ -184,8 +185,10 @@ export function Shell() {
             {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
           <Breadcrumbs />
-          <button onClick={() => setCmd(true)} className="ml-auto flex h-9 w-72 items-center gap-2 rounded-lg border border-app bg-app px-3 text-sm text-muted hover:border-brand-500 cursor-pointer">
-            <Search size={14} /> <span className="flex-1 text-left">Search apps & pages</span>
+          <div className="ml-auto" />
+          <FetchDataButton />
+          <button onClick={() => setCmd(true)} className="flex h-9 w-56 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-app bg-app px-3 text-sm text-muted hover:border-brand-500 cursor-pointer">
+            <Search size={14} /> <span className="hidden flex-1 truncate text-left lg:inline">Search apps & pages</span><span className="flex-1 text-left lg:hidden">Search</span>
             <kbd className="rounded border border-app px-1 text-[10px]">⌘K</kbd>
           </button>
           <Notifications />

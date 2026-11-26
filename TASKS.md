@@ -23,6 +23,13 @@ _Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MA
 - [ ] Publisher country: parse EU DSA trader info where available, plus a manual verification UI for Pakistani studios
 - [ ] Playwright e2e suite (manual browser verification was done this session; automation pending)
 
+## Download estimates v0 + Fetch button ✅ (2026-11-26)
+- [x] **Fetch data** button in the top bar: runs charts → app details & rating counts (US + PK stores) → estimates, with live progress
+- [x] Ratings-ratio model v0 (`services/estimation/estimation/downloads.py`): lifetime downloads = Apple rating count ÷ 2% (range ÷5% … ÷1%), per storefront. 30-day estimate once 7+ days of daily rating history exist
+- [x] Every estimate stores value, low/high bounds, confidence, model version, input source, computed time and validation status (`unvalidated`)
+- [x] Shown with an EST badge plus hover range in Explorer (sortable and filterable), Charts, App detail (Estimates tab), Publisher, Pakistan, Compare, CSV/Excel export
+- [ ] Calibrate against App Store Connect ground truth (needs API key), then raise confidence and mark validated
+
 ## Milestone 3: market intelligence (next)
 - [ ] **Next executable task:** connect App Store Connect API for Eshvyn Games' own apps (needs an API key from you) → `calibration_truth` table
 - [ ] Rank→downloads model v0 (segmented power law, per country), with backtest, MAE/RMSE/MAPE and bias, stored in `model_versions`. Writes `estimates` with lower/upper bounds and confidence. Behind the `estimates` feature flag

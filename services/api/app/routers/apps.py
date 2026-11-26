@@ -15,6 +15,7 @@ from app.db import get_db
 from app.ingest import collect_reviews, enrich_apps, search_and_ingest
 from app.models import App, AppSnapshot, Publisher, RankSnapshot, Review, User
 from app.security import current_user, require_role
+from app import estimates as est_mod
 from app.serializers import INSUFFICIENT, app_detail, app_row
 
 router = APIRouter(prefix="/api/apps", tags=["apps"])
@@ -29,8 +30,10 @@ def _explorer_query(q: Optional[str], is_game: Optional[bool], genre_ids: List[s
                     price: Optional[str], min_rating: Optional[float], max_rating: Optional[float],
                     min_reviews: Optional[int], max_reviews: Optional[int], released_after: Optional[dt.date],
                     released_before: Optional[dt.date], updated_after: Optional[dt.date],
-                    publisher_id: Optional[int], ranked_in: Optional[str], match: str):
-    stmt = select(App).options(joinedload(App.publisher))
+                    publisher_id: Optional[int], ranked_in: Optional[str], match: str,
+                    min_downloads: Optional[float] = None, max_downloads: Optional[float] = None):
+    dl = est_mod.latest_value_subquery("downloads_lifetime", "us")
+    stmt = select(App).options(joinedload(App.publisher)).outerjoin(dl, dl.c.app_id == App.id)
     hard = []  # always AND-ed (scope filters)
     soft = []  # combined with AND (match=all) or OR (match=any)
     if q:
@@ -66,11 +69,15 @@ def _explorer_query(q: Optional[str], is_game: Optional[bool], genre_ids: List[s
         soft.append(App.release_date <= released_before)
     if updated_after:
         soft.append(App.current_version_date >= updated_after)
+    if min_downloads is not None:
+        soft.append(dl.c.value >= min_downloads)
+    if max_downloads is not None:
+        soft.append(dl.c.value <= max_downloads)
     if hard:
         stmt = stmt.where(and_(*hard))
     if soft:
         stmt = stmt.where(or_(*soft) if match == "any" else and_(*soft))
-    return stmt
+    return stmt, dl
 
 
 def _common(q: Optional[str] = None, is_game: Optional[bool] = None, genre_id: List[str] = Query(default=[]),
@@ -79,44 +86,56 @@ def _common(q: Optional[str] = None, is_game: Optional[bool] = None, genre_id: L
             max_reviews: Optional[int] = None, released_after: Optional[dt.date] = None,
             released_before: Optional[dt.date] = None, updated_after: Optional[dt.date] = None,
             publisher_id: Optional[int] = None, ranked_in: Optional[str] = Query(None, min_length=2, max_length=2),
-            match: str = Query("all", pattern="^(all|any)$")):
+            match: str = Query("all", pattern="^(all|any)$"), min_downloads: Optional[float] = None,
+            max_downloads: Optional[float] = None):
     return _explorer_query(q, is_game, genre_id, exclude_genre_id, price, min_rating, max_rating, min_reviews,
-                           max_reviews, released_after, released_before, updated_after, publisher_id, ranked_in, match)
+                           max_reviews, released_after, released_before, updated_after, publisher_id, ranked_in, match,
+                           min_downloads, max_downloads)
 
 
 @router.get("")
-def explorer(stmt=Depends(_common), sort: str = Query("rating_count"), order: str = Query("desc", pattern="^(asc|desc)$"),
+def explorer(q_dl=Depends(_common), sort: str = Query("rating_count"), order: str = Query("desc", pattern="^(asc|desc)$"),
              page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=200),
              _: User = Depends(current_user), db: Session = Depends(get_db)):
+    stmt, dl = q_dl
     total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
-    col = SORTS.get(sort, App.rating_count)
+    col = dl.c.value if sort == "downloads" else SORTS.get(sort, App.rating_count)
     ordered = stmt.order_by(col.is_(None), col.desc() if order == "desc" else col.asc(), App.id)
     rows = db.scalars(ordered.offset((page - 1) * page_size).limit(page_size)).unique().all()
-    return {"data": [app_row(a) for a in rows],
+    est = est_mod.load(db, [a.id for a in rows], "us")
+    return {"data": [app_row(a, est=est.get(a.id)) for a in rows],
             "meta": {"total": total, "page": page, "page_size": page_size, "sort": sort, "order": order}}
 
 
 EXPORT_COLS = ["id", "external_id", "name", "publisher", "primary_genre", "is_game", "price", "currency", "rating",
-               "rating_count", "release_date", "current_version_date", "downloads_30d", "revenue_30d"]
+               "rating_count", "release_date", "current_version_date", "est_downloads_lifetime_us",
+               "est_downloads_lifetime_us_low", "est_downloads_lifetime_us_high", "est_confidence", "est_model",
+               "revenue_30d"]
 
 
-def _export_rows(db: Session, stmt):
-    for a in db.scalars(stmt.order_by(App.rating_count.desc()).limit(50000)).unique():
-        r = app_row(a)
+def _export_rows(db: Session, q_dl):
+    stmt, _ = q_dl
+    apps = db.scalars(stmt.order_by(App.rating_count.desc()).limit(50000)).unique().all()
+    est = est_mod.load(db, [a.id for a in apps], "us")
+    for a in apps:
+        r = app_row(a, est=est.get(a.id))
+        d = r["downloads_lifetime"]
         yield [r["id"], r["external_id"], r["name"], (r["publisher"] or {}).get("name", ""), r["primary_genre"],
                r["is_game"], r["price"], r["currency"], r["rating"], r["rating_count"], r["release_date"],
-               r["current_version_date"], "Insufficient data", "Insufficient data"]
+               r["current_version_date"], d.get("value", "Insufficient data") if d["value"] is not None else "Insufficient data",
+               d.get("lower", ""), d.get("upper", ""), d.get("confidence", ""), d.get("model_version", ""),
+               "Insufficient data"]
 
 
 @router.get("/export")
-def export(stmt=Depends(_common), format: str = Query("csv", pattern="^(csv|xlsx)$"),
+def export(q_dl=Depends(_common), format: str = Query("csv", pattern="^(csv|xlsx)$"),
            _: User = Depends(current_user), db: Session = Depends(get_db)):
     stamp = dt.date.today().isoformat()
     if format == "csv":
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow(EXPORT_COLS)
-        w.writerows(_export_rows(db, stmt))
+        w.writerows(_export_rows(db, q_dl))
         return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
                                  headers={"Content-Disposition": f'attachment; filename="eshvyn-apps-{stamp}.csv"'})
     from openpyxl import Workbook
@@ -124,10 +143,10 @@ def export(stmt=Depends(_common), format: str = Query("csv", pattern="^(csv|xlsx
     ws = wb.active
     ws.title = "Apps"
     ws.append(EXPORT_COLS)
-    for row in _export_rows(db, stmt):
+    for row in _export_rows(db, q_dl):
         ws.append(row)
     ws2 = wb.create_sheet("Provenance")
-    ws2.append(["Source", "Apple iTunes RSS + Lookup API (observed). Estimates: unavailable (Milestone 3)."])
+    ws2.append(["Source", "Apple iTunes RSS + Lookup API (observed). est_* columns: Eshvyn ratings-ratio model v0, UNCALIBRATED estimates with low/high bounds."])
     out = io.BytesIO()
     wb.save(out)
     out.seek(0)
@@ -140,7 +159,8 @@ def live_search(q: str = Query(..., min_length=2), country: str = Query("us", mi
                 _: User = Depends(current_user), db: Session = Depends(get_db)):
     """Search Apple's public Search API and ingest results (adds new apps to our database)."""
     apps = search_and_ingest(db, q, country.lower(), limit=25)
-    return {"data": [app_row(a) for a in apps], "meta": {"source": "apple_itunes_lookup", "country": country}}
+    est = est_mod.load(db, [a.id for a in apps], "us")
+    return {"data": [app_row(a, est=est.get(a.id)) for a in apps], "meta": {"source": "apple_itunes_lookup", "country": country}}
 
 
 def _get_app(db: Session, app_id: int) -> App:
@@ -153,7 +173,10 @@ def _get_app(db: Session, app_id: int) -> App:
 @router.get("/{app_id}")
 def detail(app_id: int, _: User = Depends(current_user), db: Session = Depends(get_db)):
     a = _get_app(db, app_id)
-    d = app_detail(a)
+    by_country = {cc: est_mod.load(db, [a.id], cc).get(a.id, {}) for cc in ("us", "pk")}
+    d = app_detail(a, est=by_country["us"])
+    d["estimates_by_country"] = {cc: {m: est_mod.metric_or_reason(e, m) for m in est_mod.METRICS}
+                                 for cc, e in by_country.items()}
     latest = db.execute(
         select(RankSnapshot.country, RankSnapshot.category_id, RankSnapshot.chart, func.min(RankSnapshot.rank),
                func.max(RankSnapshot.captured_hour))
@@ -205,9 +228,12 @@ def reviews(app_id: int, rating: Optional[int] = Query(None, ge=1, le=5), page: 
 @router.get("/{app_id}/estimates")
 def estimates(app_id: int, _: User = Depends(current_user), db: Session = Depends(get_db)):
     _get_app(db, app_id)
-    return {"downloads": INSUFFICIENT, "revenue": INSUFFICIENT, "ad_revenue": INSUFFICIENT, "dau": INSUFFICIENT,
-            "meta": {"status": "Awaiting calibration data",
-                     "detail": "Estimates require a model calibrated on first-party/licensed ground truth (Milestone 3)."}}
+    from estimation import downloads as dl
+    by_country = {cc: {m: est_mod.metric_or_reason(est_mod.load(db, [app_id], cc).get(app_id, {}), m)
+                       for m in est_mod.METRICS} for cc in ("us", "pk")}
+    return {"downloads": by_country, "revenue": INSUFFICIENT, "ad_revenue": INSUFFICIENT, "dau": INSUFFICIENT,
+            "meta": {"model": f"{dl.MODEL}:{dl.VERSION}", "assumptions": dl.ASSUMPTIONS,
+                     "status": "Uncalibrated v0: directional only until validated against App Store Connect ground truth"}}
 
 
 @router.post("/{app_id}/refresh")

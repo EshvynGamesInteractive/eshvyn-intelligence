@@ -6,7 +6,7 @@ import { api, type AppRow } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { flag, fmtDate, fmtDateTime, fmtInt, fmtPrice } from "@/lib/utils";
 import { AppIcon, Card, CardHeader, EmptyState, ErrorState, Field, Notice, PageHeader, ProvenanceBadge, Select, TableSkeleton } from "@/components/ui";
-import { AppCell, RankDelta, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, RankDelta, Stars } from "@/components/AppCells";
 import { useMeta } from "./Charts";
 
 // ------------------------------------------------------------------ Trending
@@ -32,9 +32,9 @@ export function Trending() {
       <Card className="overflow-hidden">
         {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title="Not enough history yet">{data?.meta.message}</EmptyState> : (
           <table className="data-table w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th>Change</th><th>Now</th><th>Before</th><th>App</th><th>Category</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th>Change</th><th>Now</th><th>Before</th><th>App</th><th>Category</th><th>Est. downloads</th></tr></thead>
             <tbody>{data.data.map((a: any) => (
-              <tr key={a.id}><td><RankDelta change={a.change} isNew={a.previous_rank === null} /></td><td className="font-semibold">#{a.rank}</td><td className="text-xs">{a.previous_rank ? `#${a.previous_rank}` : ">100"}</td><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td></tr>
+              <tr key={a.id}><td><RankDelta change={a.change} isNew={a.previous_rank === null} /></td><td className="font-semibold">#{a.rank}</td><td className="text-xs">{a.previous_rank ? `#${a.previous_rank}` : ">100"}</td><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td><DownloadsCell m={a.downloads_lifetime} /></td></tr>
             ))}</tbody>
           </table>
         )}
@@ -67,13 +67,13 @@ export function Pakistan() {
           {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title="No Pakistan chart data yet">Run a chart collection including country “pk”.</EmptyState> : (
             <div className="max-h-[620px] overflow-auto">
               <table className="data-table w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th>Games rank</th><th>Game</th><th>Sub-genre</th><th>Best sub-genre rank</th><th>Rating</th><th className="text-right">Ratings</th><th>Released</th></tr></thead>
+                <thead><tr className="text-left text-xs text-muted"><th>Games rank</th><th>Game</th><th>Sub-genre</th><th>Best sub-genre rank</th><th>Rating</th><th className="text-right">Ratings</th><th>Est. downloads (PK)</th><th>Released</th></tr></thead>
                 <tbody>{data.data.map((a: any) => {
                   const sub = Object.entries(a.ranks).filter(([k]) => k !== "overall_games").sort((x: any, y: any) => x[1] - y[1])[0] as [string, number] | undefined;
                   return (
                     <tr key={a.id}><td className="font-semibold">{a.ranks.overall_games ? `#${a.ranks.overall_games}` : "—"}</td><td><AppCell a={a} size={28} /></td>
                       <td className="text-xs">{a.primary_genre}</td><td className="text-xs">{sub ? `#${sub[1]}` : "—"}</td><td className="text-xs"><Stars v={a.rating} /></td>
-                      <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td className="text-xs">{fmtDate(a.release_date)}</td></tr>
+                      <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td><DownloadsCell m={a.downloads_lifetime} /></td><td className="text-xs">{fmtDate(a.release_date)}</td></tr>
                   );
                 })}</tbody>
               </table>
@@ -113,7 +113,8 @@ export function Compare() {
     ["Ratings count", (a) => fmtInt(a.rating_count)], ["Price", (a) => fmtPrice(a.price, a.currency)], ["Released", (a) => fmtDate(a.release_date)],
     ["Last update", (a) => fmtDate(a.current_version_date)], ["Version", (a) => a.current_version], ["Size", (a) => a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(0)} MB` : "—"],
     ["Best rank", (a) => a.chart_presence[0] ? `#${a.chart_presence[0].best_rank} ${a.chart_presence[0].country.toUpperCase()} ${a.chart_presence[0].chart}` : "—"],
-    ["Downloads (30d)", () => <span className="text-xs italic text-muted">Insufficient data</span>], ["Revenue (30d)", () => <span className="text-xs italic text-muted">Insufficient data</span>],
+    ["Est. downloads (lifetime, US)", (a) => <DownloadsCell m={a.downloads_lifetime} compact={false} />], ["Est. downloads (lifetime, PK)", (a) => <DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />],
+    ["Est. downloads (30d)", (a) => <DownloadsCell m={a.downloads_30d} />], ["Revenue (30d)", () => <span className="text-xs italic text-muted">Insufficient data</span>],
   ];
   return (
     <div className="space-y-4">
@@ -125,7 +126,7 @@ export function Compare() {
         </table>
       </Card>
       <Card><CardHeader title="Rank history (90 days)" subtitle="Each app's primary observed chart" /><div className="p-3">{series.length ? <EChart option={option} height={320} dark={dark} /> : <EmptyState title="No chart presence for these apps" />}</div></Card>
-      <Notice>Download and revenue comparisons unlock when calibrated estimates are available (Milestone 3).</Notice>
+      <Notice>Downloads are uncalibrated v0 estimates (EST) from real Apple rating counts. Revenue comparisons unlock with the revenue model (Milestone 3).</Notice>
     </div>
   );
 }

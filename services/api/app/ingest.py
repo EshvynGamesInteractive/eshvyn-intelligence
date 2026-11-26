@@ -16,6 +16,8 @@ from collectors.base import AccessDenied, ProviderError
 
 log = logging.getLogger("eshvyn.ingest")
 STORE = "ios"
+PRIMARY_COUNTRY = "us"
+ESTIMATE_COUNTRIES = ("us", "pk")
 
 
 # ----------------------------------------------------------------- upserts
@@ -79,7 +81,10 @@ def apply_lookup(db: Session, r: Dict, country: str) -> App:
     if not app:
         app = App(store=STORE, external_id=r["external_id"], name=r["name"])
         db.add(app)
-    for f_model, f_src in [("name", "name"), ("bundle_id", "bundle_id"), ("icon_url", "icon_url"),
+    # The US storefront is the primary metadata source; other storefronts only add per-country snapshots
+    # (rating counts differ per country and drive per-country download estimates).
+    primary = country == PRIMARY_COUNTRY or app.enriched_at is None or app.metadata_country == country
+    fields = [("name", "name"), ("bundle_id", "bundle_id"), ("icon_url", "icon_url"),
                            ("store_url", "store_url"), ("primary_genre_id", "genre_id"), ("primary_genre", "genre"),
                            ("genres", "genres"), ("price", "price"), ("currency", "currency"),
                            ("content_rating", "content_rating"), ("release_date", "release_date"),
@@ -87,15 +92,20 @@ def apply_lookup(db: Session, r: Dict, country: str) -> App:
                            ("rating", "rating"), ("rating_count", "rating_count"),
                            ("file_size_bytes", "file_size_bytes"), ("min_os", "min_os"), ("languages", "languages"),
                            ("description", "description"), ("release_notes", "release_notes"),
-                           ("screenshots", "screenshots")]:
-        val = r.get(f_src)
-        if val not in (None, ""):
-            setattr(app, f_model, val)
+                           ("screenshots", "screenshots")]
+    if primary:
+        for f_model, f_src in fields:
+            val = r.get(f_src)
+            if val not in (None, ""):
+                setattr(app, f_model, val)
+        app.metadata_country = country
+        app.enriched_at = utcnow()
     app.is_game = bool(r.get("is_game")) or app.is_game
-    app.metadata_country = country
-    if pub:
+    if pub and not app.publisher_id:
         app.publisher_id = pub.id
-    app.enriched_at = app.last_seen = utcnow()
+    elif pub and primary:
+        app.publisher_id = pub.id
+    app.last_seen = utcnow()
     db.flush()
     today = dt.date.today()
     snap = db.scalar(select(AppSnapshot).where(AppSnapshot.app_id == app.id, AppSnapshot.country == country,
@@ -103,9 +113,9 @@ def apply_lookup(db: Session, r: Dict, country: str) -> App:
     if not snap:
         snap = AppSnapshot(app_id=app.id, country=country, captured_on=today)
         db.add(snap)
-    snap.version, snap.version_date = app.current_version, app.current_version_date
-    snap.release_notes, snap.rating, snap.rating_count = app.release_notes, app.rating, app.rating_count
-    snap.price, snap.name = app.price, app.name
+    snap.version, snap.version_date = r.get("version", ""), r.get("version_date")
+    snap.release_notes, snap.rating, snap.rating_count = r.get("release_notes", ""), r.get("rating"), r.get("rating_count")
+    snap.price, snap.name = r.get("price"), r.get("name", "")
     return app
 
 
@@ -231,3 +241,72 @@ def search_and_ingest(db: Session, term: str, country: str = "us", limit: int = 
     apps = [apply_lookup(db, r, country) for r in provider.search(term, country, limit)]
     db.commit()
     return apps
+
+
+# ----------------------------------------------------------------- estimates
+def _model_version(db: Session):
+    from estimation import downloads as dl
+    from app.models import ModelVersion
+    mv = db.scalar(select(ModelVersion).where(ModelVersion.model == dl.MODEL, ModelVersion.version == dl.VERSION))
+    if not mv:
+        mv = ModelVersion(model=dl.MODEL, version=dl.VERSION, metrics={"assumptions": dl.ASSUMPTIONS,
+                                                                       "backtest": "not run (no ground truth yet)"},
+                          status="experimental")
+        db.add(mv)
+        db.flush()
+    return mv
+
+
+def compute_download_estimates(db: Session, countries: Iterable[str] = ESTIMATE_COUNTRIES) -> CollectionJob:
+    """Writes downloads_lifetime (+ downloads_30d once >= 7 days of rating history) per app per storefront."""
+    from collections import defaultdict
+    from estimation import downloads as dl
+    from app.models import Estimate
+
+    if not db.get(DataSource, "eshvyn_estimation"):
+        db.add(DataSource(key="eshvyn_estimation", name="Eshvyn estimation engine", kind="estimated",
+                          notes="Model outputs. Every value carries bounds, confidence, model version and inputs."))
+        db.commit()
+    job = _start_job(db, "eshvyn_estimation", "estimates", {"model": f"{dl.MODEL}:{dl.VERSION}",
+                                                           "countries": list(countries)})
+    mv = _model_version(db)
+    today = dt.date.today()
+    since = today - dt.timedelta(days=40)
+    written = 0
+    for cc in countries:
+        db.query(Estimate).filter(Estimate.country == cc, Estimate.period_start == today,
+                                  Estimate.model_version_id == mv.id).delete()
+        hist = defaultdict(list)
+        for app_id, d, rc in db.execute(select(AppSnapshot.app_id, AppSnapshot.captured_on, AppSnapshot.rating_count)
+                                        .where(AppSnapshot.country == cc, AppSnapshot.captured_on >= since,
+                                               AppSnapshot.rating_count.isnot(None))):
+            hist[app_id].append((d, rc))
+        source = [f"apple_itunes_lookup:userRatingCount:{cc}"]
+        for app_id, pts in hist.items():
+            latest = max(pts)[1]
+            for metric, est in (("downloads_lifetime", dl.lifetime(latest)), ("downloads_30d", dl.last_30_days(pts))):
+                if est is None:
+                    continue
+                db.add(Estimate(app_id=app_id, metric=metric, country=cc,
+                                granularity="lifetime" if metric == "downloads_lifetime" else "30d",
+                                period_start=today, value=est.value, lower=est.lower, upper=est.upper,
+                                confidence=est.confidence, model_version_id=mv.id, input_sources=source,
+                                validation_status="unvalidated"))
+                written += 1
+        db.commit()
+    return _finish_job(db, job, 0, written, [])
+
+
+def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger: str = "manual",
+                 progress=None) -> None:
+    """Charts -> metadata (US primary + PK storefront snapshots) -> download estimates."""
+    def step(name):
+        if progress:
+            progress(name)
+    step("Collecting Apple top charts")
+    collect_charts(db, countries=countries, trigger=trigger)
+    for cc in ESTIMATE_COUNTRIES:
+        step(f"Fetching app details & ratings ({cc.upper()} store)")
+        enrich_apps(db, country=cc, only_missing=False)
+    step("Computing download estimates")
+    compute_download_estimates(db)

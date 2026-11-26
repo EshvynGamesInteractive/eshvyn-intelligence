@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type AppRow } from "@/lib/api";
 import { flag, fmtDateTime, fmtInt, fmtPrice } from "@/lib/utils";
 import { Card, EmptyState, ErrorState, Field, Notice, PageHeader, ProvenanceBadge, Select, TableSkeleton } from "@/components/ui";
-import { AppCell, RankDelta, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, RankDelta, Stars } from "@/components/AppCells";
 
 export function useMeta() {
   const countries = useQuery({ queryKey: ["countries"], queryFn: () => api<any[]>("/meta/countries"), staleTime: Infinity });
@@ -55,7 +55,7 @@ export function Charts() {
         ) : (
           <div className="overflow-x-auto">
             <table className="data-table w-full text-sm">
-              <thead><tr className="text-left text-xs text-muted"><th className="w-12">#</th><th className="w-14">Δ</th><th>App</th><th>Category</th><th>Price</th><th>Rating</th><th className="text-right">Ratings</th><th>Downloads (30d)</th></tr></thead>
+              <thead><tr className="text-left text-xs text-muted"><th className="w-12">#</th><th className="w-14">Δ</th><th>App</th><th>Category</th><th>Price</th><th>Rating</th><th className="text-right">Ratings</th><th>Est. downloads (lifetime)</th><th>Est. 30d</th></tr></thead>
               <tbody>
                 {data.data.map((a) => (
                   <tr key={a.id}>
@@ -66,7 +66,7 @@ export function Charts() {
                     <td className="text-xs">{fmtPrice(a.price, a.currency)}</td>
                     <td className="text-xs"><Stars v={a.rating} /></td>
                     <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td>
-                    <td><span className="text-xs italic text-muted">Insufficient data</span></td>
+                    <td><DownloadsCell m={a.downloads_lifetime} /></td><td><DownloadsCell m={a.downloads_30d} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -74,7 +74,7 @@ export function Charts() {
           </div>
         )}
       </Card>
-      <Notice>Rank changes compare against the previous snapshot at least 20 hours older. Download estimates stay "Insufficient data" until the estimation model is calibrated against first-party or licensed ground truth (Milestone 3).</Notice>
+      <Notice>Rank changes compare against the previous snapshot at least 20 hours older. Downloads marked EST come from Eshvyn's ratings-ratio model v0 (real Apple rating counts for this country's store, divided by a typical 1–5% rating rate). Hover a value for its range and confidence. It is uncalibrated until checked against App Store Connect data. 30-day estimates appear after 7 days of daily collection.</Notice>
     </div>
   );
 }

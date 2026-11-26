@@ -22,7 +22,7 @@ log = logging.getLogger("eshvyn.scheduler")
 _lock = threading.Lock()
 _thread: Optional[threading.Thread] = None
 _stop = threading.Event()
-state = {"enabled": False, "running": False, "last_run_started": None, "last_run_finished": None, "last_error": ""}
+state = {"enabled": False, "running": False, "step": "", "trigger": "", "last_run_started": None, "last_run_finished": None, "last_error": ""}
 
 
 def next_run(now: Optional[dt.datetime] = None) -> dt.datetime:
@@ -63,27 +63,27 @@ def is_due(db, now: Optional[dt.datetime] = None) -> bool:
     return now >= scheduled and not ran_today(db, now.date())
 
 
-def run_once() -> None:
-    from app.ingest import collect_charts, enrich_apps
+def run_once(trigger: str = "scheduler", countries=None) -> None:
+    from app.ingest import full_refresh
 
     if not _lock.acquire(blocking=False):
         return
-    state["running"] = True
-    state["last_run_started"] = dt.datetime.now().isoformat(timespec="seconds")
+    state.update(running=True, step="Starting", trigger=trigger,
+                 last_run_started=dt.datetime.now().isoformat(timespec="seconds"))
     db = SessionLocal()
     try:
         s = get_settings()
-        log.info("scheduled collection starting: %s", s.schedule_countries)
-        collect_charts(db, countries=s.schedule_countries, trigger="scheduler")
-        enrich_apps(db, only_missing=False)  # daily metadata snapshots for every known app
+        cc = countries or s.schedule_countries
+        log.info("collection starting (%s): %s", trigger, cc)
+        full_refresh(db, countries=cc, trigger=trigger, progress=lambda name: state.update(step=name))
         state["last_error"] = ""
-        log.info("scheduled collection finished")
-    except Exception as exc:  # keep the scheduler alive; error is visible in Admin
+        log.info("collection finished (%s)", trigger)
+    except Exception as exc:  # keep the scheduler alive; error is visible in the UI
         state["last_error"] = str(exc)[:500]
-        log.exception("scheduled collection failed")
+        log.exception("collection failed")
     finally:
         db.close()
-        state["running"] = False
+        state.update(running=False, step="")
         state["last_run_finished"] = dt.datetime.now().isoformat(timespec="seconds")
         _lock.release()
 

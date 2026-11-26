@@ -3,8 +3,8 @@
   "status_counts": {
     "Completed": 41,
     "Not Started": 125,
-    "Awaiting Data Provider": 147,
-    "Testing": 10,
+    "Awaiting Data Provider": 145,
+    "Testing": 12,
     "Blocked": 3
   },
   "total": 326,
@@ -203,11 +203,11 @@
       "id": "app-intelligence.downloads",
       "group": "App Intelligence",
       "name": "Downloads",
-      "route": "/feature/app-intelligence.downloads",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-      "note": "Shown as 'Insufficient data'"
+      "route": "/apps?sort=downloads",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "Ratings-ratio model v0 on real Apple rating counts (US + PK)",
+      "note": "Estimated, uncalibrated; range + confidence shown"
     },
     {
       "id": "app-intelligence.revenue",
@@ -563,11 +563,11 @@
       "id": "publisher-intelligence.publisher-downloads",
       "group": "Publisher Intelligence",
       "name": "Publisher Downloads",
-      "route": "/feature/publisher-intelligence.publisher-downloads",
-      "implemented": false,
-      "status": "Awaiting Data Provider",
-      "data_provider": "Estimation engine (Milestone 3) + calibration data (App Store Connect / licensed)",
-      "note": ""
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Testing",
+      "data_provider": "Ratings-ratio model v0",
+      "note": "Sum of per-app US estimates"
     },
     {
       "id": "publisher-intelligence.publisher-revenue",
@@ -2907,7 +2907,7 @@
       "implemented": true,
       "status": "Completed",
       "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "By Top Free rank (download estimates pending)"
+      "note": "Top Free rank + PK-store download estimates (EST)"
     },
     {
       "id": "pakistan-games.top-revenue-games",

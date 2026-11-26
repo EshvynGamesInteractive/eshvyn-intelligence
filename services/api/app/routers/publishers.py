@@ -11,6 +11,7 @@ from app.db import get_db
 from app.ingest import collect_publisher_portfolio
 from app.models import App, Publisher, RankSnapshot, User
 from app.security import current_user, require_role
+from app import estimates as est_mod
 from app.serializers import app_row
 
 router = APIRouter(prefix="/api/publishers", tags=["publishers"])
@@ -46,8 +47,10 @@ def publisher_profile(pub_id: int, _: User = Depends(current_user), db: Session 
     launches = sorted([{"id": a.id, "name": a.name, "release_date": a.release_date.isoformat()}
                        for a in apps if a.release_date], key=lambda x: x["release_date"])
     rows = []
+    est = est_mod.load(db, [a.id for a in apps], "us")
+    total_dl = sum(e["downloads_lifetime"]["value"] for e in est.values() if "downloads_lifetime" in e)
     for a in apps:
-        r = app_row(a)
+        r = app_row(a, est=est.get(a.id))
         r["best_rank_ever"] = charting.get(a.id)
         rows.append(r)
     return {
@@ -57,8 +60,11 @@ def publisher_profile(pub_id: int, _: User = Depends(current_user), db: Session 
                     "total_ratings": sum(a.rating_count or 0 for a in apps),
                     "avg_rating": round(sum(a.rating for a in apps if a.rating) / max(1, sum(1 for a in apps if a.rating)), 2)
                     if any(a.rating for a in apps) else None,
-                    "charting_apps": len(charting), "downloads_30d": {"value": None, "provenance": "unavailable",
-                                                                      "reason": "Insufficient data"}},
+                    "charting_apps": len(charting),
+                    "downloads_lifetime": ({"value": total_dl, "provenance": "estimated", "country": "us",
+                                            "note": "Sum of per-app US estimates (uncalibrated v0)"}
+                                           if total_dl else {"value": None, "provenance": "unavailable",
+                                                             "reason": "No rating data yet"})},
         "genres": genres.most_common(), "launch_history": launches, "apps": rows,
     }
 

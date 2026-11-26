@@ -7,13 +7,13 @@ import { api, downloadUrl, post, type AppRow, type Paged } from "@/lib/api";
 import { flag, fmtDate, fmtInt, fmtPrice } from "@/lib/utils";
 import { useUi } from "@/lib/store";
 import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Field, Input, MetricValue, PageHeader, Select, TableSkeleton } from "@/components/ui";
-import { AppCell, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, Stars } from "@/components/AppCells";
 import { useMeta } from "./Charts";
 
 const FILTER_KEYS = ["q", "is_game", "genre_id", "exclude_genre_id", "price", "min_rating", "max_rating", "min_reviews",
-  "max_reviews", "released_after", "released_before", "updated_after", "ranked_in", "match", "publisher_id"] as const;
+  "max_reviews", "released_after", "released_before", "updated_after", "ranked_in", "match", "publisher_id", "min_downloads", "max_downloads"] as const;
 
-const SORTABLE: Record<string, string> = { name: "name", rating: "rating", rating_count: "rating_count", release_date: "release_date", current_version_date: "updated", price: "price" };
+const SORTABLE: Record<string, string> = { downloads_lifetime: "downloads", name: "name", rating: "rating", rating_count: "rating_count", release_date: "release_date", current_version_date: "updated", price: "price" };
 
 export function Explorer() {
   const [sp, setSp] = useSearchParams();
@@ -58,7 +58,8 @@ export function Explorer() {
     { id: "price", header: "Price", cell: ({ row }) => <span className="text-xs">{fmtPrice(row.original.price, row.original.currency)}</span> },
     { id: "release_date", header: "Released", cell: ({ row }) => <span className="text-xs">{fmtDate(row.original.release_date)}</span> },
     { id: "current_version_date", header: "Last update", cell: ({ row }) => <span className="text-xs">{fmtDate(row.original.current_version_date)}</span> },
-    { id: "downloads_30d", header: "Downloads 30d", cell: ({ row }) => <MetricValue m={row.original.downloads_30d} /> },
+    { id: "downloads_lifetime", header: "Est. downloads (lifetime, US)", cell: ({ row }) => <DownloadsCell m={row.original.downloads_lifetime} /> },
+    { id: "downloads_30d", header: "Est. downloads 30d", cell: ({ row }) => <DownloadsCell m={row.original.downloads_30d} /> },
     { id: "revenue_30d", header: "Revenue 30d", cell: ({ row }) => <MetricValue m={row.original.revenue_30d} /> },
   ], [selected]);
 
@@ -104,6 +105,8 @@ export function Explorer() {
           <Field label="Max ratings count"><Input type="number" min="0" defaultValue={filters.max_reviews} onBlur={(e) => set({ max_reviews: e.target.value })} /></Field>
           <Field label="Released after"><Input type="date" value={filters.released_after} onChange={(e) => set({ released_after: e.target.value })} /></Field>
           <Field label="Updated after"><Input type="date" value={filters.updated_after} onChange={(e) => set({ updated_after: e.target.value })} /></Field>
+          <Field label="Min est. downloads"><Input type="number" min="0" placeholder="e.g. 1000000" defaultValue={filters.min_downloads} onBlur={(e) => set({ min_downloads: e.target.value })} /></Field>
+          <Field label="Max est. downloads"><Input type="number" min="0" defaultValue={filters.max_downloads} onBlur={(e) => set({ max_downloads: e.target.value })} /></Field>
           <Field label="Combine metric filters"><Select value={filters.match || "all"} onChange={(e) => set({ match: e.target.value })}><option value="all">AND (all match)</option><option value="any">OR (any match)</option></Select></Field>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -113,7 +116,7 @@ export function Explorer() {
             </button>
           ))}
           {activeChips.length > 0 && <button onClick={() => setSp(new URLSearchParams(), { replace: true })} className="text-brand-700 hover:underline cursor-pointer">Clear all</button>}
-          <span className="ml-auto text-muted">Unavailable filters (need estimates/SDK data): downloads, revenue, RPD, ad networks, game engine — see feature matrix.</span>
+          <span className="ml-auto text-muted">Downloads are estimates (EST) from real Apple rating counts. Revenue, ad networks and game engine need more data sources; see the feature matrix.</span>
         </div>
       </Card>
 
@@ -132,7 +135,7 @@ export function Explorer() {
           <div className="flex items-center gap-2">
             <ArrowDownUp size={13} className="text-muted" />Sort
             <Select className="h-7 text-xs" value={sort} onChange={(e) => set({ sort: e.target.value })}>
-              <option value="rating_count">Ratings count</option><option value="rating">Rating</option><option value="name">Name</option>
+              <option value="downloads">Est. downloads</option><option value="rating_count">Ratings count</option><option value="rating">Rating</option><option value="name">Name</option>
               <option value="release_date">Release date</option><option value="updated">Last update</option><option value="price">Price</option>
             </Select>
             <Select className="h-7 text-xs" value={order} onChange={(e) => set({ order: e.target.value })}><option value="desc">Desc</option><option value="asc">Asc</option></Select>

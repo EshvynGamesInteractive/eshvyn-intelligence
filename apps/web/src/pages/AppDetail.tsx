@@ -10,7 +10,7 @@ import {
   AppIcon, Badge, Button, Card, CardHeader, Dialog, EmptyState, ErrorState, Kpi, MetricValue, Notice, ProvenanceBadge,
   Select, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger,
 } from "@/components/ui";
-import { Stars } from "@/components/AppCells";
+import { DownloadsCell, Stars } from "@/components/AppCells";
 
 const CHART_LABEL: Record<string, string> = { free: "Top Free", paid: "Top Paid", grossing: "Top Grossing" };
 
@@ -52,9 +52,11 @@ export function AppDetail() {
         <Kpi label="Rating" value={<Stars v={m.rating.value} />} provenance={m.rating.provenance} hint={`Metadata country: ${a.metadata_country.toUpperCase()}`} />
         <Kpi label="Ratings count" value={fmtInt(m.rating_count.value)} provenance={m.rating_count.provenance} />
         <Kpi label="Price" value={fmtPrice(m.price.value, a.currency)} provenance={m.price.provenance} />
-        <Kpi label="Downloads (30d)" value={<MetricValue m={m.downloads_30d} />} provenance="unavailable" />
-        <Kpi label="Revenue (30d)" value={<MetricValue m={m.revenue_30d} />} provenance="unavailable" />
-        <Kpi label="Daily active users" value={<MetricValue m={m.dau} />} provenance="unavailable" />
+        <Kpi label="Est. downloads · lifetime (US)" value={<DownloadsCell m={m.downloads_lifetime} compact={false} />} provenance={m.downloads_lifetime.provenance}
+          hint={m.downloads_lifetime.value ? `Range ${fmtInt(m.downloads_lifetime.lower)} – ${fmtInt(m.downloads_lifetime.upper)}` : undefined} />
+        <Kpi label="Est. downloads · lifetime (PK)" value={<DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />}
+          provenance={a.estimates_by_country?.pk?.downloads_lifetime?.provenance ?? "unavailable"} />
+        <Kpi label="Est. downloads · last 30d (US)" value={<DownloadsCell m={m.downloads_30d} compact={false} />} provenance={m.downloads_30d.provenance} />
       </div>
 
       <Tabs defaultValue="overview">
@@ -105,14 +107,7 @@ export function AppDetail() {
         <TabsContent value="rankings" className="mt-4"><RankTab appId={id!} presence={a.chart_presence} catName={catName} dark={dark} /></TabsContent>
         <TabsContent value="reviews" className="mt-4"><ReviewsTab appId={id!} dark={dark} /></TabsContent>
         <TabsContent value="versions" className="mt-4"><VersionsTab appId={id!} notes={a.release_notes} version={a.current_version} /></TabsContent>
-        <TabsContent value="estimates" className="mt-4">
-          <Card className="p-4">
-            <EmptyState title="Insufficient data for estimates">
-              Downloads, revenue, ad revenue and usage estimates need a model calibrated on ground truth (App Store Connect data for Eshvyn's own apps, or a licensed dataset).
-              Until then Eshvyn shows no number rather than an invented one. Status: <b>Awaiting Data Provider</b> (Milestone 3).
-            </EmptyState>
-          </Card>
-        </TabsContent>
+        <TabsContent value="estimates" className="mt-4"><EstimatesTab appId={id!} /></TabsContent>
       </Tabs>
 
       <Dialog open={wlOpen} onOpenChange={setWlOpen} title="Add to watchlist">
@@ -202,5 +197,36 @@ function VersionsTab({ appId, notes, version }: { appId: string; notes: string; 
         </table>
       </div>
     </Card>
+  );
+}
+
+function EstimatesTab({ appId }: { appId: string }) {
+  const { data } = useQuery({ queryKey: ["estimates", appId], queryFn: () => api(`/apps/${appId}/estimates`) });
+  if (!data) return <Skeleton className="h-40" />;
+  const rows: [string, string, any][] = [];
+  for (const cc of ["us", "pk"]) for (const metric of ["downloads_lifetime", "downloads_30d"]) rows.push([cc, metric, data.downloads[cc][metric]]);
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Card className="lg:col-span-2 overflow-hidden">
+        <CardHeader title="Download estimates" subtitle={<>Model {data.meta.model} <ProvenanceBadge p="estimated" /></>} />
+        <table className="data-table w-full text-sm">
+          <thead><tr className="text-left text-xs text-muted"><th>Store</th><th>Metric</th><th className="text-right">Estimate</th><th className="text-right">Low</th><th className="text-right">High</th><th>Confidence</th><th>Status</th></tr></thead>
+          <tbody>{rows.map(([cc, metric, e]) => (
+            <tr key={cc + metric}>
+              <td>{flag(cc)} {cc.toUpperCase()}</td><td className="text-xs">{metric === "downloads_lifetime" ? "Lifetime downloads" : "Last 30 days"}</td>
+              {e.value === null ? <td colSpan={5} className="text-xs italic text-muted">{e.reason}</td> : <>
+                <td className="text-right font-medium tabular-nums">{fmtInt(e.value)}</td><td className="text-right text-xs tabular-nums">{fmtInt(e.lower)}</td>
+                <td className="text-right text-xs tabular-nums">{fmtInt(e.upper)}</td><td className="text-xs">{Math.round(e.confidence * 100)}%</td>
+                <td><Badge tone="amber">{e.validation_status}</Badge></td></>}
+            </tr>))}</tbody>
+        </table>
+      </Card>
+      <Card className="p-4 text-xs leading-relaxed">
+        <b className="text-sm">How this is calculated</b>
+        <p className="mt-2">Apple publishes each app's <b>rating count per country store</b> (real data, collected daily). Only a small share of people who download an app rate it; industry analyses put it around <b>1–5%</b>.</p>
+        <p className="mt-2">Estimate = rating count ÷ 2%. The low and high bounds use 5% and 1%. The 30-day estimate uses rating growth over at least 7 days.</p>
+        <p className="mt-2 text-muted">{data.meta.status}. Revenue, ad revenue and DAU remain unavailable until those models have real calibration data.</p>
+      </Card>
+    </div>
   );
 }

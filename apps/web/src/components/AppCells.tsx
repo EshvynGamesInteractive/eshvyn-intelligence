@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Sparkles } from "lucide-react";
-import type { AppRow } from "@/lib/api";
-import { AppIcon, Badge } from "@/components/ui";
+import type { AppRow, Metric } from "@/lib/api";
+import { fmtCompact, fmtInt } from "@/lib/utils";
+import { AppIcon, Badge, Tip } from "@/components/ui";
 
 export function AppCell({ a, size = 32 }: { a: AppRow; size?: number }) {
   return (
@@ -29,4 +30,26 @@ export function RankDelta({ change, isNew }: { change?: number | null; isNew?: b
 export function Stars({ v }: { v: number | null }) {
   if (v === null || v === undefined) return <span className="text-muted">—</span>;
   return <span className="tabular-nums"><span className="text-accent-500">★</span> {v.toFixed(2)}</span>;
+}
+
+/** Estimated downloads: "~1.2M" with an Est. badge; tooltip shows range, confidence, model, basis. */
+export function DownloadsCell({ m, compact = true }: { m?: Metric; compact?: boolean }) {
+  if (!m || m.value === null || m.value === undefined)
+    return (
+      <Tip content={m?.reason ?? "Insufficient data"}>
+        <span className="text-xs italic text-muted">Insufficient data</span>
+      </Tip>
+    );
+  const f = compact ? fmtCompact : fmtInt;
+  return (
+    <Tip content={<div className="space-y-0.5">
+      <div><b>Estimated</b> · range {fmtCompact(m.lower)} – {fmtCompact(m.upper)}</div>
+      <div>Confidence {Math.round((m.confidence ?? 0) * 100)}% · {m.country?.toUpperCase()} App Store · {m.validation_status}</div>
+      <div className="opacity-80">Model {m.model_version}: based on real Apple rating counts ÷ typical 1–5% rating rate</div>
+    </div>}>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs tabular-nums">
+        ~{f(m.value)}<span className="rounded bg-sky-100 px-1 text-[9px] font-semibold text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">EST</span>
+      </span>
+    </Tip>
+  );
 }

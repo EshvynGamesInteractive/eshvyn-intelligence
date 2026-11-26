@@ -11,6 +11,7 @@ from app.db import get_db
 from app.models import (App, AuditLog, CollectionJob, DataSource, Publisher, RankSnapshot, Review, SavedSearch, User,
                         Watchlist, WatchlistItem)
 from app.security import current_user
+from app import estimates as est_mod
 from app.serializers import app_row
 
 router = APIRouter(prefix="/api", tags=["workspace"])
@@ -45,7 +46,8 @@ def create_watchlist(body: WatchlistIn, user: User = Depends(current_user), db: 
 def get_watchlist(wl_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     wl = _own_watchlist(db, wl_id, user)
     apps = [i.app for i in wl.items]
-    return {"id": wl.id, "name": wl.name, "apps": [app_row(a) for a in apps]}
+    est = est_mod.load(db, [a.id for a in apps], "us")
+    return {"id": wl.id, "name": wl.name, "apps": [app_row(a, est=est.get(a.id)) for a in apps]}
 
 
 @router.delete("/watchlists/{wl_id}")
@@ -120,6 +122,7 @@ def overview(user: User = Depends(current_user), db: Session = Depends(get_db)):
                                           RankSnapshot.country == "pk", RankSnapshot.category_id == "6014",
                                           RankSnapshot.chart == "free")))
                            .order_by(RankSnapshot.rank).limit(5)).scalars().all()
+    pk_est = est_mod.load(db, [a.id for a in top_games], "pk")
     return {
         "counts": {"apps": count(App), "games": db.scalar(select(func.count()).where(App.is_game.is_(True))) or 0,
                    "publishers": count(Publisher), "rank_snapshots": count(RankSnapshot), "reviews": count(Review),
@@ -130,5 +133,5 @@ def overview(user: User = Depends(current_user), db: Session = Depends(get_db)):
         "sources": [{"key": s.key, "name": s.name, "status": s.status, "kind": s.kind,
                      "last_success_at": s.last_success_at} for s in sources],
         "activity": [{"action": a.action, "target": a.target, "at": a.at} for a in activity],
-        "pk_top_free_games": [app_row(a) for a in top_games],
+        "pk_top_free_games": [app_row(a, est=pk_est.get(a.id)) for a in top_games],
     }

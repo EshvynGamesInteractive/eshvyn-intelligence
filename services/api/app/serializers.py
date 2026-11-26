@@ -28,7 +28,9 @@ def publisher_brief(p: Optional[Publisher]) -> Optional[Dict[str, Any]]:
             "country_source": p.country_source}
 
 
-def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
+    from app.estimates import metric_or_reason
+    est = est or {}
     return {
         "id": a.id, "store": a.store, "external_id": a.external_id, "name": a.name, "icon_url": a.icon_url,
         "publisher": publisher_brief(a.publisher), "primary_genre": a.primary_genre,
@@ -37,14 +39,16 @@ def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None) -> Dict[str, Any
         "release_date": a.release_date.isoformat() if a.release_date else None,
         "current_version_date": a.current_version_date.isoformat() if a.current_version_date else None,
         "enriched": a.enriched_at is not None, "best_rank": best_rank,
-        # Estimates are deliberately unavailable until a calibrated model passes backtests (Milestone 3)
-        "downloads_30d": INSUFFICIENT, "revenue_30d": INSUFFICIENT,
+        "downloads_lifetime": metric_or_reason(est, "downloads_lifetime"),
+        "downloads_30d": metric_or_reason(est, "downloads_30d"),
+        "revenue_30d": {"value": None, "provenance": "unavailable",
+                        "reason": "Revenue model needs grossing-rank calibration data (Milestone 3)"},
     }
 
 
-def app_detail(a: App) -> Dict[str, Any]:
+def app_detail(a: App, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
     src = "apple_itunes_lookup"
-    d = app_row(a)
+    d = app_row(a, est=est)
     d.update({
         "bundle_id": a.bundle_id, "store_url": a.store_url, "genres": a.genres, "content_rating": a.content_rating,
         "current_version": a.current_version, "file_size_bytes": a.file_size_bytes, "min_os": a.min_os,
@@ -55,7 +59,8 @@ def app_detail(a: App) -> Dict[str, Any]:
         "metrics": {
             "rating": metric(a.rating, OBSERVED, src), "rating_count": metric(a.rating_count, OBSERVED, src),
             "price": metric(a.price, OBSERVED, src),
-            "downloads_30d": INSUFFICIENT, "revenue_30d": INSUFFICIENT, "rpd": INSUFFICIENT, "dau": INSUFFICIENT,
+            "downloads_lifetime": d["downloads_lifetime"], "downloads_30d": d["downloads_30d"],
+            "revenue_30d": d["revenue_30d"], "rpd": INSUFFICIENT, "dau": INSUFFICIENT,
             "has_iap": metric(a.has_iap, OBSERVED, src),
         },
     })

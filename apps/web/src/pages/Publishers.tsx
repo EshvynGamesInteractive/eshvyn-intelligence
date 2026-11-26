@@ -7,7 +7,7 @@ import { api, post } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { fmtDate, fmtInt, fmtPrice } from "@/lib/utils";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Input, Kpi, MetricValue, PageHeader, Select, Skeleton, TableSkeleton } from "@/components/ui";
-import { AppCell, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, Stars } from "@/components/AppCells";
 
 export function PublisherList() {
   const [sp, setSp] = useSearchParams();
@@ -70,7 +70,7 @@ export function PublisherProfile() {
         <Kpi label="Games" value={p.summary.games} provenance="observed" />
         <Kpi label="Total ratings" value={fmtInt(p.summary.total_ratings)} provenance="observed" />
         <Kpi label="Charting apps" value={p.summary.charting_apps} provenance="observed" />
-        <Kpi label="Downloads (30d)" value={<MetricValue m={p.summary.downloads_30d} />} provenance="unavailable" />
+        <Kpi label="Est. downloads (lifetime, US)" value={<DownloadsCell m={p.summary.downloads_lifetime} />} provenance={p.summary.downloads_lifetime.provenance} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2 overflow-hidden">
@@ -78,10 +78,10 @@ export function PublisherProfile() {
           {apps.length === 0 ? <EmptyState title="No apps" /> : (
             <div className="max-h-[520px] overflow-auto">
               <table className="data-table w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Category</th><th>Rating</th><th className="text-right">Ratings</th><th>Price</th><th>Released</th><th>Best rank</th></tr></thead>
+                <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Category</th><th>Rating</th><th className="text-right">Ratings</th><th>Est. downloads</th><th>Price</th><th>Released</th><th>Best rank</th></tr></thead>
                 <tbody>{apps.map((a: any) => (
                   <tr key={a.id}><td><AppCell a={a} size={28} /></td><td className="text-xs">{a.primary_genre}</td><td className="text-xs"><Stars v={a.rating} /></td>
-                    <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td className="text-xs">{fmtPrice(a.price, a.currency)}</td>
+                    <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td><td><DownloadsCell m={a.downloads_lifetime} /></td><td className="text-xs">{fmtPrice(a.price, a.currency)}</td>
                     <td className="text-xs">{fmtDate(a.release_date)}</td><td className="text-xs">{a.best_rank_ever ? <Badge tone="teal">#{a.best_rank_ever}</Badge> : "—"}</td></tr>
                 ))}</tbody>
               </table>

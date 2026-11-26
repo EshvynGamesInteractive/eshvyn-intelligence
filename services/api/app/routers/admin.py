@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app import scheduler
 from app.config import ROOT
 from app.db import SessionLocal, get_db
-from app.ingest import collect_charts, enrich_apps
+from app.ingest import enrich_apps
 from app.models import (App, AppSnapshot, AuditLog, Category, CollectionJob, Country, DataSource, FeatureFlag,
                         Publisher, RankSnapshot, Review, User)
 from app.security import current_user, require_role
@@ -64,13 +64,12 @@ class JobIn(BaseModel):
 
 
 def _run_job(body: JobIn) -> None:
+    if body.job_type == "charts":
+        scheduler.run_once(trigger="admin", countries=body.countries or None)
+        return
     db = SessionLocal()
     try:
-        if body.job_type == "charts":
-            collect_charts(db, countries=body.countries or None, genres=body.genres or None, trigger="admin")
-            enrich_apps(db)
-        else:
-            enrich_apps(db)
+        enrich_apps(db, only_missing=False)
     finally:
         db.close()
 

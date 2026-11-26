@@ -118,10 +118,10 @@ def test_app_detail_publisher_and_estimates_unavailable(client, owner, seeded):
     app_id = client.get("/api/apps", params={"q": "ludo"}).json()["data"][0]["id"]
     d = client.get(f"/api/apps/{app_id}").json()
     assert d["metrics"]["rating"]["provenance"] == "observed"
-    assert d["metrics"]["downloads_30d"]["reason"] == "Insufficient data"
+    assert d["metrics"]["downloads_lifetime"]["provenance"] == "unavailable"   # estimates not computed yet
     assert d["chart_presence"][0]["best_rank"] == 1
     est = client.get(f"/api/apps/{app_id}/estimates").json()
-    assert est["downloads"]["value"] is None
+    assert est["downloads"]["us"]["downloads_lifetime"]["value"] is None
     pub = client.get(f"/api/publishers/{d['publisher']['id']}").json()
     assert pub["summary"]["apps"] == 1 and pub["seller_name"] == "Lahore Games Pvt"
     hist = client.get(f"/api/apps/{app_id}/ranks", params={"country": "pk", "category_id": "6014"}).json()
@@ -197,3 +197,66 @@ def test_interrupted_scheduled_run_is_retried(db):
     db.commit()
     assert scheduler.mark_orphaned_jobs(db) == 1
     assert scheduler.is_due(db, dt.datetime.now().replace(hour=10, minute=0)) is True
+
+
+
+# ------------------------------------------------------------------ download estimates
+def test_ratings_ratio_model():
+    import datetime as dt
+    from estimation import downloads as dl
+    e = dl.lifetime(1200)
+    assert (e.value, e.lower, e.upper) == (60000, 24000, 120000) and e.confidence == 0.3
+    assert dl.lifetime(0) is None and dl.lifetime(None) is None
+    d0 = dt.date(2026, 11, 1)
+    assert dl.last_30_days([(d0, 1000), (d0 + dt.timedelta(days=3), 1100)]) is None      # < 7 days history
+    m = dl.last_30_days([(d0, 1000), (d0 + dt.timedelta(days=10), 1100)])
+    assert m.value == round(100 / 10 * 30 / 0.02)                                          # 15,000
+    assert dl.last_30_days([(d0, 1000), (d0 + dt.timedelta(days=10), 900)]) is None       # reset -> no estimate
+
+
+def test_estimates_job_api_sort_and_filter(client, owner, seeded):
+    from app.ingest import compute_download_estimates
+    job = compute_download_estimates(seeded, countries=("us",))
+    assert job.status == "succeeded" and job.records_written == 2
+    r = client.get("/api/apps", params={"sort": "downloads", "order": "desc"}).json()
+    top = r["data"][0]
+    assert top["name"] == "Ludo Battle"
+    dlv = top["downloads_lifetime"]
+    assert dlv["provenance"] == "estimated" and dlv["value"] == 60000 and dlv["lower"] < dlv["value"] < dlv["upper"]
+    assert dlv["validation_status"] == "unvalidated" and dlv["model_version"].endswith(":v0")
+    assert top["downloads_30d"]["value"] is None and "7+ days" in top["downloads_30d"]["reason"]
+    assert client.get("/api/apps", params={"min_downloads": 10000}).json()["meta"]["total"] == 1
+    csv_text = client.get("/api/apps/export", params={"format": "csv"}).text
+    assert "est_downloads_lifetime_us" in csv_text and "60000" in csv_text
+    d = client.get(f"/api/apps/{top['id']}").json()
+    assert d["estimates_by_country"]["us"]["downloads_lifetime"]["value"] == 60000
+    assert d["estimates_by_country"]["pk"]["downloads_lifetime"]["value"] is None
+
+
+def test_lookup_other_storefront_only_adds_snapshot(db):
+    from app.ingest import apply_lookup
+    from app.models import AppSnapshot
+    base = normalize_lookup_result(LOOKUP_FIXTURE["results"][0])
+    app = apply_lookup(db, base, "us")
+    pk = dict(base, rating_count=77, rating=3.9, name="Ludo Battle PK")
+    apply_lookup(db, pk, "pk")
+    db.commit()
+    assert app.rating_count == 1200 and app.name == "Ludo Battle"            # US stays primary
+    snaps = {s.country: s.rating_count for s in db.query(AppSnapshot).filter_by(app_id=app.id)}
+    assert snaps == {"us": 1200, "pk": 77}
+
+
+def test_fetch_button_endpoints(client, owner, monkeypatch):
+    from app import scheduler
+    from app.routers import collect
+    calls = []
+    monkeypatch.setattr(collect, "_run", lambda: calls.append(1))
+    r = client.post("/api/collect/refresh")
+    assert r.status_code == 200 and calls == [1]
+    st = client.get("/api/collect/status").json()
+    assert "running" in st and "step" in st
+    scheduler.state["running"] = True
+    try:
+        assert client.post("/api/collect/refresh").status_code == 409
+    finally:
+        scheduler.state["running"] = False

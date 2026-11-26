@@ -12,6 +12,7 @@ from app.db import get_db
 from app.models import App, Category, RankSnapshot, User
 from app.reference import GAME_SUBGENRES, PUZZLE_GENRE_ID
 from app.security import current_user
+from app import estimates as est_mod
 from app.serializers import app_row
 
 router = APIRouter(prefix="/api", tags=["charts"])
@@ -50,8 +51,10 @@ def top_chart(country: str = Query("us", min_length=2, max_length=2), category_i
             RankSnapshot.country == country, RankSnapshot.category_id == category_id, RankSnapshot.chart == chart,
             RankSnapshot.captured_hour == prev_hour)).all())
     data = []
-    for snap, app in _chart_rows(db, country, category_id, chart, hour):
-        row = app_row(app)
+    rows = _chart_rows(db, country, category_id, chart, hour)
+    est = est_mod.load(db, [a.id for _, a in rows], country if country in ("us", "pk") else "us")
+    for snap, app in rows:
+        row = app_row(app, est=est.get(app.id))
         row["rank"] = snap.rank
         row["rank_change"] = (prev[app.id] - snap.rank) if app.id in prev else None
         row["is_new"] = bool(prev_hour) and app.id not in prev
@@ -90,9 +93,10 @@ def trending(country: str = "us", category_id: str = "0", chart: str = "free", d
     old, new = ranks(start), ranks(latest)
     apps = {a.id: a for a in db.scalars(select(App).options(joinedload(App.publisher)).where(App.id.in_(new.keys())))}
     movers = []
+    est = est_mod.load(db, list(new.keys()), country if country in ("us", "pk") else "us")
     for app_id, r in new.items():
         before = old.get(app_id, 101)  # outside top 100 => treat as 101
-        movers.append({**app_row(apps[app_id]), "rank": r, "previous_rank": old.get(app_id), "change": before - r})
+        movers.append({**app_row(apps[app_id], est=est.get(app_id)), "rank": r, "previous_rank": old.get(app_id), "change": before - r})
     movers.sort(key=lambda x: -x["change"])
     return {"data": movers[:50], "meta": {"from": start.isoformat(), "to": latest.isoformat(), "provenance": "observed"}}
 
@@ -118,6 +122,11 @@ def pakistan_games(chart: str = Query("free", pattern="^(free|paid|grossing)$"),
             if not entry:
                 seen[key] = entry = {**app_row(app), "ranks": {}}
             entry["ranks"][label] = snap.rank
+    est = est_mod.load(db, list(seen.keys()), "pk")
+    for app_id, entry in seen.items():
+        e = est.get(app_id, {})
+        entry["downloads_lifetime"] = est_mod.metric_or_reason(e, "downloads_lifetime")
+        entry["downloads_30d"] = est_mod.metric_or_reason(e, "downloads_30d")
     rows = sorted(seen.values(), key=lambda r: (r["ranks"].get("overall_games", 999), min(r["ranks"].values())))
     names = {c.external_id: c.name for c in db.scalars(select(Category).where(Category.store == "ios"))}
     genre_mix = Counter(r["primary_genre"] or names.get(r["primary_genre_id"] or "", "Unknown") for r in rows)

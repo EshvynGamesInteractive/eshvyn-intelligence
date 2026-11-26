@@ -8,6 +8,7 @@ An independent app and game market-intelligence platform, built clean-room for *
 - **Real data collection** from Apple's public endpoints: iTunes RSS top charts (free, paid and grossing per country and genre), the Lookup/Search API (metadata, developer portfolios), and the customer-reviews RSS. Requests are rate-limited, retried, deduplicated, attributed to a source and logged as jobs.
 - **App Explorer**: server-side filters with AND/OR combining, sorting, pagination, column chooser, bulk select, watchlists, compare, saved searches, and CSV/Excel export.
 - **App detail pages**: metadata, screenshots, rank history (ECharts), reviews with a rating histogram, version snapshots, and estimates shown honestly as unavailable.
+- **Fetch data button** (top bar): pulls fresh Apple charts and ratings (US + Pakistan stores) and recomputes **download estimates**. Estimates are labelled EST and show a low–high range and confidence. They come from real Apple rating counts via the ratings-ratio model v0, which is uncalibrated until checked against App Store Connect data.
 - **Top Charts**, **Trending** (filled in as daily snapshots accumulate), **Publisher Explorer and Profile**, **Competitor Comparison**.
 - **Pakistan Games Intelligence**: games charting in the Pakistan App Store with an exclude-puzzle filter, genre mix and top publishers.
 - **Auth and SaaS basics**: registration (the first user becomes owner), login, password reset, roles (owner, admin, analyst, member, viewer), API keys, team management and an audit log.
