@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "services/mcp"
   ],
   "scripts": {
     "dev:web": "npm run dev -w @eshvyn/web",

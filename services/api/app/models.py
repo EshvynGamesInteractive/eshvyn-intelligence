@@ -409,6 +409,7 @@ class SteamGame(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     appid: Mapped[int] = mapped_column(Integer, unique=True, index=True)
     name: Mapped[str] = mapped_column(String(300), index=True)
+    app_type: Mapped[str] = mapped_column(String(20), default="")  # game | dlc | demo | music ... (from Steam)
     developers: Mapped[list] = mapped_column(JSON, default=list)
     publishers: Mapped[list] = mapped_column(JSON, default=list)
     genres: Mapped[list] = mapped_column(JSON, default=list)

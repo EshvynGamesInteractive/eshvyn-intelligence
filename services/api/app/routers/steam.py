@@ -27,7 +27,7 @@ def _ensure_source(db: Session) -> None:
 
 
 def game_out(g: SteamGame) -> dict:
-    return {"id": g.id, "appid": g.appid, "name": g.name, "developers": g.developers, "publishers": g.publishers,
+    return {"id": g.id, "appid": g.appid, "name": g.name, "app_type": g.app_type, "developers": g.developers, "publishers": g.publishers,
             "genres": g.genres, "categories": g.categories, "release_date": g.release_date, "coming_soon": g.coming_soon,
             "is_free": g.is_free, "price": g.price_final, "currency": g.currency, "discount_pct": g.discount_pct,
             "header_image": g.header_image, "short_description": g.short_description,
@@ -45,6 +45,7 @@ def refresh_game(db: Session, g: SteamGame, provider: Optional[SteamProvider] = 
     p = provider or SteamProvider(per_second=1.0)
     d = p.details(g.appid)
     if d:
+        g.app_type = d.get("type") or ""
         for k in ("name", "developers", "publishers", "genres", "categories", "release_date", "coming_soon", "is_free",
                   "price_final", "currency", "discount_pct", "header_image", "short_description"):
             setattr(g, k, d[k])

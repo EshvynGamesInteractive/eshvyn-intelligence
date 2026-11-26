@@ -102,6 +102,7 @@ export function AppDetail() {
                 ))}
               </dl>
             </Card>
+            <LocalizationCard appId={a.id} store={a.store} />
             <Card>
               <CardHeader title="Chart presence" subtitle="Best observed rank per chart" />
               <ul className="max-h-64 space-y-1 overflow-y-auto p-4 text-xs">
@@ -256,4 +257,16 @@ function SimilarApps({ appId }: { appId: string }) {
     {load.error && <ErrorState error={load.error} />}
     {load.data && <><Notice>{load.data.meta.basis}</Notice><div className="grid gap-4 md:grid-cols-2">{load.data.data.map((a: any) => <AppCell key={a.id} a={a} />)}</div>{!load.data.data.length && <EmptyState title="No recommendations returned" />}</>}
   </Card>;
+}
+
+
+function LocalizationCard({ appId, store }: { appId: number; store: string }) {
+  const q = useQuery({ queryKey: ["l10n", appId], queryFn: () => api(`/localization/${appId}`), enabled: store === "ios" });
+  if (store !== "ios") return null;
+  const d = q.data?.data;
+  return <Card><CardHeader title="Localization gaps" subtitle={q.data ? `vs ${d?.compared_apps ?? 0} ${q.data.meta.basis}` : "Languages competitors support"} />
+    <div className="p-4 text-xs">{!d ? <span className="text-muted">Loading…</span> : <>
+      <div className="mb-1">This app: {d.app_languages.join(", ") || "—"}</div>
+      {d.missing_languages.length ? <ul className="space-y-0.5">{d.missing_languages.slice(0, 8).map((m: any) => <li key={m.language}><b>{m.language}</b> <span className="text-muted">supported by {m.competitors_supporting} ({Math.round(m.share * 100)}%)</span></li>)}</ul>
+        : <span className="text-muted">No gaps against the compared apps.</span>}</>}</div></Card>;
 }

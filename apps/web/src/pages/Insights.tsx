@@ -87,6 +87,7 @@ export function Pakistan() {
             <div className="p-3">{mix.length ? <EChart option={barOption(mix.slice(0, 12).map((m: any) => m[0]), mix.slice(0, 12).map((m: any) => m[1]), true)} height={300} dark={dark} /> : <EmptyState title="No data" />}</div></Card>
           <Card><CardHeader title="Most present publishers" />
             <ul className="space-y-1 p-4 text-xs">{(data?.meta.top_publishers ?? []).map(([n, c]: [string, number]) => <li key={n} className="flex justify-between"><span className="truncate">{n}</span><b>{c}</b></li>)}</ul></Card>
+          <EmergingStudios />
           <Card className="p-4"><div className="space-y-1.5 text-xs text-muted"><b className="text-current">Limitations</b>{(data?.meta.limitations ?? []).map((l: string) => <p key={l}>• {l}</p>)}</div></Card>
         </div>
       </div>
@@ -134,3 +135,14 @@ export function Compare() {
   );
 }
 
+
+
+function EmergingStudios() {
+  const q = useQuery({ queryKey: ["pk-emerging"], queryFn: () => api("/pakistan/emerging-studios") });
+  return <Card><CardHeader title="Emerging studios in PK charts" subtitle={q.data?.meta.rule} />
+    <ul className="max-h-80 space-y-1.5 overflow-y-auto p-4 text-xs">{(q.data?.data ?? []).slice(0, 15).map((s: any) => (
+      <li key={s.publisher_id}><a className="font-medium hover:underline" href={`/publishers/${s.publisher_id}`}>{s.name}</a> <span className="text-muted">· best PK #{s.best_pk_rank} · {s.portfolio_size} apps · since {s.first_release}</span>
+        <div className="text-muted">{s.charting_games.map((g: any) => g.name).join(", ")}</div></li>))}
+      {q.data && !q.data.data.length && <li className="text-muted">No studios match yet.</li>}</ul>
+    {q.data && <p className="px-4 pb-3 text-[11px] text-muted">{q.data.meta.caveat}</p>}</Card>;
+}

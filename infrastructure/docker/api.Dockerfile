@@ -1,6 +1,13 @@
 FROM node:22-bookworm-slim AS play-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+# Workspace manifests must exist for npm to validate the lockfile, even though only root deps are installed.
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared/package.json packages/shared/package.json
+COPY packages/charts/package.json packages/charts/package.json
+COPY packages/ui/package.json packages/ui/package.json
+COPY packages/types/package.json packages/types/package.json
+COPY services/mcp/package.json services/mcp/package.json
 RUN npm ci --omit=dev --workspaces=false --ignore-scripts
 
 FROM python:3.12-slim

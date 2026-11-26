@@ -1,18 +1,18 @@
 {
   "generated_by": "tools/gen_feature_matrix.py",
   "status_counts": {
-    "Completed": 41,
-    "Testing": 56,
-    "Not Started": 70,
-    "Awaiting Data Provider": 142,
-    "Blocked": 19
+    "Completed": 87,
+    "Not Started": 19,
+    "Testing": 21,
+    "Awaiting Data Provider": 181,
+    "Blocked": 20
   },
   "bucket_counts": {
-    "working_verified": 41,
-    "working_needs_verification": 56,
-    "implementable_public": 70,
-    "requires_external": 142,
-    "redefined_or_unsupported": 19
+    "working_verified": 87,
+    "implementable_public": 19,
+    "working_needs_verification": 21,
+    "requires_external": 181,
+    "redefined_or_unsupported": 20
   },
   "bucket_definitions": {
     "working_verified": "Implemented, tested, and verified in the running app",
@@ -40,10 +40,10 @@
       "name": "Executive Dashboard",
       "route": "/dashboard",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Tracked apps: observed growth, install brackets, chart ranks, change feed, imported actuals",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.my-applications",
@@ -51,10 +51,10 @@
       "name": "My Applications",
       "route": "/my-apps",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public stores + user-imported console reports",
       "note": "Search and add own apps; private organization tracking and validated daily-download CSV imports",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.live-app-publisher-search",
@@ -62,10 +62,10 @@
       "name": "Live App & Publisher Search",
       "route": "/search",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "google_play_public / apple_itunes_lookup",
       "note": "Search names, package IDs and app/developer links; preserves live result order",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.tracked-competitors",
@@ -73,10 +73,10 @@
       "name": "Tracked Competitors",
       "route": "/competitors",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public stores",
       "note": "Search and save competitor apps with live refresh",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.watchlists",
@@ -104,12 +104,12 @@
       "id": "workspace.saved-reports",
       "group": "Workspace",
       "name": "Saved Reports",
-      "route": "/feature/workspace.saved-reports",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "",
-      "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "route": "/reports",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Redefined: printable competitor report (Print \u2192 Save as PDF) from live data; not stored",
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.custom-dashboards",
@@ -128,10 +128,10 @@
       "name": "Notifications",
       "route": "/alerts",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: in-app alert notifications with unread count (email needs SMTP)",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.alerts",
@@ -139,10 +139,10 @@
       "name": "Alerts",
       "route": "/alerts",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Rules on observed data (rank moves, rating, versions, install brackets, ratings growth, keyword moves); in-app + optional Slack webhook",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "workspace.recent-activity",
@@ -414,10 +414,10 @@
       "name": "SDK Intelligence",
       "route": "/feature/app-intelligence.sdk-intelligence",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source (Play doesn't permit APK download) + SDK signature DB",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "store-intelligence.store-overview",
@@ -513,10 +513,10 @@
       "name": "Category Performance",
       "route": "/market",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: share of observed chart positions by genre/publisher, not downloads",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "store-intelligence.country-performance",
@@ -742,12 +742,12 @@
       "id": "publisher-intelligence.publisher-competitors",
       "group": "Publisher Intelligence",
       "name": "Publisher Competitors",
-      "route": "/feature/publisher-intelligence.publisher-competitors",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "",
-      "bucket": "implementable_public"
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Publisher profile \u2192 Competing publishers (store-category overlap)",
+      "bucket": "working_verified"
     },
     {
       "id": "publisher-intelligence.publisher-advertising-activity",
@@ -764,12 +764,12 @@
       "id": "publisher-intelligence.publisher-comparison",
       "group": "Publisher Intelligence",
       "name": "Publisher Comparison",
-      "route": "/feature/publisher-intelligence.publisher-comparison",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "",
-      "bucket": "implementable_public"
+      "route": "/publishers",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Select 2\u20136 publishers in Publisher Explorer \u2192 Compare selected",
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.keyword-explorer",
@@ -810,10 +810,10 @@
       "name": "Keyword Rankings",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Saved keywords re-checked daily; my best observed position + change",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.keyword-ranking-history",
@@ -821,10 +821,10 @@
       "name": "Keyword Ranking History",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Position history chart for my apps and competitors per tracked keyword",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.keyword-traffic",
@@ -854,10 +854,10 @@
       "name": "Keyword Opportunity Score",
       "route": "/feature/aso-intelligence.keyword-opportunity-score",
       "implemented": false,
-      "status": "Not Started",
+      "status": "Blocked",
       "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4",
-      "bucket": "implementable_public"
+      "note": "Redefined: Needs search volume; a score from positions alone would be invented.",
+      "bucket": "redefined_or_unsupported"
     },
     {
       "id": "aso-intelligence.keyword-download-estimates",
@@ -876,10 +876,10 @@
       "name": "Competitor Keywords",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Best competitor position per tracked keyword",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.keyword-gap-analysis",
@@ -887,10 +887,10 @@
       "name": "Keyword Gap Analysis",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Tracked keywords where competitors appear and my apps don't",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.organic-visibility",
@@ -909,10 +909,10 @@
       "name": "Search Ads Intelligence",
       "route": "/feature/aso-intelligence.search-ads-intelligence",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Apple Search Ads advertiser account (popularity + bidding data)",
       "note": "Milestone 4",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "aso-intelligence.metadata-optimization",
@@ -920,21 +920,21 @@
       "name": "Metadata Optimization",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Tracked-keyword coverage in title/description of my apps",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.localization-opportunities",
       "group": "ASO Intelligence",
       "name": "Localization Opportunities",
-      "route": "/feature/aso-intelligence.localization-opportunities",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
-      "note": "Milestone 4",
-      "bucket": "implementable_public"
+      "route": "/apps",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "App Store app page \u2192 Localization gaps vs tracked competitors (Apple languages)",
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.app-icon-analysis",
@@ -942,10 +942,10 @@
       "name": "App Icon Analysis",
       "route": "/feature/aso-intelligence.app-icon-analysis",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Vision model (LLM API key or local model)",
       "note": "Milestone 4",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "aso-intelligence.screenshot-analysis",
@@ -953,10 +953,10 @@
       "name": "Screenshot Analysis",
       "route": "/feature/aso-intelligence.screenshot-analysis",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Apple Search API + Apple Search Ads popularity",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Vision model (LLM API key or local model)",
       "note": "Milestone 4",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "aso-intelligence.description-analysis",
@@ -964,10 +964,10 @@
       "name": "Description Analysis",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Keyword mentions, density and top terms from the public description",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "aso-intelligence.aso-recommendations",
@@ -975,10 +975,10 @@
       "name": "ASO Recommendations",
       "route": "/aso/tracking",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: rule-based coverage suggestions (keyword missing from listing); not algorithm predictions",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "advertising-intelligence.advertising-overview",
@@ -1492,10 +1492,10 @@
       "name": "Game Overview",
       "route": "/game-iq",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Game IQ rules-v1 explorer, performance, concepts, taxonomy",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.game-explorer",
@@ -1503,10 +1503,10 @@
       "name": "Game Explorer",
       "route": "/game-iq",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Filter collected games by auto-tags (AND), store, charting country, exclude puzzle",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.game-taxonomy",
@@ -1514,10 +1514,10 @@
       "name": "Game Taxonomy",
       "route": "/game-iq?tab=taxonomy",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Original taxonomy with phrase lists and tagged-game counts",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.game-genres",
@@ -1547,10 +1547,10 @@
       "name": "Gameplay Mechanics",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Mechanic tags with chart demand/supply ratio and examples",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.core-gameplay-loops",
@@ -1602,10 +1602,10 @@
       "name": "Game Themes",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Theme dimension of performance table",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.product-models",
@@ -1635,10 +1635,10 @@
       "name": "Monetization Models",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: ads/IAP/premium mentioned in public listing text",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.multiplayer-classification",
@@ -1646,10 +1646,10 @@
       "name": "Multiplayer Classification",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Mode dimension: online multiplayer / offline / single-player from listing text",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.game-features",
@@ -1701,10 +1701,10 @@
       "name": "Genre Performance",
       "route": "/market",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Genre share of observed chart positions",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.subgenre-performance",
@@ -1712,10 +1712,10 @@
       "name": "Subgenre Performance",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Chart presence vs supply per tag (heuristic)",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.market-saturation",
@@ -1723,10 +1723,10 @@
       "name": "Market Saturation",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: supply share of collected games per tag vs chart share",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "game-iq.game-comparison",
@@ -1745,10 +1745,10 @@
       "name": "Game Opportunity Finder",
       "route": "/game-iq?tab=concepts",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Evidence-ranked mechanic\u00d7theme concepts (non-puzzle), \u22652 charting examples each",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "monetization-intelligence.monetization-overview",
@@ -1976,10 +1976,10 @@
       "name": "Live Ops Overview",
       "route": "/feature/live-ops-intelligence.live-ops-overview",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.game-event-calendar",
@@ -1987,10 +1987,10 @@
       "name": "Game Event Calendar",
       "route": "/feature/live-ops-intelligence.game-event-calendar",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.in-game-events",
@@ -1998,10 +1998,10 @@
       "name": "In-Game Events",
       "route": "/feature/live-ops-intelligence.in-game-events",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.event-history",
@@ -2009,10 +2009,10 @@
       "name": "Event History",
       "route": "/feature/live-ops-intelligence.event-history",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.promotional-offers",
@@ -2020,10 +2020,10 @@
       "name": "Promotional Offers",
       "route": "/feature/live-ops-intelligence.promotional-offers",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.limited-time-events",
@@ -2031,10 +2031,10 @@
       "name": "Limited-Time Events",
       "route": "/feature/live-ops-intelligence.limited-time-events",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.seasonal-events",
@@ -2042,10 +2042,10 @@
       "name": "Seasonal Events",
       "route": "/feature/live-ops-intelligence.seasonal-events",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.battle-pass-analysis",
@@ -2053,10 +2053,10 @@
       "name": "Battle Pass Analysis",
       "route": "/feature/live-ops-intelligence.battle-pass-analysis",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.reward-system-analysis",
@@ -2064,21 +2064,21 @@
       "name": "Reward System Analysis",
       "route": "/feature/live-ops-intelligence.reward-system-analysis",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.game-update-monitoring",
       "group": "Live Ops Intelligence",
       "name": "Game Update Monitoring",
-      "route": "/feature/live-ops-intelligence.game-update-monitoring",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
-      "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "route": "/dashboard",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Redefined: observed version changes of tracked games (change feed + new-version alerts)",
+      "bucket": "working_verified"
     },
     {
       "id": "live-ops-intelligence.event-mechanics",
@@ -2086,10 +2086,10 @@
       "name": "Event Mechanics",
       "route": "/feature/live-ops-intelligence.event-mechanics",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.game-deconstruction",
@@ -2097,10 +2097,10 @@
       "name": "Game Deconstruction",
       "route": "/feature/live-ops-intelligence.game-deconstruction",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.event-and-revenue-correlation",
@@ -2108,10 +2108,10 @@
       "name": "Event and Revenue Correlation",
       "route": "/feature/live-ops-intelligence.event-and-revenue-correlation",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "live-ops-intelligence.live-ops-benchmarking",
@@ -2119,10 +2119,10 @@
       "name": "Live Ops Benchmarking",
       "route": "/feature/live-ops-intelligence.live-ops-benchmarking",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "Analyst CMS + App Store In-App Events",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "pc-console.steam-intelligence",
@@ -2130,10 +2130,10 @@
       "name": "Steam Intelligence",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Live Steam search, details, concurrent players, positive reviews, price/discount history",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.playstation-intelligence",
@@ -2163,10 +2163,10 @@
       "name": "PC Game Explorer",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Search Steam by name/app ID/link and track games",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.console-game-explorer",
@@ -2207,10 +2207,10 @@
       "name": "Current Game Prices",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Price and discount from Steam store API",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.historical-pricing",
@@ -2218,10 +2218,10 @@
       "name": "Historical Pricing",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Daily snapshots of price/discount for tracked games",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.discounts",
@@ -2229,10 +2229,10 @@
       "name": "Discounts",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Current discount percent",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.estimated-wishlists",
@@ -2284,10 +2284,10 @@
       "name": "Reviews (Steam)",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Positive recommendations (review summary when available)",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.player-counts",
@@ -2295,10 +2295,10 @@
       "name": "Player Counts",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Concurrent players at collection time, daily history",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.concurrent-players",
@@ -2306,10 +2306,10 @@
       "name": "Concurrent Players",
       "route": "/steam",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "steam_public",
       "note": "Steam Web API GetNumberOfCurrentPlayers (no key)",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.average-playtime",
@@ -2326,12 +2326,12 @@
       "id": "pc-console.release-calendar",
       "group": "PC & Console",
       "name": "Release Calendar",
-      "route": "/feature/pc-console.release-calendar",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "steam_web_api",
-      "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "route": "/steam",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "steam_public",
+      "note": "Steam coming-soon list (Steam front page)",
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.developer-rankings",
@@ -2370,12 +2370,12 @@
       "id": "pc-console.upcoming-games",
       "group": "PC & Console",
       "name": "Upcoming Games",
-      "route": "/feature/pc-console.upcoming-games",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "steam_web_api",
-      "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "route": "/steam",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "steam_public",
+      "note": "Steam coming-soon list",
+      "bucket": "working_verified"
     },
     {
       "id": "pc-console.market-analytics",
@@ -3032,10 +3032,10 @@
       "name": "AI Platform Overview",
       "route": "/feature/generative-ai.ai-platform-overview",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-referral-traffic",
@@ -3043,10 +3043,10 @@
       "name": "AI Referral Traffic",
       "route": "/feature/generative-ai.ai-referral-traffic",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-platform-comparison",
@@ -3054,10 +3054,10 @@
       "name": "AI Platform Comparison",
       "route": "/feature/generative-ai.ai-platform-comparison",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-brand-visibility",
@@ -3065,10 +3065,10 @@
       "name": "AI Brand Visibility",
       "route": "/feature/generative-ai.ai-brand-visibility",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-prompt-insights",
@@ -3076,10 +3076,10 @@
       "name": "AI Prompt Insights",
       "route": "/feature/generative-ai.ai-prompt-insights",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-category-intelligence",
@@ -3087,10 +3087,10 @@
       "name": "AI Category Intelligence",
       "route": "/feature/generative-ai.ai-category-intelligence",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "generative-ai.ai-traffic-trends",
@@ -3098,10 +3098,10 @@
       "name": "AI Traffic Trends",
       "route": "/feature/generative-ai.ai-traffic-trends",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local) prompt panel",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
       "note": "Milestone 6",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-explorer",
@@ -3109,10 +3109,10 @@
       "name": "SDK Explorer",
       "route": "/feature/sdk-intelligence.sdk-explorer",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-details",
@@ -3120,10 +3120,10 @@
       "name": "SDK Details",
       "route": "/feature/sdk-intelligence.sdk-details",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-version-tracking",
@@ -3131,10 +3131,10 @@
       "name": "SDK Version Tracking",
       "route": "/feature/sdk-intelligence.sdk-version-tracking",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-adoption-trends",
@@ -3142,10 +3142,10 @@
       "name": "SDK Adoption Trends",
       "route": "/feature/sdk-intelligence.sdk-adoption-trends",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-market-share",
@@ -3153,10 +3153,10 @@
       "name": "SDK Market Share",
       "route": "/feature/sdk-intelligence.sdk-market-share",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.apps-using-sdk",
@@ -3164,10 +3164,10 @@
       "name": "Apps Using SDK",
       "route": "/feature/sdk-intelligence.apps-using-sdk",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-competitor-comparison",
@@ -3175,10 +3175,10 @@
       "name": "SDK Competitor Comparison",
       "route": "/feature/sdk-intelligence.sdk-competitor-comparison",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.sdk-integration-timeline",
@@ -3186,10 +3186,10 @@
       "name": "SDK Integration Timeline",
       "route": "/feature/sdk-intelligence.sdk-integration-timeline",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.game-engine-distribution",
@@ -3197,10 +3197,10 @@
       "name": "Game Engine Distribution",
       "route": "/feature/sdk-intelligence.game-engine-distribution",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "sdk-intelligence.mediation-platform-distribution",
@@ -3208,10 +3208,10 @@
       "name": "Mediation Platform Distribution",
       "route": "/feature/sdk-intelligence.mediation-platform-distribution",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature database",
       "note": "Milestone 5",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "pakistan-games.pakistani-mobile-games",
@@ -3305,12 +3305,12 @@
       "id": "pakistan-games.emerging-game-studios",
       "group": "Pakistan Games",
       "name": "Emerging Game Studios",
-      "route": "/feature/pakistan-games.emerging-game-studios",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "",
-      "bucket": "implementable_public"
+      "route": "/pakistan",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Studios charting in PK with a recent first release and \u226415 apps (origin country not public)",
+      "bucket": "working_verified"
     },
     {
       "id": "pakistan-games.successful-advertising-campaigns",
@@ -3329,21 +3329,21 @@
       "name": "Trending Game Mechanics",
       "route": "/game-iq?tab=performance",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Mechanic chart presence in PK (demand/supply)",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pakistan-games.competitor-launch-patterns",
       "group": "Pakistan Games",
       "name": "Competitor Launch Patterns",
-      "route": "/feature/pakistan-games.competitor-launch-patterns",
-      "implemented": false,
-      "status": "Not Started",
-      "data_provider": "apple_itunes_rss + apple_itunes_lookup",
-      "note": "",
-      "bucket": "implementable_public"
+      "route": "/dashboard",
+      "implemented": true,
+      "status": "Completed",
+      "data_provider": "public store observations",
+      "note": "Releases by tracked competitors' studios + publisher launch cadence",
+      "bucket": "working_verified"
     },
     {
       "id": "pakistan-games.monetization-analysis",
@@ -3362,10 +3362,10 @@
       "name": "SDK and Engine Distribution",
       "route": "/feature/pakistan-games.sdk-and-engine-distribution",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "APK/IPA analysis pipeline (lawful sources) + app-ads.txt",
+      "status": "Awaiting Data Provider",
+      "data_provider": "Lawful APK/IPA source + SDK signature DB",
       "note": "",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "pakistan-games.market-opportunity-finder",
@@ -3373,10 +3373,10 @@
       "name": "Market Opportunity Finder",
       "route": "/game-iq?tab=concepts",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Concept list from PK charts",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pakistan-games.six-month-production-roadmap",
@@ -3384,10 +3384,10 @@
       "name": "Six-Month Production Roadmap",
       "route": "/game-iq?tab=concepts",
       "implemented": true,
-      "status": "Testing",
+      "status": "Completed",
       "data_provider": "public store observations",
       "note": "Redefined: up to 30 evidence-ranked non-puzzle concepts slotted across 6 months; not AI-generated",
-      "bucket": "working_needs_verification"
+      "bucket": "working_verified"
     },
     {
       "id": "pakistan-games.competitor-watchlist",
@@ -3406,10 +3406,10 @@
       "name": "Ask Eshvyn",
       "route": "/feature/ai-assistant.ask-eshvyn",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API key (ESHVYN_ANTHROPIC_API_KEY / ESHVYN_OPENAI_API_KEY) or a local LLM",
       "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "ai-assistant.market-reports",
@@ -3417,10 +3417,10 @@
       "name": "Market Reports",
       "route": "/feature/ai-assistant.market-reports",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API key (ESHVYN_ANTHROPIC_API_KEY / ESHVYN_OPENAI_API_KEY) or a local LLM",
       "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "ai-assistant.opportunity-generator",
@@ -3428,10 +3428,10 @@
       "name": "Opportunity Generator",
       "route": "/feature/ai-assistant.opportunity-generator",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API key (ESHVYN_ANTHROPIC_API_KEY / ESHVYN_OPENAI_API_KEY) or a local LLM",
       "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "ai-assistant.roadmap-generator",
@@ -3439,10 +3439,10 @@
       "name": "Roadmap Generator",
       "route": "/feature/ai-assistant.roadmap-generator",
       "implemented": false,
-      "status": "Not Started",
-      "data_provider": "LLM provider keys (Claude / OpenAI / local)",
+      "status": "Awaiting Data Provider",
+      "data_provider": "LLM API key (ESHVYN_ANTHROPIC_API_KEY / ESHVYN_OPENAI_API_KEY) or a local LLM",
       "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "bucket": "requires_external"
     },
     {
       "id": "developer.api-keys",
@@ -3492,12 +3492,12 @@
       "id": "developer.mcp-server",
       "group": "Developer",
       "name": "MCP Server",
-      "route": "/feature/developer.mcp-server",
-      "implemented": false,
-      "status": "Not Started",
+      "route": "/settings",
+      "implemented": true,
+      "status": "Testing",
       "data_provider": "",
-      "note": "Milestone 7",
-      "bucket": "implementable_public"
+      "note": "services/mcp stdio server (11 tools) using an Eshvyn API key",
+      "bucket": "working_needs_verification"
     },
     {
       "id": "developer.api-usage-dashboard",
@@ -3613,12 +3613,12 @@
       "id": "administration.estimation-model-monitoring",
       "group": "Administration",
       "name": "Estimation Model Monitoring",
-      "route": "/feature/administration.estimation-model-monitoring",
-      "implemented": false,
-      "status": "Not Started",
+      "route": "/admin/models",
+      "implemented": true,
+      "status": "Completed",
       "data_provider": "",
-      "note": "Milestone 3",
-      "bucket": "implementable_public"
+      "note": "Model versions, estimate counts by store country, confidence, validation status",
+      "bucket": "working_verified"
     },
     {
       "id": "administration.worker-monitoring",

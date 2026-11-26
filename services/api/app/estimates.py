@@ -6,7 +6,7 @@ from typing import Dict, Iterable
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Estimate, ModelVersion
+from app.models import App, Estimate, ModelVersion
 
 METRICS = ("downloads_lifetime", "downloads_30d")
 
@@ -31,7 +31,8 @@ def _latest_ids(metric: str, country: str):
 def latest_value_subquery(metric: str, country: str):
     """Latest estimate per app, not just apps present in the most recent global batch."""
     return select(Estimate.app_id.label("app_id"), Estimate.value.label("value"))\
-        .where(Estimate.id.in_(_latest_ids(metric, country))).subquery()
+        .join(App, App.id == Estimate.app_id)\
+        .where(App.store == "ios", Estimate.id.in_(_latest_ids(metric, country))).subquery()
 
 
 def load(db: Session, app_ids: Iterable[int], country: str = "us") -> Dict[int, Dict[str, dict]]:
@@ -40,8 +41,10 @@ def load(db: Session, app_ids: Iterable[int], country: str = "us") -> Dict[int, 
     if not ids:
         return out
     for metric in METRICS:
+        # The ratings-ratio model is an App Store model: never surface it for other stores (defence in depth).
         rows = db.execute(select(Estimate, ModelVersion).join(ModelVersion, ModelVersion.id == Estimate.model_version_id)
-                          .where(and_(Estimate.metric == metric, Estimate.country == country,
+                          .join(App, App.id == Estimate.app_id)
+                          .where(and_(App.store == "ios", Estimate.metric == metric, Estimate.country == country,
                                       Estimate.id.in_(_latest_ids(metric, country)), Estimate.app_id.in_(ids)))).all()
         for e, mv in rows:
             out.setdefault(e.app_id, {})[metric] = {

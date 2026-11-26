@@ -44,6 +44,7 @@ export function Dashboard() {
             })}</tbody>
           </table>)}
       </Card>
+      <CompetitorLaunches />
       <Card>
         <CardHeader title="Recent observed changes" subtitle="Versions, install-bracket moves, prices, renames across tracked apps" />
         <ul className="divide-y divide-[var(--border)] text-sm">{(data?.changes ?? []).map((c: any, i: number) => (
@@ -99,4 +100,12 @@ export function Market() {
       <Notice>All figures are counts from the public top charts Eshvyn collected. They show visibility, not download or revenue share.</Notice>
     </div>
   );
+}
+
+
+function CompetitorLaunches() {
+  const q = useQuery({ queryKey: ["competitor-launches"], queryFn: () => api("/competitor-launches", { params: { days: 365 } }) });
+  return <Card className="overflow-x-auto"><CardHeader title="Competitor launch patterns (12 months)" subtitle={q.data?.meta.note} />
+    {!q.data?.data.length ? <p className="p-4 text-xs text-muted">{q.data ? `No releases in the last 12 months among ${q.data.meta.studios} tracked competitor studio(s).` : "Loading…"}</p> :
+      <table className="data-table w-full text-sm"><tbody>{q.data.data.slice(0, 15).map((a: any) => <tr key={a.id}><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td className="text-xs">{fmtDate(a.release_date)}</td></tr>)}</tbody></table>}</Card>;
 }

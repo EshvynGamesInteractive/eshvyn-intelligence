@@ -7,7 +7,7 @@ import { fmtDateTime, fmtInt } from "@/lib/utils";
 import { Button, Card, CardHeader, Dialog, ErrorState, Field, Input, Kpi, PageHeader, Select, StatusBadge, TableSkeleton } from "@/components/ui";
 
 function AdminNav() {
-  const tabs = [["/admin", "Overview"], ["/admin/providers", "Data providers"], ["/admin/jobs", "Jobs"], ["/admin/users", "Users"], ["/admin/flags", "Feature flags"], ["/admin/audit", "Audit log"]];
+  const tabs = [["/admin", "Overview"], ["/admin/providers", "Data providers"], ["/admin/jobs", "Jobs"], ["/admin/users", "Users"], ["/admin/flags", "Feature flags"], ["/admin/audit", "Audit log"], ["/admin/models", "Models"]];
   return (
     <div className="mb-4 flex gap-1 border-b border-app">
       {tabs.map(([to, l]) => <NavLink key={to} to={to} end className={({ isActive }) => `-mb-px border-b-2 px-3 py-2 text-sm ${isActive ? "border-brand-600 font-medium" : "border-transparent text-muted hover:text-current"}`}>{l}</NavLink>)}
@@ -183,4 +183,16 @@ export function AdminAudit() {
       </Card>
     </div>
   );
+}
+
+
+export function AdminModels() {
+  const q = useQuery({ queryKey: ["admin-models"], queryFn: () => api("/admin/models") });
+  return <div><PageHeader title="Estimation model monitoring" /><AdminNav />
+    <Card className="overflow-x-auto">{!q.data ? <TableSkeleton /> : !q.data.data.length ? <p className="p-4 text-sm text-muted">No model versions yet. They appear after the first estimates run.</p> :
+      <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th>Model</th><th>Status</th><th>Estimates</th><th>By store country</th><th>Avg confidence</th><th>Validation</th><th>Last computed</th></tr></thead>
+        <tbody>{q.data.data.map((m: any) => <tr key={m.model + m.version}><td className="font-mono text-xs">{m.model}:{m.version}</td><td><StatusBadge s={m.status} /></td><td>{fmtInt(m.estimates)}</td>
+          <td className="text-xs">{Object.entries(m.by_country).map(([c, n]: any) => `${c.toUpperCase()} ${fmtInt(n)}`).join(" · ")}</td><td>{m.avg_confidence}</td>
+          <td className="text-xs">{Object.entries(m.validation).map(([s, n]: any) => `${s}: ${fmtInt(n)}`).join(", ")}</td><td className="text-xs">{fmtDateTime(m.last_computed)}</td></tr>)}</tbody></table>}</Card>
+    <p className="mt-2 text-xs text-muted">{q.data?.meta.note}</p></div>;
 }

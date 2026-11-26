@@ -283,6 +283,31 @@ UPDATES = {
     "Trending Game Mechanics": ("/game-iq?tab=performance", "Mechanic chart presence in PK (demand/supply)", OBS),
     "Market Opportunity Finder": ("/game-iq?tab=concepts", "Concept list from PK charts", OBS),
     "Six-Month Production Roadmap": ("/game-iq?tab=concepts", "Redefined: up to 30 evidence-ranked non-puzzle concepts slotted across 6 months; not AI-generated", OBS),
+    "Publisher Comparison": ("/publishers", "Select 2–6 publishers in Publisher Explorer → Compare selected", OBS),
+    "Publisher Competitors": ("/publishers", "Publisher profile → Competing publishers (store-category overlap)", OBS),
+    "Localization Opportunities": ("/apps", "App Store app page → Localization gaps vs tracked competitors (Apple languages)", OBS),
+    "Emerging Game Studios": ("/pakistan", "Studios charting in PK with a recent first release and ≤15 apps (origin country not public)", OBS),
+    "Competitor Launch Patterns": ("/dashboard", "Releases by tracked competitors' studios + publisher launch cadence", OBS),
+    "Release Calendar": ("/steam", "Steam coming-soon list (Steam front page)", "steam_public"),
+    "Upcoming Games": ("/steam", "Steam coming-soon list", "steam_public"),
+    "Game Update Monitoring": ("/dashboard", "Redefined: observed version changes of tracked games (change feed + new-version alerts)", OBS),
+    "Estimation Model Monitoring": ("/admin/models", "Model versions, estimate counts by store country, confidence, validation status", ""),
+    "Saved Reports": ("/reports", "Redefined: printable competitor report (Print → Save as PDF) from live data; not stored", OBS),
+    "MCP Server": ("/settings", "services/mcp stdio server (11 tools) using an Eshvyn API key", ""),
+}
+# Features that need something we don't have (keys, accounts, licensed data, analysts). Kept visible.
+EXTERNAL = {
+    "Search Ads Intelligence": "Apple Search Ads advertiser account (popularity + bidding data)",
+    "App Icon Analysis": "Vision model (LLM API key or local model)",
+    "Screenshot Analysis": "Vision model (LLM API key or local model)",
+    "SDK Intelligence": "Lawful APK/IPA source (Play doesn't permit APK download) + SDK signature DB",
+    "SDK and Engine Distribution": "Lawful APK/IPA source + SDK signature DB",
+}
+EXTERNAL_GROUPS = {
+    "Generative AI": "LLM API keys (Claude/OpenAI) + budget for a daily prompt panel",
+    "AI Assistant": "LLM API key (ESHVYN_ANTHROPIC_API_KEY / ESHVYN_OPENAI_API_KEY) or a local LLM",
+    "SDK Intelligence": "Lawful APK/IPA source + SDK signature database",
+    "Live Ops Intelligence": "Analyst-curated event data (manual capture) or a licensed live-ops feed",
 }
 # Honest redefinitions of metrics no free/public source provides (kept visible, not hidden).
 REDEFINE = {
@@ -301,10 +326,22 @@ REDEFINE = {
     "Camera Perspective": "Needs screenshot/video analysis or human review.",
     "Art Styles": "Needs screenshot analysis (vision model) or human review.",
     "Progression Systems": "Needs gameplay review.",
+    "Keyword Opportunity Score": "Needs search volume; a score from positions alone would be invented.",
     "Product Models": "Needs gameplay review.",
 }
 # Verified in the running app (browser) on 2026-11-26 phase 3 AND covered by tests.
-VERIFIED_P3 = set()
+VERIFIED_P3 = {
+    "My Applications", "Live App & Publisher Search", "Tracked Competitors", "Executive Dashboard", "Alerts", "Notifications",
+    "Category Performance", "Genre Performance", "Keyword Rankings", "Keyword Ranking History", "Competitor Keywords",
+    "Keyword Gap Analysis", "Metadata Optimization", "Description Analysis", "ASO Recommendations",
+    "Game Overview", "Game Explorer", "Game Taxonomy", "Gameplay Mechanics", "Game Themes", "Monetization Models",
+    "Multiplayer Classification", "Subgenre Performance", "Market Saturation", "Game Opportunity Finder",
+    "Steam Intelligence", "PC Game Explorer", "Current Game Prices", "Discounts", "Reviews (Steam)", "Player Counts",
+    "Concurrent Players", "Historical Pricing", "Market Opportunity Finder", "Six-Month Production Roadmap",
+    "Trending Game Mechanics", "Publisher Comparison", "Publisher Competitors", "Localization Opportunities",
+    "Emerging Game Studios", "Competitor Launch Patterns", "Release Calendar", "Upcoming Games", "Saved Reports",
+    "Estimation Model Monitoring", "Game Update Monitoring",
+}
 
 items, groups = [], []
 for gname, rows in G.items():
@@ -316,6 +353,8 @@ for gname, rows in G.items():
         if name in UPDATES:
             route, note, provider = UPDATES[name]
             status = TEST
+        if name in EXTERNAL or (gname in EXTERNAL_GROUPS and name not in UPDATES):
+            route, status, provider = None, AWAIT, EXTERNAL.get(name) or EXTERNAL_GROUPS[gname]
         if name in REDEFINE:
             route, status, note = None, BLOCK, "Redefined: " + REDEFINE[name]
         fid = f"{slug(gname)}.{slug(name)}"

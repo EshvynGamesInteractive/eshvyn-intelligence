@@ -50,7 +50,9 @@ def upgrade():
         sa.Column('tagged_at', sa.DateTime(), nullable=False))
     op.create_table('steam_games',
         sa.Column('id', sa.Integer(), primary_key=True), sa.Column('appid', sa.Integer(), nullable=False, unique=True, index=True),
-        sa.Column('name', sa.String(300), nullable=False, index=True), sa.Column('developers', sa.JSON(), nullable=False),
+        sa.Column('name', sa.String(300), nullable=False, index=True),
+        sa.Column('app_type', sa.String(20), nullable=False, server_default=''),
+        sa.Column('developers', sa.JSON(), nullable=False),
         sa.Column('publishers', sa.JSON(), nullable=False), sa.Column('genres', sa.JSON(), nullable=False), sa.Column('categories', sa.JSON(), nullable=False),
         sa.Column('release_date', sa.String(40), nullable=False, server_default=''),
         sa.Column('coming_soon', sa.Boolean(), nullable=False, server_default=sa.false()),

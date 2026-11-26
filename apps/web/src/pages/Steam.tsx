@@ -16,11 +16,11 @@ function GameRow({ g }: { g: any }) {
   return (
     <tr>
       <td><div className="flex items-center gap-2">{g.header_image && <img src={g.header_image} alt="" className="h-9 w-20 rounded object-cover" />}
-        <Link to={`/steam/${g.id}`} className="font-medium hover:underline">{g.name}</Link></div></td>
+        <Link to={`/steam/${g.id}`} className="font-medium hover:underline">{g.name}</Link>{g.app_type && g.app_type !== "game" && <Badge tone="amber">{g.app_type.toUpperCase()}</Badge>}</div></td>
       <td className="text-xs">{(g.developers || []).join(", ") || "—"}</td>
       <td className="text-xs">{(g.genres || []).slice(0, 3).join(", ")}</td>
       <td className="text-xs">{g.is_free ? "Free" : g.price !== null ? `${g.price} ${g.currency}` : "—"}{g.discount_pct ? <Badge tone="green" className="ml-1">-{g.discount_pct}%</Badge> : null}</td>
-      <td className="text-right text-xs tabular-nums">{o.current_players !== null ? fmtInt(o.current_players) : "—"}</td>
+      <td className="text-right text-xs tabular-nums">{g.app_type === "dlc" ? <span className="text-muted">n/a (DLC)</span> : o.current_players !== null ? fmtInt(o.current_players) : "—"}</td>
       <td className="text-right text-xs tabular-nums">{o.review_positive !== null ? fmtInt(o.review_positive) : "—"}</td>
       <td>{tracked ? <Button size="sm" variant="ghost" onClick={() => { untrack.mutate(); setTracked(null); }}>Untrack</Button>
         : <Button size="sm" onClick={() => { track.mutate(); setTracked("competitor"); }}>Track</Button>}</td>
@@ -43,6 +43,7 @@ export function Steam() {
       {search.error && <ErrorState error={search.error} />}
       {search.data && <Card className="overflow-x-auto"><CardHeader title={`Results (${search.data.data.length})`} subtitle="First five results include live details" />
         {search.data.data.length ? <table className="data-table w-full text-sm">{HEAD}<tbody>{search.data.data.map((g: any) => <GameRow key={g.id} g={g} />)}</tbody></table> : <EmptyState title="No Steam apps matched" />}</Card>}
+      <SteamLists />
       <Card className="overflow-x-auto"><CardHeader title="Tracked Steam games" subtitle="Refreshed daily with the rest of your data" />
         {tracked.isLoading ? <TableSkeleton rows={3} /> : tracked.data?.data.length ? <table className="data-table w-full text-sm">{HEAD}<tbody>{tracked.data.data.map((g: any) => <GameRow key={g.id} g={g} />)}</tbody></table> : <EmptyState title="No tracked Steam games yet" />}</Card>
       <Notice>Steam doesn't publish unit sales or revenue, and Eshvyn doesn't estimate them. "Players now" is Steam's live concurrent count when collected. "Positive reviews" uses Steam's public recommendation count when the full review summary isn't available.</Notice>
@@ -81,4 +82,19 @@ export function SteamGame() {
       <Card className="p-4 text-sm">{d.short_description}</Card>
     </div>
   );
+}
+
+
+function SteamLists() {
+  const [key, setKey] = useState("coming_soon");
+  const q = useQuery({ queryKey: ["steam", "lists"], queryFn: () => api("/steam/lists"), staleTime: 10 * 60_000 });
+  const labels: Record<string, string> = { coming_soon: "Upcoming / release calendar", new_releases: "New releases", top_sellers: "Top sellers", specials: "Discounts" };
+  return <Card><CardHeader title="Steam store lists" subtitle={q.data?.meta.note ?? "Live from Steam's front page"} actions={<div className="flex gap-1">{Object.entries(labels).map(([k, l]) =>
+    <Button key={k} size="sm" variant={k === key ? "primary" : "secondary"} onClick={() => setKey(k)}>{l}</Button>)}</div>} />
+    {q.error ? <div className="p-4"><ErrorState error={q.error} /></div> : !q.data ? <TableSkeleton rows={4} /> :
+      <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">{(q.data.data[key] ?? []).map((g: any) => (
+        <Link key={g.id} to={`/steam/${g.id}`} className="rounded-lg border border-app p-2 text-xs hover:border-brand-500">
+          {g.header_image && <img src={g.header_image} alt="" className="mb-1 h-16 w-full rounded object-cover" />}
+          <div className="font-medium">{g.name}</div><div className="text-muted">{g.price !== null && g.price !== undefined ? `${g.price} ${g.currency || ""}` : ""}{g.discount_pct ? ` · -${g.discount_pct}%` : ""}</div></Link>))}
+        {!(q.data.data[key] ?? []).length && <p className="text-xs text-muted">Steam returned no items for this list.</p>}</div>}</Card>;
 }

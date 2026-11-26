@@ -3,6 +3,7 @@ WORKDIR /src
 COPY package.json package-lock.json* ./
 COPY apps/web/package.json apps/web/
 COPY packages packages
+COPY services/mcp/package.json services/mcp/package.json
 RUN npm install
 COPY apps/web apps/web
 RUN npm run build -w @eshvyn/web

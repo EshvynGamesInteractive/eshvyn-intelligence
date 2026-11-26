@@ -285,3 +285,56 @@ def test_reconcile_adds_missing_columns(tmp_path, monkeypatch):
     assert "app_snapshots.min_installs" in changes and "app_snapshots.installs" in changes
     with eng.connect() as c:
         assert c.execute(sa.text("SELECT count(*) FROM app_snapshots")).scalar() == 1   # data preserved
+
+
+def test_ios_estimates_never_surface_for_play_apps(client, owner, db):
+    from app.models import Estimate, ModelVersion
+    a = _play_app(db)
+    mv = ModelVersion(model="downloads-ratings-ratio", version="v0")
+    db.add(mv)
+    db.flush()
+    db.add(Estimate(app_id=a.id, metric="downloads_lifetime", country="pk", granularity="lifetime",
+                    period_start=dt.date.today(), value=1, lower=1, upper=1, confidence=0.1, model_version_id=mv.id))
+    db.commit()
+    d = client.get(f"/api/apps/{a.id}").json()
+    assert d["estimates_by_country"]["pk"]["downloads_lifetime"]["value"] is None
+
+
+# ------------------------------------------------------------------ extras
+def test_publisher_compare_competitors_launches(client, owner, db):
+    a = _play_app(db)
+    b = _play_app(db, dict(ROW, appId="com.other.racer", title="Other Racer", developer="Rival Co", developerId="777"))
+    pa, pb = a.publisher_id, b.publisher_id
+    assert client.get("/api/publishers-compare", params={"ids": [pa]}).status_code == 422
+    c = client.get("/api/publishers-compare", params={"ids": [pa, pb]}).json()["data"]
+    assert [x["name"] for x in c] == ["Lahore Labs", "Rival Co"] and c[0]["sum_install_lower_bounds"] == 100000
+    comp = client.get(f"/api/publishers/{pa}/competitors").json()["data"]
+    assert comp[0]["name"] == "Rival Co"
+    _track(client, b.id, "competitor")
+    b.release_date = dt.date.today() - dt.timedelta(days=10)
+    db.commit()
+    cl = client.get("/api/competitor-launches").json()
+    assert cl["data"][0]["name"] == "Other Racer" and cl["per_studio"][0][0] == "Rival Co"
+
+
+def test_localization_gap_and_play_message(client, owner, db):
+    mine = App(store="ios", external_id="10", name="Mine", primary_genre_id="7013", languages=["EN"])
+    rival = App(store="ios", external_id="11", name="Rival", primary_genre_id="7013", languages=["EN", "UR", "AR"], rating_count=5)
+    db.add_all([mine, rival])
+    db.commit()
+    _track(client, rival.id, "competitor")
+    d = client.get(f"/api/localization/{mine.id}").json()["data"]
+    assert {m["language"] for m in d["missing_languages"]} == {"UR", "AR"}
+    play = _play_app(db)
+    assert client.get(f"/api/localization/{play.id}").json()["data"] is None
+
+
+def test_emerging_studios_and_model_monitoring(client, owner, db):
+    a = _play_app(db)
+    a.release_date = dt.date.today() - dt.timedelta(days=100)
+    db.add(RankSnapshot(captured_hour=dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0), store="google_play",
+                        country="pk", category_id="GAME", chart="free", rank=3, app_id=a.id, device="android"))
+    db.commit()
+    s = client.get("/api/pakistan/emerging-studios").json()
+    assert s["data"][0]["name"] == "Lahore Labs" and s["data"][0]["best_pk_rank"] == 3 and "not necessarily" in s["meta"]["caveat"]
+    assert client.get("/api/admin/models").json()["data"] == []

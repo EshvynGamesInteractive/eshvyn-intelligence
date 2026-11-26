@@ -48,14 +48,20 @@ class SteamProvider(Provider):
             return None
         return normalize_details(appid, node.get("data") or {})
 
+    _reviews_unavailable = False  # set after the endpoint fails once (e.g. redirected), to save requests
+
     def review_summary(self, appid: int) -> Optional[Dict[str, Any]]:
+        if SteamProvider._reviews_unavailable:
+            return None
         try:
             data = self.get_json(f"https://store.steampowered.com/appreviews/{appid}",
                                  {"json": 1, "num_per_page": 0, "language": "all", "purchase_type": "all"})
         except ProviderError:
+            SteamProvider._reviews_unavailable = True
             return None
         q = (data or {}).get("query_summary") if isinstance(data, dict) else None
         if not q or "total_reviews" not in q:
+            SteamProvider._reviews_unavailable = True
             return None
         return {"total": q.get("total_reviews"), "positive": q.get("total_positive"),
                 "score_desc": q.get("review_score_desc", "")}

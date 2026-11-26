@@ -1,6 +1,6 @@
 import { LiveSearch } from "@/components/LiveSearch";
 import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { EChart, pieOption } from "@eshvyn/charts";
@@ -11,6 +11,8 @@ import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Input, Kpi, Me
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 
 export function PublisherList() {
+  const [sel, setSel] = useState<number[]>([]);
+  const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const q = sp.get("q") ?? "";
   const sort = sp.get("sort") ?? "apps";
@@ -20,7 +22,7 @@ export function PublisherList() {
   const pages = data ? Math.ceil(data.meta.total / 50) : 1;
   return (
     <div className="space-y-4">
-      <PageHeader title="Publisher Explorer" subtitle={`${fmtInt(data?.meta.total)} publishers collected from Apple App Store and Google Play`} />
+      <PageHeader actions={<Button size="sm" disabled={sel.length < 2} onClick={() => navigate(`/publishers/compare?${sel.map((x) => "ids=" + x).join("&")}`)}>Compare selected ({sel.length})</Button>} title="Publisher Explorer" subtitle={`${fmtInt(data?.meta.total)} publishers collected from Apple App Store and Google Play`} />
       <LiveSearch initialKind="publisher" />
       <Card className="flex flex-wrap gap-3 p-3">
         <Input className="w-72" placeholder="Filter collected publishers" defaultValue={q} onKeyDown={(e) => e.key === "Enter" && set("q", (e.target as HTMLInputElement).value)} />
@@ -30,9 +32,9 @@ export function PublisherList() {
       <Card className="overflow-hidden">
         {isLoading ? <TableSkeleton /> : (
           <table className="data-table w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th>Publisher</th><th className="text-right">Apps tracked</th><th className="text-right">Total ratings</th><th>Country</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th></th><th>Publisher</th><th className="text-right">Apps tracked</th><th className="text-right">Total ratings</th><th>Country</th></tr></thead>
             <tbody>{(data?.data ?? []).map((p: any) => (
-              <tr key={p.id}><td><Link to={`/publishers/${p.id}`} className="font-medium hover:text-brand-700 hover:underline">{p.name}</Link></td>
+              <tr key={p.id}><td><input type="checkbox" aria-label={`Select ${p.name}`} checked={sel.includes(p.id)} onChange={(e) => setSel(e.target.checked ? [...sel, p.id].slice(0, 6) : sel.filter((x: number) => x !== p.id))} /></td><td><Link to={`/publishers/${p.id}`} className="font-medium hover:text-brand-700 hover:underline">{p.name}</Link></td>
                 <td className="text-right tabular-nums">{p.apps}</td><td className="text-right tabular-nums">{fmtInt(p.total_ratings)}</td>
                 <td className="text-xs text-muted">{p.country ?? "Unknown"}</td></tr>
             ))}</tbody>
@@ -94,6 +96,8 @@ export function PublisherProfile() {
         </Card>
         <div className="space-y-4">
           <Card><CardHeader title="Categories" /><div className="p-3">{genres.length ? <EChart option={pieOption(genres)} height={220} dark={dark} /> : <EmptyState title="No data" />}</div></Card>
+          <PublisherCompetitors id={id!} />
+          <LaunchPattern id={id!} />
           <Card>
             <CardHeader title="Launch history" />
             <ul className="max-h-64 space-y-1 overflow-y-auto p-4 text-xs">
@@ -104,4 +108,39 @@ export function PublisherProfile() {
       </div>
     </div>
   );
+}
+
+
+function PublisherCompetitors({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ["pub-competitors", id], queryFn: () => api(`/publishers/${id}/competitors`) });
+  return <Card><CardHeader title="Competing publishers" subtitle={q.data?.meta?.basis ?? "Same store categories"} />
+    <ul className="max-h-64 space-y-1 overflow-y-auto p-4 text-xs">{(q.data?.data ?? []).map((c: any) => <li key={c.id} className="flex justify-between gap-2"><Link className="truncate hover:underline" to={`/publishers/${c.id}`}>{c.name}</Link><span className="text-muted">overlap {c.overlap_score}</span></li>)}
+      {q.data && !q.data.data.length && <li className="text-muted">{q.data.meta?.message ?? "No overlapping publishers collected yet."}</li>}</ul></Card>;
+}
+
+function LaunchPattern({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ["pub-launches", id], queryFn: () => api(`/publishers/${id}/launches`) });
+  const d = q.data;
+  return <Card><CardHeader title="Launch pattern" subtitle="From release dates of collected apps" />
+    {d ? <div className="space-y-1 p-4 text-xs"><div>Launches: <b>{d.launches}</b> · last: <b>{d.last_launch ? fmtDate(d.last_launch) : "—"}</b> · median gap: <b>{d.median_days_between_launches ?? "—"} days</b></div>
+      <div className="text-muted">Recent months: {d.by_month.slice(-8).map(([m, n]: any) => `${m} (${n})`).join(", ") || "—"}</div></div> : <div className="p-4 text-xs text-muted">Loading…</div>}</Card>;
+}
+
+export function PublisherCompare() {
+  const [sp] = useSearchParams();
+  const ids = sp.getAll("ids");
+  const q = useQuery({ queryKey: ["pub-compare", ids], queryFn: () => api("/publishers-compare", { params: { ids } }), enabled: ids.length >= 2 });
+  if (ids.length < 2) return <Card><EmptyState title="Select 2–6 publishers in the Publisher Explorer to compare" /></Card>;
+  if (q.error) return <ErrorState error={q.error} />;
+  const rows: [string, (p: any) => any][] = [["Store", (p) => p.store], ["Apps collected", (p) => p.apps], ["Games", (p) => p.games],
+    ["Total ratings", (p) => fmtInt(p.total_ratings)], ["Avg rating", (p) => p.avg_rating ?? "—"], ["Charting apps", (p) => p.charting_apps],
+    ["Sum of Play install floors", (p) => p.sum_install_lower_bounds ? `${fmtInt(p.sum_install_lower_bounds)}+` : "n/a"],
+    ["Top categories", (p) => p.categories.map((c: any) => `${c[0]} (${c[1]})`).join(", ")],
+    ["Launches by year", (p) => p.launches_by_year.slice(-5).map((y: any) => `${y[0]}: ${y[1]}`).join(" · ")],
+    ["Latest release", (p) => p.latest_release ? fmtDate(p.latest_release) : "—"]];
+  return <div className="space-y-4"><PageHeader title="Publisher Comparison" subtitle="Observed public data for collected apps" />
+    <Card className="overflow-x-auto">{!q.data ? <TableSkeleton rows={6} /> : <table className="data-table w-full text-sm">
+      <thead><tr><th></th>{q.data.data.map((p: any) => <th key={p.id} className="text-left"><Link className="hover:underline" to={`/publishers/${p.id}`}>{p.name}</Link></th>)}</tr></thead>
+      <tbody>{rows.map(([l, f]) => <tr key={l}><td className="text-xs text-muted">{l}</td>{q.data.data.map((p: any) => <td key={p.id} className="whitespace-normal text-xs">{f(p)}</td>)}</tr>)}</tbody></table>}</Card>
+    {q.data && <p className="text-xs text-muted">{q.data.meta.note}</p>}</div>;
 }

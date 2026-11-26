@@ -1,6 +1,6 @@
 # TASKS — Eshvyn Intelligence
 
-_Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MATRIX.json` (41 Completed · 25 Testing · 143 Awaiting Data Provider · 116 Not Started · 3 Blocked)._
+_Last updated: 2026-11-26 (session 3). Source of truth: `FEATURE_MATRIX.json` and `docs/FEATURE_AUDIT.md`. Buckets: 87 working & verified · 21 working, needs end-to-end verification · 19 implementable with public data · 181 require external inputs · 20 redefined/unsupported._
 
 ## Milestone 1: REA research and foundation ✅
 - [x] REA tools discovered and run (5 browser-scenario captures: sensortower.com, app top charts, VGI, AppMagic, plus the earlier homepage). Evidence in `research/evidence/`
@@ -59,3 +59,40 @@ See `research/IMPLEMENTATION_TASKS.md`.
 - [x] Public keyword research, suggestions, observed result positions/history; similar-app discovery.
 - [x] Browser verified: package search → Ludo King result → competitor add → list → untrack; old My Applications link redirects correctly.
 - [ ] Full product remains incomplete: the generated matrix preserves every unfinished feature. 66 routed features / 328 total; no blanket completion claims.
+
+
+## Session 3: reliable free-first product (2026-11-26)
+Evidence: 58 backend tests + 4 live-provider tests (`ESHVYN_LIVE=1`) + 13 frontend tests + 2 MCP tests passing; browser-verified flows listed below.
+
+### Done and verified in the running app
+- [x] Core journey: live search (Hill Climb Racing, Play PK) → profile → **Track competitor / Add as my app** buttons → **Refresh all tracked** (1/1 updated) → **History tab** (ratings, install brackets, change log, 7/30d growth) → Compare → Export CSV/Excel (observed / estimated / actual columns separate)
+- [x] Fixed: Apple ratings-ratio estimates leaked onto Google Play apps (stale rows showed "~517M EST"). Read paths and the explorer sort now restrict to iOS; regression test added. 41 stale rows are left in place but ignored.
+- [x] Fixed: 7-day growth ignored snapshots just over 7 days old
+- [x] Safe native schema reconcile (adds missing columns, stamps Alembic head; DB backed up first) + migration `6a1b2c3d4e50`
+- [x] Tracked apps refreshed daily even when not in charts (both stores); Steam tracked games; tracked keywords; Game IQ tagging; alerts evaluation, all in the daily pipeline (native scheduler and Celery)
+- [x] Executive Dashboard, Market Analysis (chart share, concentration, new entrants), printable report
+- [x] Alerts: 6 rule types, dedupe, unread bell, Slack webhook restricted to hooks.slack.com
+- [x] Keyword tracking: daily checks, history chart, gap analysis, listing coverage
+- [x] Game IQ rules-v1: 4,892 games tagged; performance by mechanic/theme/mode/monetization; 30 evidence-ranked non-puzzle concepts
+- [x] Steam: search, details, current players, recommendations, price/discount history, DLC labelled, store lists (upcoming price not shown as 0)
+- [x] Publisher compare, competing publishers, launch cadence; competitor launch feed; PK emerging studios (origin caveat); App Store localization gaps; model monitoring
+- [x] MCP server (11 tools), live stdio handshake verified
+- [x] Docker and native pipeline aligned (Celery beat → `full_refresh`); API image copies workspace manifests
+
+### Not done / blocked (exact blockers)
+- [ ] **Docker untested:** the Docker daemon isn't running on this Mac. Start Docker Desktop, then run `docker compose up --build`
+- [ ] Breakout Apps / Fastest Growing / Trending: logic tested, but they need ≥2 daily chart snapshots before they show real results (they will after tomorrow's 09:15 run)
+- [ ] Download/revenue calibration: needs an **App Store Connect API key** (Issuer ID, Key ID, .p8) or imported daily actuals for an **iOS** app
+- [ ] Google Play country downloads/revenue: needs a paid licensed provider (approval required)
+- [ ] AI assistant / Generative AI module: needs an LLM API key (`ESHVYN_ANTHROPIC_API_KEY` or `ESHVYN_OPENAI_API_KEY`)
+- [ ] Ad intelligence: needs a Meta Ad Library token (verified developer) and/or a TikTok Commercial Content API application
+- [ ] SDK intelligence: needs a lawful APK/IPA source; Play doesn't permit APK download
+- [ ] Email alerts: needs SMTP settings
+- [ ] Pakistani studio origin: no public field; needs a manual verification workflow (implementable, not built)
+- [ ] Implementable with public data but not built: Custom Dashboards, Custom Market Segments, Store Featuring Analysis, Organic Visibility summary, Game Genres/Subgenres views, Game Features, Trending Mechanics (needs history), Emerging Genres, Steam developer/publisher rankings, genre trends, Webhooks (needs SSRF-safe design), Data Feeds, API usage dashboard, Organization/Subscription management, Worker monitoring
+- [ ] Playwright automation of the browser flows (manually verified this session)
+
+### Next executable tasks
+1. After 2+ daily runs: verify Breakouts / Trending / alert firing on real changes, then promote them in `tools/gen_feature_matrix.py`
+2. Build Custom Market Segments (saved filter + chart-share view) and Organic Visibility (keyword position summary per app)
+3. Add Playwright e2e for the core journey

@@ -14,10 +14,11 @@ import { Overview } from "@/pages/Overview";
 import { Charts } from "@/pages/Charts";
 import { Explorer } from "@/pages/Explorer";
 import { AppDetail } from "@/pages/AppDetail";
-import { PublisherList, PublisherProfile } from "@/pages/Publishers";
+import { PublisherCompare, PublisherList, PublisherProfile } from "@/pages/Publishers";
+import { Report } from "@/pages/Report";
 import { Compare, Pakistan, Trending } from "@/pages/Insights";
 import { Activity, FeatureStatus, SavedSearches, Settings, Watchlists } from "@/pages/Workspace";
-import { AdminAudit, AdminFlags, AdminJobs, AdminOverview, AdminProviders, AdminUsers } from "@/pages/admin/Admin";
+import { AdminAudit, AdminFlags, AdminJobs, AdminModels, AdminOverview, AdminProviders, AdminUsers } from "@/pages/admin/Admin";
 
 function RequireAuth({ children, admin = false }: { children: React.ReactNode; admin?: boolean }) {
   const { user, loading, isAdmin } = useAuth();
@@ -52,7 +53,9 @@ export default function App() {
         <Route path="apps" element={<Explorer />} />
         <Route path="apps/:id" element={<AppDetail />} />
         <Route path="publishers" element={<PublisherList />} />
+        <Route path="publishers/compare" element={<PublisherCompare />} />
         <Route path="publishers/:id" element={<PublisherProfile />} />
+        <Route path="reports" element={<Report />} />
         <Route path="trending" element={<Trending />} />
         <Route path="pakistan" element={<Pakistan />} />
         <Route path="compare" element={<Compare />} />
@@ -67,6 +70,7 @@ export default function App() {
         <Route path="admin/users" element={<RequireAuth admin><AdminUsers /></RequireAuth>} />
         <Route path="admin/flags" element={<RequireAuth admin><AdminFlags /></RequireAuth>} />
         <Route path="admin/audit" element={<RequireAuth admin><AdminAudit /></RequireAuth>} />
+        <Route path="admin/models" element={<RequireAuth admin><AdminModels /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
