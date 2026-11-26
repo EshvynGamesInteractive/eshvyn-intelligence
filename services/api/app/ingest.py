@@ -133,12 +133,12 @@ def _finish_job(db: Session, job: CollectionJob, requests: int, records: int, er
 
 def collect_charts(db: Session, countries: Optional[Iterable[str]] = None, genres: Optional[Iterable[str]] = None,
                    charts: Iterable[str] = ("free", "paid", "grossing"),
-                   provider: Optional[AppleChartsProvider] = None) -> CollectionJob:
+                   provider: Optional[AppleChartsProvider] = None, trigger: str = "manual") -> CollectionJob:
     s = get_settings()
     countries = list(countries or s.collect_countries)
     genres = list(genres or ["0", "6014"] + GAME_SUBGENRES)
     provider = provider or AppleChartsProvider(per_second=s.collect_requests_per_second, user_agent=s.user_agent)
-    job = _start_job(db, provider.info.key, "charts", {"countries": countries, "genres": genres, "charts": list(charts)})
+    job = _start_job(db, provider.info.key, "charts", {"countries": countries, "genres": genres, "charts": list(charts), "trigger": trigger})
     hour = utcnow().replace(minute=0, second=0, microsecond=0)
     records, errors = 0, []
     for cc in countries:

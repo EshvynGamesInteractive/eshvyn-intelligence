@@ -5,6 +5,7 @@ _tmp = tempfile.mkdtemp()
 os.environ["ESHVYN_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ESHVYN_SECRET_KEY"] = "test-secret"
 os.environ["ESHVYN_COLLECT_REQUESTS_PER_SECOND"] = "0"
+os.environ["ESHVYN_SCHEDULER_ENABLED"] = "false"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

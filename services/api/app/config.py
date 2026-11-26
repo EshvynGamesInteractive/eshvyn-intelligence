@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     # Collector defaults (kept small for a Mac mini; widen in .env)
     collect_countries: List[str] = ["us", "pk"]
     collect_requests_per_second: float = 1.0
+    # In-process daily scheduler (native Mac). Disable in docker (Celery beat handles it).
+    scheduler_enabled: bool = True
+    schedule_hour: int = 9
+    schedule_minute: int = 15
+    schedule_countries: List[str] = ["us", "pk"]
     user_agent: str = "EshvynIntelligence/0.1 (market research collector)"
     # AI providers (optional)
     anthropic_api_key: str = ""

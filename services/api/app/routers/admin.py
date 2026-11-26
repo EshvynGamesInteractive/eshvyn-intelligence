@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import scheduler
 from app.config import ROOT
 from app.db import SessionLocal, get_db
 from app.ingest import collect_charts, enrich_apps
@@ -66,7 +67,7 @@ def _run_job(body: JobIn) -> None:
     db = SessionLocal()
     try:
         if body.job_type == "charts":
-            collect_charts(db, countries=body.countries or None, genres=body.genres or None)
+            collect_charts(db, countries=body.countries or None, genres=body.genres or None, trigger="admin")
             enrich_apps(db)
         else:
             enrich_apps(db)
@@ -100,6 +101,7 @@ def stats(_: User = Depends(require_role("admin")), db: Session = Depends(get_db
                          "publishers_with_country_pct": round(100 * (db.scalar(select(func.count()).where(
                              Publisher.country.isnot(None))) or 0) / max(1, c(Publisher)), 1)},
         "failed_jobs": db.scalar(select(func.count()).where(CollectionJob.status == "failed")) or 0,
+        "scheduler": scheduler.status(),
     }
 
 
@@ -152,3 +154,13 @@ def audit(admin: User = Depends(require_role("admin")), db: Session = Depends(ge
     rows = db.scalars(select(AuditLog).where(AuditLog.org_id == admin.org_id).order_by(AuditLog.id.desc()).limit(200))
     return [{"id": a.id, "user_id": a.user_id, "action": a.action, "target": a.target, "meta": a.meta, "at": a.at}
             for a in rows]
+
+
+@router.post("/admin/scheduler/run-now")
+def scheduler_run_now(tasks: BackgroundTasks, user: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
+    if scheduler.state["running"]:
+        raise HTTPException(409, "A scheduled collection is already running")
+    db.add(AuditLog(org_id=user.org_id, user_id=user.id, action="scheduler.run_now"))
+    db.commit()
+    tasks.add_task(scheduler.run_once)
+    return {"queued": True}

@@ -16,7 +16,8 @@ _Last updated: 2026-11-26 (session 2). Feature-level status lives in `FEATURE_MA
 - [x] Historical snapshots: hourly rank snapshots, daily app metadata snapshots
 - [x] App Explorer, App Details, Publisher Explorer/Profile, Charts, Compare, Watchlists, Saved Searches, exports
 - [x] Pakistan Games (charting games, exclude puzzle, genre mix)
-- [ ] **Schedule collection on this Mac** (launchd plist calling `scripts/collect.sh`). Trending and history need ≥ 2 days of snapshots
+- [x] **Daily scheduled collection**: in-process scheduler in the API (`app/scheduler.py`) runs at 09:15 local for US+PK (charts + full metadata re-snapshot), catches up on start, marks interrupted runs failed and retries them, and has a *Run now* button in Admin. It runs only while the API server is running.
+  - launchd was tried first and **blocked by macOS privacy protection** (bash can't read `~/Desktop`; exit 126). The plist is kept in `infrastructure/` for use if the project moves out of Desktop or bash gets Desktop access
 - [ ] Widen coverage: add countries `in gb ae sa bd id tr` (≈ 54 requests per country)
 - [ ] Google Play: choose a licensed provider (42matters / AppFigures / AppTweak API). **Awaiting purchase approval**
 - [ ] Publisher country: parse EU DSA trader info where available, plus a manual verification UI for Pakistani studios

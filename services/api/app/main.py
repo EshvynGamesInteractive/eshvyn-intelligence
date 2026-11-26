@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import scheduler
 from app.config import get_settings
 from app.db import Base, SessionLocal, engine
 from app.reference import seed_reference
@@ -32,7 +33,9 @@ def create_app(create_tables: bool = True) -> FastAPI:
     async def lifespan(_app: FastAPI):
         if create_tables:
             _init_db()
+            scheduler.start()
         yield
+        scheduler.stop()
 
     app = FastAPI(title="Eshvyn Intelligence API", version="0.1.0", lifespan=lifespan,
                   description="Independent app & game market intelligence. Every metric carries provenance: "

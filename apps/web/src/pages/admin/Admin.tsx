@@ -33,9 +33,30 @@ export function AdminOverview() {
             <Card><CardHeader title="Data completeness" /><dl className="space-y-1 p-4 text-xs">{Object.entries(data.completeness).map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k.replace(/_/g, " ")}</dt><dd>{String(v)}%</dd></div>)}</dl></Card>
             <Card><CardHeader title="System health" /><dl className="space-y-1 p-4 text-xs"><div className="flex justify-between"><dt className="text-muted">Failed jobs</dt><dd>{data.failed_jobs}</dd></div><div className="flex justify-between"><dt className="text-muted">Workers</dt><dd>In-process (native dev)</dd></div></dl></Card>
           </div>
+          <SchedulerCard s={data.scheduler} />
         </div>
       )}
     </div>
+  );
+}
+
+function SchedulerCard({ s }: { s: any }) {
+  const qc = useQueryClient();
+  const run = useMutation({ mutationFn: () => post("/admin/scheduler/run-now"), onSuccess: () => setTimeout(() => qc.invalidateQueries({ queryKey: ["admin-stats"] }), 1000) });
+  return (
+    <Card>
+      <CardHeader title="Daily collection schedule" subtitle="Runs inside the API server while it is running; catches up on start if today's run was missed"
+        actions={<Button size="sm" onClick={() => run.mutate()} disabled={s.running || run.isPending}><Play size={14} />{s.running ? "Running…" : "Run now"}</Button>} />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-1 p-4 text-xs md:grid-cols-3">
+        <div className="flex justify-between"><dt className="text-muted">Status</dt><dd><StatusBadge s={!s.enabled ? "disabled" : s.running ? "running" : "active"} /></dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Daily at</dt><dd>{s.time} (local)</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Countries</dt><dd>{s.countries.join(", ").toUpperCase()}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Next run</dt><dd>{s.next_run.replace("T", " ")}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Last started</dt><dd>{s.last_run_started?.replace("T", " ") ?? "—"}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted">Last finished</dt><dd>{s.last_run_finished?.replace("T", " ") ?? "—"}</dd></div>
+        {s.last_error && <div className="col-span-full text-red-600">Last error: {s.last_error}</div>}
+      </dl>
+    </Card>
   );
 }
 

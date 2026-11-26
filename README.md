@@ -28,6 +28,9 @@ Open http://localhost:5173 and register. The first account owns the workspace. A
 
 Requirements: Python ≥ 3.9 and Node ≥ 20. SQLite is used natively (`data/eshvyn.db`).
 
+## Scheduled collection
+The API server runs a daily collection at **09:15 local** (US + Pakistan; configure `ESHVYN_SCHEDULE_*` in `.env`). It also catches up when the server starts after a missed run. Status and a **Run now** button are in Admin → Overview. Collection only happens while `scripts/dev-api.sh` is running. If you want it to run with no server, move the project out of `~/Desktop` (macOS blocks background agents from Desktop) and load `infrastructure/com.eshvyn.intelligence.collect.plist`.
+
 ## Full stack with Docker
 ```bash
 cp .env.example .env && docker compose up --build

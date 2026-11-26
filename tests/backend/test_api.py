@@ -162,3 +162,38 @@ def test_chart_subgenre_is_authoritative_and_not_downgraded(db):
     assert a.primary_genre_id == "7015" and a.primary_genre == "Simulation"
     a = upsert_app_from_chart(db, e, chart_genre="6014")
     assert a.primary_genre_id == "7015"
+
+
+def test_scheduler_due_logic(db):
+    import datetime as dt
+    from app import scheduler
+    from app.models import CollectionJob
+    before = dt.datetime.now().replace(hour=8, minute=0)
+    after = dt.datetime.now().replace(hour=10, minute=0)
+    assert scheduler.is_due(db, before) is False          # not yet 09:15
+    assert scheduler.is_due(db, after) is True            # past time, nothing run today
+    db.add(CollectionJob(source_key="apple_itunes_rss", job_type="charts", params={"trigger": "manual"},
+                         status="succeeded", started_at=dt.datetime.utcnow()))
+    db.commit()
+    assert scheduler.is_due(db, after) is True            # manual runs don't count
+    db.add(CollectionJob(source_key="apple_itunes_rss", job_type="charts", params={"trigger": "scheduler"},
+                         status="succeeded", started_at=dt.datetime.utcnow()))
+    db.commit()
+    assert scheduler.is_due(db, after) is False           # already ran today
+    assert scheduler.next_run(before).hour == 9 and scheduler.next_run(after).date() > after.date()
+
+
+def test_scheduler_status_in_admin_stats(client, owner):
+    s = client.get("/api/admin/stats").json()["scheduler"]
+    assert s["time"] == "09:15" and s["countries"] == ["us", "pk"] and s["enabled"] is False
+
+
+def test_interrupted_scheduled_run_is_retried(db):
+    import datetime as dt
+    from app import scheduler
+    from app.models import CollectionJob
+    db.add(CollectionJob(source_key="apple_itunes_rss", job_type="charts", params={"trigger": "scheduler"},
+                         status="running", started_at=dt.datetime.utcnow()))
+    db.commit()
+    assert scheduler.mark_orphaned_jobs(db) == 1
+    assert scheduler.is_due(db, dt.datetime.now().replace(hour=10, minute=0)) is True

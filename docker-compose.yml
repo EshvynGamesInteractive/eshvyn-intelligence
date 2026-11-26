@@ -19,6 +19,7 @@ services:
     environment:
       ESHVYN_DATABASE_URL: postgresql+psycopg://eshvyn:${POSTGRES_PASSWORD:-eshvyn-dev}@db:5432/eshvyn
       ESHVYN_REDIS_URL: redis://redis:6379/0
+      ESHVYN_SCHEDULER_ENABLED: "false"  # Celery beat schedules collection in docker
     depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
     ports: ["8000:8000"]
   worker:
@@ -28,6 +29,7 @@ services:
     environment:
       ESHVYN_DATABASE_URL: postgresql+psycopg://eshvyn:${POSTGRES_PASSWORD:-eshvyn-dev}@db:5432/eshvyn
       ESHVYN_REDIS_URL: redis://redis:6379/0
+      ESHVYN_SCHEDULER_ENABLED: "false"  # Celery beat schedules collection in docker
     depends_on: [api]
   web:
     build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile }
