@@ -95,12 +95,12 @@
     "id": "workspace.custom-dashboards",
     "group": "Workspace",
     "name": "Custom Dashboards",
-    "route": "/feature/workspace.custom-dashboards",
-    "implemented": false,
-    "status": "Not Started",
-    "data_provider": "",
-    "note": "Milestone 7",
-    "bucket": "implementable_public"
+    "route": "/dashboards",
+    "implemented": true,
+    "status": "Testing",
+    "data_provider": "public store observations",
+    "note": "Build/share boards from 11 live widget types (KPIs, tracked apps, installs, metrics, compare, top chart, genre share, breakouts, keywords, alerts, revenue)",
+    "bucket": "working_needs_verification"
    },
    {
     "id": "workspace.notifications",

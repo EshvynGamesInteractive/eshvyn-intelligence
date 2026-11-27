@@ -547,3 +547,13 @@ def test_appfigures_no_access(client, owner, db, monkeypatch):
             return_value=httpx.Response(403, json={"status": 403, "message": "No API Access"}))
         r = client.get(f"/api/apps/{a.id}/licensed-estimates").json()
     assert r["available"] is False and "No API Access" in r["error"]
+
+
+def test_unchanged_install_counter_is_not_zero_installs():
+    from app import tracking
+    snaps = [AppSnapshot(app_id=1, country="pk", captured_on=dt.date(2026, 11, 26), max_installs=1000),
+             AppSnapshot(app_id=1, country="pk", captured_on=dt.date(2026, 11, 27), max_installs=1000)]
+    m = tracking.install_metrics(snaps)
+    assert m["last_day"]["value"] is None and "not updated" in m["last_day"]["reason"]
+    assert m["last_7d"]["value"] is None and "not updated" in m["last_7d"]["reason"]
+    assert m["daily"][0]["status"] == "not_updated"

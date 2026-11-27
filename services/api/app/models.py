@@ -480,3 +480,16 @@ class ProviderProductId(Base):
     app_id: Mapped[int] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), primary_key=True)
     provider: Mapped[str] = mapped_column(String(40), primary_key=True)
     external_id: Mapped[str] = mapped_column(String(80))
+
+
+# ---------------------------------------------------------------- custom dashboards
+class CustomDashboard(Base):
+    __tablename__ = "custom_dashboards"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(200))
+    widgets: Mapped[list] = mapped_column(JSON, default=list)   # [{id, type, title, width, config}]
+    shared: Mapped[bool] = mapped_column(Boolean, default=True)  # visible (read-only) to the whole organization
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)

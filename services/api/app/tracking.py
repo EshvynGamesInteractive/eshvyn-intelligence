@@ -204,8 +204,10 @@ def install_metrics(snaps: List[AppSnapshot]) -> Optional[dict]:
     for (d0, c0), (d1, c1) in zip(pts, pts[1:]):
         gap = (d1 - d0).days or 1
         delta = c1 - c0
-        daily.append({"date": d1.isoformat(), "installs": round(delta / gap) if delta >= 0 else None,
-                      "averaged_over_days": gap if gap > 1 else None})
+        # Google refreshes this counter irregularly for some apps: an unchanged value means "no update", not 0 installs.
+        daily.append({"date": d1.isoformat(), "installs": round(delta / gap) if delta > 0 else None,
+                      "averaged_over_days": gap if gap > 1 else None,
+                      "status": "ok" if delta > 0 else ("not_updated" if delta == 0 else "decreased")})
     end_d, end_c = pts[-1]
 
     def window(days: int) -> dict:
@@ -216,7 +218,10 @@ def install_metrics(snaps: List[AppSnapshot]) -> Optional[dict]:
             return {"value": None, "days_covered": 0, "complete": False,
                     "reason": "Needs a second daily snapshot (collected automatically every day)"}
         delta = end_c - start[1]
-        return {"value": delta if delta >= 0 else None, "days_covered": span, "complete": span >= days,
+        if delta == 0:
+            return {"value": None, "days_covered": span, "complete": span >= days,
+                    "reason": f"Counter not updated by Google in the last {span} day(s); it refreshes irregularly for some apps"}
+        return {"value": delta if delta > 0 else None, "days_covered": span, "complete": span >= days,
                 "reason": None if span >= days else f"Only {span} of {days} days collected so far"}
     months: Dict[str, dict] = {}
     for i, (d, c) in enumerate(pts):
@@ -230,9 +235,12 @@ def install_metrics(snaps: List[AppSnapshot]) -> Optional[dict]:
                 m["installs"] += delta
                 m["days_covered"] += gap
     last = daily[-1] if daily else None
-    return {"counter": end_c, "as_of": end_d.isoformat(),
-            "last_day": {"value": last["installs"], "date": last["date"], "averaged_over_days": last["averaged_over_days"]}
-            if last else {"value": None, "reason": "Needs a second daily snapshot"},
+    last_day = {"value": None, "reason": "Needs a second daily snapshot"}
+    if last:
+        last_day = {"value": last["installs"], "date": last["date"], "averaged_over_days": last["averaged_over_days"]}
+        if last["status"] == "not_updated":
+            last_day["reason"] = "Counter not updated by Google since the previous snapshot"
+    return {"counter": end_c, "as_of": end_d.isoformat(), "last_day": last_day,
             "last_7d": window(7), "last_30d": window(30), "daily": daily,
             "by_month": [m for m in months.values() if m["days_covered"]],
             "provenance": "observed", "source": "Google Play public page install counter (maxInstalls), worldwide",
