@@ -4,17 +4,34 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def _normalize_db_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=str(ROOT / ".env"), env_prefix="ESHVYN_", extra="ignore")
 
     env: str = "development"
-    # SQLite for native Mac development; Postgres/Timescale in docker-compose.
-    database_url: str = f"sqlite:///{ROOT / 'data' / 'eshvyn.db'}"
+    # SQLite for native Mac development; Postgres/Timescale in docker-compose or Neon (DATABASE_URL).
+    database_url: str = Field(
+        default=f"sqlite:///{ROOT / 'data' / 'eshvyn.db'}",
+        validation_alias=AliasChoices("ESHVYN_DATABASE_URL", "DATABASE_URL"),
+    )
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _normalize_database_url(cls, v: str) -> str:
+        return _normalize_db_url(v)
     redis_url: str = "redis://localhost:6379/0"
     secret_key: str = "dev-only-change-me"
     access_token_minutes: int = 60 * 24 * 7

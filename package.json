@@ -12,6 +12,8 @@
     "test:web": "npm run test -w @eshvyn/web"
   },
   "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
     "google-play-scraper": "10.1.4"
   }
 }
