@@ -6,18 +6,14 @@ services:
     runtime: docker
     dockerfilePath: ./infrastructure/docker/api.Dockerfile
     dockerContext: .
-    plan: starter            # a persistent disk needs a paid instance; the database lives on it
+    plan: free               # Hobby free tier (ephemeral disk; switch to starter + disk for persistent SQLite)
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: eshvyn-data
-      mountPath: /var/data
-      sizeGB: 5
     envVars:
       - key: ESHVYN_ENV
         value: production
       - key: ESHVYN_DATABASE_URL
-        value: sqlite:////var/data/eshvyn.db
+        value: sqlite:////tmp/eshvyn.db
       - key: ESHVYN_SECRET_KEY
         generateValue: true
       - key: ESHVYN_COOKIE_SECURE
