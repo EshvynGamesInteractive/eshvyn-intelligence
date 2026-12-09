@@ -76,7 +76,11 @@ NOT_APPROVED = "not_approved"
 
 
 def _user_from_firebase(token: str, db: Session) -> Optional[User]:
-    """Firebase ID token -> approved Eshvyn user. Only emails an owner/admin added (or ESHVYN_OWNER_EMAILS) get in."""
+    """Firebase ID token -> Eshvyn user.
+
+    Owner emails (ESHVYN_OWNER_EMAILS) get the primary workspace with role="owner".
+    Any other verified Firebase user gets their own personal workspace (org) with role="member".
+    """
     from sqlalchemy import func
     from app.firebase_auth import FirebaseTokenError, verify_id_token
     from app.models import AuditLog, Organization
@@ -87,21 +91,30 @@ def _user_from_firebase(token: str, db: Session) -> Optional[User]:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc))
     email = claims["email"].lower()
     user = db.scalar(select(User).where(func.lower(User.email) == email))
-    if user is None and email in {e.lower() for e in s.owner_emails}:
-        org = db.scalar(select(Organization).order_by(Organization.id))
-        if org is None:
-            org = Organization(name="Eshvyn Games")
+    is_owner_email = email in {e.lower() for e in s.owner_emails}
+    if user is None:
+        display_name = claims.get("name") or email.split("@")[0]
+        if is_owner_email:
+            org = db.scalar(select(Organization).order_by(Organization.id))
+            if org is None:
+                org = Organization(name="Eshvyn Games")
+                db.add(org)
+                db.flush()
+            role = "owner"
+        else:
+            org = Organization(name=f"{display_name}'s workspace")
             db.add(org)
             db.flush()
-        user = User(org_id=org.id, email=email, name=claims.get("name") or email.split("@")[0],
-                    password_hash="!firebase", role="owner")
+            role = "member"
+        user = User(org_id=org.id, email=email, name=display_name, password_hash="!firebase", role=role)
         db.add(user)
         db.flush()
-        db.add(AuditLog(org_id=org.id, user_id=user.id, action="user.register", target=email, meta={"via": "firebase", "bootstrap_owner": True}))
+        db.add(AuditLog(org_id=org.id, user_id=user.id, action="user.register", target=email,
+                        meta={"via": "firebase", "bootstrap_owner": is_owner_email}))
         db.commit()
-    if user is None or not user.is_active:
+    if not user.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, {"code": NOT_APPROVED, "email": email,
-                            "message": f"{email} is not approved for this workspace. Ask an owner to add it under Admin → Users."})
+                            "message": f"{email} has been disabled. Contact an administrator."})
     now = utcnow()
     if not user.last_login_at or (now - user.last_login_at).total_seconds() > 3600:
         user.last_login_at = now

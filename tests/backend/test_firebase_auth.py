@@ -42,10 +42,16 @@ def me(client, tok):
     return client.get("/api/auth/me", headers={"Authorization": f"Bearer {tok}"})
 
 
-def test_approved_email_signs_in_and_others_are_refused(client, owner, firebase):
+def test_verified_user_gets_isolated_member_workspace(client, owner, firebase):
     assert me(client, token()).json()["email"] == "owner@example.com"
-    r = me(client, token("stranger@example.com"))
-    assert r.status_code == 403 and r.json()["detail"]["code"] == "not_approved"
+    r1 = me(client, token("alice@example.com"))
+    r2 = me(client, token("bob@example.com"))
+    assert r1.status_code == 200 and r1.json()["role"] == "member"
+    assert r2.status_code == 200 and r2.json()["role"] == "member"
+    assert r1.json()["org_id"] != r2.json()["org_id"]
+    assert r1.json()["org_id"] != owner["org_id"]
+    # regular members cannot access admin endpoints
+    assert client.get("/api/admin/users", headers={"Authorization": f"Bearer {token('alice@example.com')}"}).status_code == 403
 
 
 def test_bad_tokens_rejected(client, owner, firebase):

@@ -106,8 +106,9 @@ def stats(_: User = Depends(require_role("admin")), db: Session = Depends(get_db
 
 @router.get("/admin/users")
 def users(admin: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
+    q = select(User).order_by(User.id) if admin.role == "owner" else select(User).where(User.org_id == admin.org_id).order_by(User.id)
     return [{"id": u.id, "email": u.email, "name": u.name, "role": u.role, "active": u.is_active,
-             "last_login_at": u.last_login_at} for u in db.scalars(select(User).where(User.org_id == admin.org_id))]
+             "last_login_at": u.last_login_at} for u in db.scalars(q)]
 
 
 class UserApprove(BaseModel):
@@ -139,7 +140,7 @@ class UserPatch(BaseModel):
 def patch_user(user_id: int, body: UserPatch, admin: User = Depends(require_role("admin")),
                db: Session = Depends(get_db)):
     u = db.get(User, user_id)
-    if not u or u.org_id != admin.org_id:
+    if not u or (admin.role != "owner" and u.org_id != admin.org_id):
         raise HTTPException(404, "Not found")
     if u.role == "owner":
         raise HTTPException(400, "Owner cannot be modified here")

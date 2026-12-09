@@ -95,7 +95,7 @@ function FirebaseLogin({ initial = "signin" }: { initial?: "signin" | "signup" |
           : <button className="text-brand-700 hover:underline" onClick={() => setMode("signin")}>Back to sign in</button>}
         {mode === "signin" && <button className="text-brand-700 hover:underline" onClick={() => setMode("reset")}>Forgot password?</button>}
       </div>
-      <p className="mt-4 text-xs text-muted">Only email addresses approved by a workspace owner can open the dashboard.</p>
+      <p className="mt-4 text-xs text-muted">Sign in with Google or create an account with email verification to open your personal workspace.</p>
     </AuthFrame>
   );
 }
