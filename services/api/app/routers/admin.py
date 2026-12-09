@@ -4,7 +4,7 @@ import json
 from typing import List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -108,6 +108,26 @@ def stats(_: User = Depends(require_role("admin")), db: Session = Depends(get_db
 def users(admin: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
     return [{"id": u.id, "email": u.email, "name": u.name, "role": u.role, "active": u.is_active,
              "last_login_at": u.last_login_at} for u in db.scalars(select(User).where(User.org_id == admin.org_id))]
+
+
+class UserApprove(BaseModel):
+    email: EmailStr
+    name: str = Field("", max_length=200)
+    role: str = Field("viewer", pattern="^(viewer|member|analyst|admin)$")
+
+
+@router.post("/admin/users", status_code=201)
+def approve_user(body: UserApprove, admin: User = Depends(require_role("admin")), db: Session = Depends(get_db)):
+    """Approve an email for Firebase sign-in. The person signs in with Google or Firebase email+password using this address."""
+    email = body.email.lower()
+    if db.scalar(select(User).where(func.lower(User.email) == email)):
+        raise HTTPException(409, "That email already has access")
+    u = User(org_id=admin.org_id, email=email, name=body.name.strip() or email.split("@")[0], password_hash="!firebase", role=body.role)
+    db.add(u)
+    db.flush()
+    db.add(AuditLog(org_id=admin.org_id, user_id=admin.id, action="user.approve", target=email, meta={"role": body.role}))
+    db.commit()
+    return {"id": u.id, "email": u.email, "name": u.name, "role": u.role, "active": True, "last_login_at": None}
 
 
 class UserPatch(BaseModel):

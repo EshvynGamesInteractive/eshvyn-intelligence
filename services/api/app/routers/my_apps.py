@@ -56,10 +56,12 @@ def list_apps(kind: str = Query("own", pattern="^(own|competitor)$"), user: User
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids) if kind == "own" else {}
     inst = tracking.install_metrics_for(db, ids)
-    from app import revenue_model as rm
+    from app import appgazers, revenue_model as rm
     cal = rm.calibration(db, user.org_id)
-    return {"data": [{**app_row(t.app, est=est.get(t.app_id)), "tracked_kind": t.kind,
+    ag_map = appgazers.load_map(db, ids)
+    return {"data": [{**app_row(t.app, est=est.get(t.app_id), ag=ag_map.get(t.app_id)), "tracked_kind": t.kind,
                       "actual_downloads_30d": actual.get(t.app_id, []), "play_install_counter": inst.get(t.app_id),
+                      "appgazers_estimate": appgazers.to_dict(ag_map.get(t.app_id)),
                       "revenue_estimate": rm.estimate_for(db, user.org_id, t.app, cal, inst.get(t.app_id)) if t.kind == "competitor" else None,
                       "added_at": t.added_at.isoformat()}
                      for t in tracked],

@@ -72,6 +72,43 @@ def _user_from_api_key(raw: str, db: Session) -> Optional[User]:
     return None
 
 
+NOT_APPROVED = "not_approved"
+
+
+def _user_from_firebase(token: str, db: Session) -> Optional[User]:
+    """Firebase ID token -> approved Eshvyn user. Only emails an owner/admin added (or ESHVYN_OWNER_EMAILS) get in."""
+    from sqlalchemy import func
+    from app.firebase_auth import FirebaseTokenError, verify_id_token
+    from app.models import AuditLog, Organization
+    s = get_settings()
+    try:
+        claims = verify_id_token(token, s.firebase_project_id)
+    except FirebaseTokenError as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(exc))
+    email = claims["email"].lower()
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is None and email in {e.lower() for e in s.owner_emails}:
+        org = db.scalar(select(Organization).order_by(Organization.id))
+        if org is None:
+            org = Organization(name="Eshvyn Games")
+            db.add(org)
+            db.flush()
+        user = User(org_id=org.id, email=email, name=claims.get("name") or email.split("@")[0],
+                    password_hash="!firebase", role="owner")
+        db.add(user)
+        db.flush()
+        db.add(AuditLog(org_id=org.id, user_id=user.id, action="user.register", target=email, meta={"via": "firebase", "bootstrap_owner": True}))
+        db.commit()
+    if user is None or not user.is_active:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, {"code": NOT_APPROVED, "email": email,
+                            "message": f"{email} is not approved for this workspace. Ask an owner to add it under Admin → Users."})
+    now = utcnow()
+    if not user.last_login_at or (now - user.last_login_at).total_seconds() > 3600:
+        user.last_login_at = now
+        db.commit()
+    return user
+
+
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     token = request.cookies.get(COOKIE)
     user = decode_token(token, db) if token else None
@@ -79,6 +116,8 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
         auth = request.headers.get("authorization", "")
         if auth.lower().startswith("bearer esk_"):
             user = _user_from_api_key(auth.split(" ", 1)[1].strip(), db)
+        elif auth.lower().startswith("bearer ") and get_settings().firebase_project_id:
+            user = _user_from_firebase(auth.split(" ", 1)[1].strip(), db)
     if not user:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return user

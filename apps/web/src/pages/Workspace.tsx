@@ -6,10 +6,14 @@ import { ALL_FEATURES, findFeature } from "@eshvyn/shared";
 import { api, del, post } from "@/lib/api";
 import { fmtDateTime, fmtInt } from "@/lib/utils";
 import { Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, StatusBadge, TableSkeleton } from "@/components/ui";
-import { AppCell, Stars } from "@/components/AppCells";
+import { AppCell, ObservedInt, Stars } from "@/components/AppCells";
+import { useAuth } from "@/lib/auth";
+
+const READ_ONLY = "Your role is viewer (read-only). Ask an admin for member access to change this.";
 
 export function Watchlists() {
   const qc = useQueryClient();
+  const { canWrite } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ["watchlists"], queryFn: () => api<any[]>("/watchlists") });
   const [name, setName] = useState("");
   const [active, setActive] = useState<number | null>(null);
@@ -23,9 +27,11 @@ export function Watchlists() {
       <PageHeader title="Watchlists" subtitle="Track competitors and reference titles. Add apps from the explorer or any app page." />
       <div className="grid gap-4 lg:grid-cols-4">
         <Card className="p-3">
-          <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); name && create.mutate(); }}>
-            <Input placeholder="New watchlist" value={name} onChange={(e) => setName(e.target.value)} /><Button variant="primary" size="icon" aria-label="Create watchlist"><Plus size={16} /></Button>
-          </form>
+          {canWrite ? (
+            <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); name && create.mutate(); }}>
+              <Input placeholder="New watchlist" value={name} onChange={(e) => setName(e.target.value)} /><Button variant="primary" size="icon" aria-label="Create watchlist"><Plus size={16} /></Button>
+            </form>
+          ) : <p className="mb-3 text-xs text-muted" data-testid="read-only-note">{READ_ONLY}</p>}
           {isLoading ? <TableSkeleton rows={3} /> : (
             <ul className="space-y-1 text-sm">
               {data?.map((w) => (
@@ -36,18 +42,18 @@ export function Watchlists() {
           )}
         </Card>
         <Card className="lg:col-span-3 overflow-hidden">
-          {!sel ? <EmptyState title="Create your first watchlist" /> : (
+          {!sel ? <EmptyState title={canWrite ? "Create your first watchlist" : "No watchlists yet"} /> : (
             <>
-              <CardHeader title={detail.data?.name ?? "…"} subtitle={`${detail.data?.apps.length ?? 0} apps`} actions={<Button size="sm" variant="ghost" onClick={() => confirm("Delete this watchlist?") && remove.mutate(sel)}><Trash2 size={14} />Delete</Button>} />
+              <CardHeader title={detail.data?.name ?? "…"} subtitle={`${detail.data?.apps.length ?? 0} apps`} actions={canWrite ? <Button size="sm" variant="ghost" onClick={() => confirm("Delete this watchlist?") && remove.mutate(sel)}><Trash2 size={14} />Delete</Button> : undefined} />
               {detail.data?.apps.length ? (
                 <table className="data-table w-full text-sm">
                   <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Category</th><th>Rating</th><th className="text-right">Ratings</th><th></th></tr></thead>
                   <tbody>{detail.data.apps.map((a: any) => (
-                    <tr key={a.id}><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td className="text-xs"><Stars v={a.rating} /></td><td className="text-right text-xs">{fmtInt(a.rating_count)}</td>
-                      <td className="text-right"><Button size="sm" variant="ghost" onClick={() => removeApp.mutate(a.id)}>Remove</Button></td></tr>
+                    <tr key={a.id}><td><AppCell a={a} /></td><td className="text-xs">{a.primary_genre}</td><td className="text-xs"><Stars v={a.rating} tag /></td><td className="text-right text-xs"><ObservedInt v={a.rating_count} /></td>
+                      <td className="text-right">{canWrite && <Button size="sm" variant="ghost" onClick={() => removeApp.mutate(a.id)}>Remove</Button>}</td></tr>
                   ))}</tbody>
                 </table>
-              ) : <EmptyState title="Empty watchlist">Add apps from the <Link to="/apps" className="text-brand-700 underline">App Explorer</Link>.</EmptyState>}
+              ) : <EmptyState title="Empty watchlist">{canWrite ? <>Add apps from the <Link to="/apps" className="text-brand-700 underline">App Explorer</Link>.</> : "No apps in this watchlist."}</EmptyState>}
             </>
           )}
         </Card>
@@ -58,19 +64,21 @@ export function Watchlists() {
 
 export function SavedSearches() {
   const qc = useQueryClient();
+  const { canWrite } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ["saved-searches"], queryFn: () => api<any[]>("/saved-searches") });
   const remove = useMutation({ mutationFn: (id: number) => del(`/saved-searches/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ["saved-searches"] }) });
   return (
     <div className="space-y-4">
       <PageHeader title="Saved Searches" subtitle="Saved App Explorer filter sets for your organization" />
+      {!canWrite && <p className="text-xs text-muted" data-testid="read-only-note">{READ_ONLY}</p>}
       <Card className="overflow-hidden">
-        {isLoading ? <TableSkeleton rows={4} /> : !data?.length ? <EmptyState title="No saved searches">Use “Save search” in the App Explorer.</EmptyState> : (
+        {isLoading ? <TableSkeleton rows={4} /> : !data?.length ? <EmptyState title="No saved searches">{canWrite ? "Use “Save search” in the App Explorer." : "Members can save App Explorer filters here."}</EmptyState> : (
           <table className="data-table w-full text-sm">
             <thead><tr className="text-left text-xs text-muted"><th>Name</th><th>Filters</th><th>Created</th><th></th></tr></thead>
             <tbody>{data.map((s) => (
               <tr key={s.id}><td><Link className="font-medium hover:underline" to={`${s.route}?${new URLSearchParams(s.query)}`}>{s.name}</Link></td>
                 <td className="max-w-md truncate text-xs text-muted">{Object.entries(s.query).filter(([k]) => !["page", "page_size"].includes(k)).map(([k, v]) => `${k}=${v}`).join(" · ") || "—"}</td>
-                <td className="text-xs">{fmtDateTime(s.created_at)}</td><td className="text-right"><Button size="sm" variant="ghost" onClick={() => remove.mutate(s.id)}>Delete</Button></td></tr>
+                <td className="text-xs">{fmtDateTime(s.created_at)}</td><td className="text-right">{canWrite && <Button size="sm" variant="ghost" onClick={() => remove.mutate(s.id)}>Delete</Button>}</td></tr>
             ))}</tbody>
           </table>
         )}

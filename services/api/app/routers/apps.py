@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/apps", tags=["apps"])
 
 SORTS = {
     "name": App.name, "rating": App.rating, "rating_count": App.rating_count, "release_date": App.release_date,
-    "play_installs": PlayListing.min_installs, "updated": App.current_version_date, "price": App.price, "first_seen": App.first_seen,
+    "play_installs": PlayListing.min_installs, "updated": App.current_version_date, "price": App.price, "first_seen": App.first_seen, "last_viewed": App.last_viewed_at,
 }
 
 
@@ -104,8 +104,10 @@ def explorer(q_dl=Depends(_common), sort: str = Query("rating_count"), order: st
     col = dl.c.value if sort == "downloads" else SORTS.get(sort, App.rating_count)
     ordered = stmt.order_by(col.is_(None), col.desc() if order == "desc" else col.asc(), App.id)
     rows = db.scalars(ordered.offset((page - 1) * page_size).limit(page_size)).unique().all()
+    from app import appgazers
     est = est_mod.load(db, [a.id for a in rows], "us")
-    return {"data": [app_row(a, est=est.get(a.id)) for a in rows],
+    ag_map = appgazers.load_map(db, [a.id for a in rows])
+    return {"data": [app_row(a, est=est.get(a.id), ag=ag_map.get(a.id)) for a in rows],
             "meta": {"total": total, "page": page, "page_size": page_size, "sort": sort, "order": order}}
 
 
@@ -116,17 +118,20 @@ EXPORT_COLS = ["id", "store", "play_installs_global_lower_bound", "external_id",
 
 
 def _export_rows(db: Session, q_dl):
+    from app import appgazers
     stmt, _ = q_dl
     apps = db.scalars(stmt.order_by(App.rating_count.desc()).limit(50000)).unique().all()
     est = est_mod.load(db, [a.id for a in apps], "us")
+    ag_map = appgazers.load_map(db, [a.id for a in apps])
     for a in apps:
-        r = app_row(a, est=est.get(a.id))
+        r = app_row(a, est=est.get(a.id), ag=ag_map.get(a.id))
         d = r["downloads_lifetime"]
+        rev_disp = r["revenue_30d"].get("display") or "Insufficient data"
         yield [r["id"], r["store"], r["play_installs"].get("value") if r["store"] == "google_play" else "", r["external_id"], r["name"], (r["publisher"] or {}).get("name", ""), r["primary_genre"],
                r["is_game"], r["price"], r["currency"], r["rating"], r["rating_count"], r["release_date"],
                r["current_version_date"], d.get("value", "Insufficient data") if d["value"] is not None else "Insufficient data",
                d.get("lower", ""), d.get("upper", ""), d.get("confidence", ""), d.get("model_version", ""),
-               "Insufficient data"]
+               rev_disp]
 
 
 @router.get("/export")
@@ -185,14 +190,28 @@ def detail(app_id: int, tasks: BackgroundTasks, user: User = Depends(current_use
     from app.play_ingest import capture_counter_if_stale
     from app.models import utcnow as _now
     a.last_viewed_at = _now()
+    if a.store == "google_play" and (not a.release_date or not (a.play_listing and a.play_listing.max_installs)):
+        # Fill release date + exact install counter now (one RPC, cached) so lifetime averages aren't "Unavailable".
+        from app import store_details as sd
+        from app.play_ingest import apply_brief
+        try:
+            cc = a.metadata_country or "us"
+            apply_brief(db, a, sd.play_briefs([a.external_id], cc).get(a.external_id), cc)
+        except Exception:
+            pass
     db.commit()
+    db.refresh(a)
     if a.store == "google_play":
         tasks.add_task(capture_counter_if_stale, a.id)
+    from app import appgazers
     t = db.get(TrackedApp, (user.org_id, a.id))
     by_country = {cc: est_mod.load(db, [a.id], cc).get(a.id, {}) for cc in ("us", "pk")}
-    d = app_detail(a, est=by_country["us"])
+    ag_row = appgazers.get_or_fetch(db, a) if a.store in ("ios", "google_play") else None
+    d = app_detail(a, est=by_country["us"], ag=ag_row)
     d["tracked_kind"] = t.kind if t else None
     d["play_lifetime_average"] = _lifetime_average(a)
+    d["play_install_counter"] = a.play_listing.max_installs if a.store == "google_play" and a.play_listing else None
+    d["appgazers_estimate"] = appgazers.to_dict(ag_row)
     if a.store == "google_play":
         from app import revenue_model as rm
         d["revenue_estimate"] = rm.estimate_for(db, user.org_id, a)
@@ -206,6 +225,79 @@ def detail(app_id: int, tasks: BackgroundTasks, user: User = Depends(current_use
     d["chart_presence"] = [{"country": c, "category_id": g, "chart": ch, "best_rank": r, "last_seen": t.isoformat()}
                            for c, g, ch, r, t in sorted(latest, key=lambda x: x[3])]
     return d
+
+
+def _fill_missing(db: Session, a: App, d: dict) -> list:
+    """Backfill empty App/Publisher fields from the richer store details. Never overwrites a known value."""
+    filled = []
+
+    def day(v):
+        try:
+            return dt.date.fromisoformat(str(v)[:10]) if v else None
+        except ValueError:
+            return None
+    compat = d.get("compat") or {}
+    money = d.get("monetization") or {}
+    pairs = [("release_date", day(d.get("released"))), ("current_version_date", day(d.get("updated"))),
+             ("content_rating", ((d.get("content_rating") or {}).get("label") or "")[:20]), ("has_iap", money.get("has_iap"))]
+    if a.store == "google_play":
+        pairs += [("min_os", (compat.get("min_android") or "")[:20]), ("current_version", (compat.get("version") or "")[:60])]
+    else:
+        pairs += [("min_os", (compat.get("min_ios") or "")[:20]), ("file_size_bytes", compat.get("size_bytes")),
+                  ("languages", d.get("languages") or None)]
+    for field, value in pairs:
+        if value not in (None, "", []) and getattr(a, field) in (None, "", []):
+            setattr(a, field, value)
+            filled.append(field)
+    dev = d.get("developer") or {}
+    pub = a.publisher
+    if pub:
+        if dev.get("website") and not pub.website:
+            pub.website = dev["website"][:500]
+            filled.append("publisher.website")
+        legal = dev.get("legal_name") or dev.get("seller")
+        if legal and not pub.seller_name:
+            pub.seller_name = legal[:300]
+            filled.append("publisher.seller_name")
+        if dev.get("country") and not pub.country:
+            pub.country, pub.country_source = dev["country"], "google_play_legal_address"
+            filled.append("publisher.country")
+    if filled:
+        db.commit()
+    return filled
+
+
+@router.get("/{app_id}/store-details")
+def store_details(app_id: int, country: Optional[str] = Query(None, min_length=2, max_length=2),
+                  _: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Spyglass-style listing details: ratings histogram, devices, monetization, app-ads.txt, developer, privacy, availability."""
+    from app import store_details as sd
+    a = _get_app(db, app_id)
+    cc = (country or a.metadata_country or "us").lower()
+    try:
+        d = sd.play_details(a.external_id, cc) if a.store == "google_play" else sd.appstore_details(a.external_id, cc)
+    except Exception as exc:  # network error or store format change: report it, don't 500 the page
+        raise HTTPException(502, f"Store details unavailable: {exc}")
+    if not d.get("available"):
+        return d
+    d = dict(d)  # the cached dict is shared; annotate a copy
+    website = (d.get("developer") or {}).get("website") or (a.publisher.website if a.publisher else "")
+    try:
+        d["app_ads"] = sd.app_ads(website)
+    except Exception as exc:
+        d["app_ads"] = {"state": "error", "error": str(exc)}
+    d["filled_fields"] = _fill_missing(db, a, d)
+    return d
+
+
+@router.get("/{app_id}/store-details/availability")
+def store_availability(app_id: int, _: User = Depends(current_user), db: Session = Depends(get_db)):
+    """App Store storefront availability (Google Play availability already comes with store-details)."""
+    from app import store_details as sd
+    a = _get_app(db, app_id)
+    if a.store != "ios":
+        raise HTTPException(400, "Availability probe is for App Store apps; Google Play returns it in store-details")
+    return sd.appstore_availability(a.external_id)
 
 
 @router.get("/{app_id}/ranks")
@@ -264,15 +356,18 @@ def estimates(app_id: int, _: User = Depends(current_user), db: Session = Depend
 @router.post("/{app_id}/refresh")
 def refresh(app_id: int, country: str = "us", user: User = Depends(require_role("member")),
             db: Session = Depends(get_db)):
+    from app import appgazers
     a = _get_app(db, app_id)
     if a.store == "google_play":
         from app.play_ingest import refresh_play
         j = refresh_play(db, a, country.lower())
         if j.status == "failed":
             raise HTTPException(502, j.error)
+        appgazers.get_or_fetch(db, a, force=True)
         return {"jobs": [{"id": j.id, "type": j.job_type, "status": j.status, "records": j.records_written, "error": j.error}]}
     j1 = enrich_apps(db, country=country, app_ids=[a.id])
     j2 = collect_reviews(db, a, country=country, pages=2)
+    appgazers.get_or_fetch(db, a, force=True)
     return {"jobs": [{"id": j.id, "type": j.job_type, "status": j.status, "records": j.records_written} for j in (j1, j2)]}
 
 

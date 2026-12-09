@@ -45,10 +45,20 @@ G = {
         ("Alerts", None, NS, "", "Milestone 7 (email/Slack)"),
         ("Recent Activity", "/activity", TEST, "", "Org audit trail"),
     ],
+    "Trend Finder": [
+        ("Best Clone Bets", "/trends/best", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "Top 50 new rising free games across sources, ranked by momentum score x Google Play fit"),
+        ("Google Play New Free", "/trends/google_play_new", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "New free games on the Top Free list of every game genre, with download pace from the install counter"),
+        ("App Store New Free", "/trends/ios_new", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "Apple's New Free games feed + genre Top Free lists, new games only"),
+        ("Google Play Rising", "/trends/google_play", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "New games climbing Top Free, with install counter growth"),
+        ("App Store Rising", "/trends/ios", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "New games climbing Top Free; flags ones not on Google Play"),
+        ("Steam Rising", "/trends/steam", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "New Steam releases on top sellers, most played and new releases"),
+        ("Roblox Rising", "/trends/roblox", TEST, "Google Play/App Store charts + Steam charts + Roblox discovery lists (public)", "New experiences on Up-and-Coming, Top Trending and Top Playing"),
+        ("Trend Shortlist", "/trends/shortlist", TEST, "your team's picks", "Games your team saved as clone candidates, with notes"),
+    ],
     "App Intelligence": [
         ("App Explorer", "/apps", TEST, APPLE, "Server-side filters, AND/OR, sort, export, bulk actions"),
-        ("App Overview", "/apps", TEST, APPLE, "Open any app from the explorer"),
-        ("App Details", "/apps", TEST, APPLE, "Open any app from the explorer"),
+        ("App Overview", "/app-intel/overview", TEST, APPLE, "Pick an app: KPIs, store details, description, chart presence"),
+        ("App Details", "/app-intel/details", TEST, APPLE, "Pick an app: availability, ratings, monetization, developer, privacy"),
         ("Top Apps", "/apps?sort=rating_count", TEST, APPLE, "Ranked by observed rating count (proxy, not downloads)"),
         ("Top Games", "/apps?is_game=true&sort=rating_count", TEST, APPLE, ""),
         ("Top Publishers", "/publishers", TEST, APPLE, ""),
@@ -57,54 +67,54 @@ G = {
         ("Breakout Apps", None, NS, APPLE, "Needs 30+ days of rank history"),
         ("Downloads", "/apps?sort=downloads", TEST, "Ratings-ratio model v0 on real Apple rating counts (US + PK)", "Estimated, uncalibrated; range + confidence shown"),
         ("Revenue", None, AWAIT, EST, "Shown as 'Insufficient data'"),
-        ("Revenue Per Download", None, AWAIT, EST, ""),
-        ("Market Share", None, AWAIT, EST, ""),
+        ("Revenue Per Download", "/revenue-per-download", TEST, "appgazers_public + own imports", "30-day revenue ÷ downloads for every app in an observed chart; median by genre; your imported RPI"),
+        ("Market Share", "/market-share", TEST, "appgazers_public", "Publisher/app share of estimated 30-day revenue and downloads within a chart; top-3 share, HHI, coverage"),
         ("Category Rankings", "/charts", TEST, APPLE, "Top 100 per category/country"),
         ("Country Rankings", "/charts", TEST, APPLE, ""),
-        ("Historical Rankings", "/apps", TEST, APPLE, "App detail > Rankings tab"),
-        ("App Update Timeline", "/apps", TEST, APPLE, "App detail > Versions tab (daily snapshots)"),
-        ("App Metadata", "/apps", TEST, APPLE, ""),
-        ("App Screenshots", "/apps", TEST, APPLE, ""),
-        ("Ratings", "/apps", TEST, APPLE, ""),
-        ("Reviews", "/apps", TEST, "apple_reviews_rss", "Latest ~500/country"),
+        ("Historical Rankings", "/app-intel/rankings", TEST, APPLE, "Pick an app: rank history per country/category/chart"),
+        ("App Update Timeline", "/app-intel/versions", TEST, APPLE, "Pick an app: versions and release notes (daily snapshots)"),
+        ("App Metadata", "/app-intel/metadata", TEST, APPLE, "Pick an app: listing metadata"),
+        ("App Screenshots", "/app-intel/screenshots", TEST, APPLE, "Pick an app: store screenshots"),
+        ("Ratings", "/app-intel/ratings", TEST, APPLE, "Pick an app: rating distribution, per-star counts, ratings by device"),
+        ("Reviews", "/app-intel/reviews", TEST, "apple_reviews_rss", "Pick an app: latest ~500 reviews per country"),
         ("Similar Applications", None, NS, APPLE, "Embedding similarity (Milestone 3)"),
         ("Competitor Comparison", "/compare", TEST, APPLE, "Select apps in explorer > Compare"),
-        ("SDK Intelligence", None, NS, SDK, "Milestone 5"),
+        ("SDK Intelligence", "/sdk-intelligence", TEST, "app-ads.txt (IAB) from developer websites", "Ad-network SDK adoption across a chart from developers' app-ads.txt (DIRECT accounts)"),
     ],
     "Store Intelligence": [
         ("Store Overview", "/charts", TEST, APPLE, ""),
         ("Google Play Intelligence", "/apps?store=google_play", TEST, "google_play_public", "Public charts, search, listings, install brackets and recent reviews; country downloads/revenue unavailable"),
-        ("Apple App Store Intelligence", "/charts", TEST, APPLE, ""),
+        ("Apple App Store Intelligence", "/charts?store=ios", TEST, APPLE, ""),
         ("Top Free Apps", "/charts?chart=free", TEST, APPLE, ""),
         ("Top Paid Apps", "/charts?chart=paid", TEST, APPLE, ""),
         ("Top Grossing Apps", "/charts?chart=grossing", TEST, APPLE, ""),
         ("Top Free Games", "/charts?chart=free&category_id=6014", TEST, APPLE, ""),
         ("Top Grossing Games", "/charts?chart=grossing&category_id=6014", TEST, APPLE, ""),
         ("Category Performance", None, AWAIT, EST, ""),
-        ("Country Performance", None, AWAIT, EST, ""),
-        ("Market Size", None, AWAIT, EST, ""),
-        ("Market Growth", None, AWAIT, EST, ""),
+        ("Country Performance", "/country-performance", TEST, "itunes_lookup per storefront + google_play_rpc per country", "One app across 34 storefronts: listed or not, local ratings/reviews, local chart badge, local release date"),
+        ("Market Size", "/market-size", TEST, "appgazers_public", "Estimated 30-day revenue/downloads of today's top-chart games by genre, with coverage"),
+        ("Market Growth", "/market-growth", TEST, "public counters + daily market snapshots", "Genre growth from daily Play install counters / iOS ratings, chart turnover, market-size history"),
         ("Download Growth", None, AWAIT, EST, ""),
-        ("Revenue Growth", None, AWAIT, EST, ""),
+        ("Revenue Growth", "/revenue-growth", TEST, "observed grossing charts + appgazers_public", "Top Grossing rank risers/fallers with 30-day revenue bands; revenue % change from daily estimate history"),
         ("Publisher Rankings", "/publishers", TEST, APPLE, "By app count / ratings (observed)"),
-        ("Custom Market Segments", None, NS, APPLE, ""),
-        ("Downloads by Acquisition Source", None, AWAIT, EST, ""),
-        ("Store Featuring Analysis", None, NS, "App Store editorial collector", ""),
+        ("Custom Market Segments", "/market-segments", TEST, "public store observations", "Saved filter-defined markets: size, charting apps, publishers, genres, estimated revenue"),
+        ("Downloads by Acquisition Source", "/acquisition-sources", TEST, "first-party console exports", "Own apps only: Play Console store-listing acquisition / App Store Connect sources CSV import"),
+        ("Store Featuring Analysis", "/store-featuring", TEST, "App Store Today page + Google Play home clusters", "Daily capture of editorial placements: sections, apps, days featured, your tracked apps"),
     ],
     "Publisher Intelligence": [
         ("Publisher Explorer", "/publishers", TEST, APPLE, ""),
-        ("Publisher Profile", "/publishers", TEST, APPLE, ""),
-        ("Publisher Portfolio", "/publishers", TEST, APPLE, "Full portfolio via Lookup refresh"),
-        ("Publisher Downloads", "/publishers", TEST, "Ratings-ratio model v0", "Sum of per-app US estimates"),
-        ("Publisher Revenue", None, AWAIT, EST, ""),
-        ("Publisher Growth", None, AWAIT, EST, ""),
-        ("Publisher Market Share", None, AWAIT, EST, ""),
-        ("Publisher Countries", None, BLOCK, "DSA trader data / registries", "Apple public API omits developer country"),
-        ("Publisher Categories", "/publishers", TEST, APPLE, ""),
-        ("Top Publisher Applications", "/publishers", TEST, APPLE, ""),
-        ("Publisher Launch History", "/publishers", TEST, APPLE, ""),
+        ("Publisher Profile", "/publisher-intel/profile", TEST, APPLE, "Pick a publisher: KPIs, revenue & growth, ads, portfolio, categories, competitors, launches"),
+        ("Publisher Portfolio", "/publisher-intel/portfolio", TEST, APPLE, "Pick a publisher: every app; Fetch full portfolio pulls the rest from the store"),
+        ("Publisher Downloads", "/publisher-intel/downloads", TEST, "public install counters + appgazers_public", "Pick a publisher: lifetime installs (exact counters), 30-day downloads, installs/day"),
+        ("Publisher Revenue", "/publisher-revenue", TEST, "appgazers_public", "30-day revenue per publisher from its charting apps; full-portfolio revenue on the profile"),
+        ("Publisher Growth", "/publisher-growth", TEST, "public counters + chart positions", "Installs/day or ratings/day, chart positions gained/lost, launches in 90 days"),
+        ("Publisher Market Share", "/publisher-market-share", TEST, "chart positions + appgazers_public", "Rank-weighted chart share, positions, top-5 share, HHI, estimated revenue/download share"),
+        ("Publisher Countries", "/publisher-countries", TEST, "Google Play DSA address + Google Ads verified advertiser", "Developer HQ countries and which countries' studios own the chart positions; coverage shown"),
+        ("Publisher Categories", "/publisher-intel/categories", TEST, APPLE, "Pick a publisher: category mix"),
+        ("Top Publisher Applications", "/publisher-intel/top-apps", TEST, APPLE, "Pick a publisher: apps ranked by ratings with installs and best rank"),
+        ("Publisher Launch History", "/publisher-intel/launches", TEST, APPLE, "Pick a publisher: release dates and cadence"),
         ("Publisher Competitors", None, NS, APPLE, ""),
-        ("Publisher Advertising Activity", None, AWAIT, ADS, ""),
+        ("Publisher Advertising Activity", "/publisher-ads", TEST, "google_ads_transparency_center", "Verified Google advertiser match, ad counts all-time and per region (30d), formats, last seen"),
         ("Publisher Comparison", None, NS, APPLE, ""),
     ],
     "ASO Intelligence": [(n, None, NS, "Apple Search API + Apple Search Ads popularity", "Milestone 4") for n in [
@@ -196,7 +206,7 @@ G = {
         ("Competitor Watchlist", "/watchlists", TEST, APPLE, ""),
     ],
     "AI Assistant": [(n, None, NS, LLM, "Milestone 7") for n in [
-        "Ask Eshvyn", "Market Reports", "Opportunity Generator", "Roadmap Generator"]],
+        "Opportunity Generator", "Roadmap Generator"]],  # Ask Eshvyn and Market Reports turned off by the owner
     "Developer": [
         ("API Keys", "/settings", TEST, "", "Create/revoke personal API keys"),
         ("API Documentation", "http://localhost:8000/docs", TEST, "", "OpenAPI (FastAPI)"),
@@ -238,7 +248,7 @@ PUBLIC_ROUTES = {
     "Keyword Suggestions": ("/aso", "Google Play public autocomplete; no volume estimates"),
     "Keyword Rankings": ("/aso", "Observed public search-result positions; not personalized device ranks"),
     "Keyword Ranking History": ("/aso", "Stored hourly observations from user-triggered research"),
-    "Similar Applications": ("/apps", "Open an app's Similar apps tab: Play recommendations or explicitly labeled Apple same-category matches"),
+    "Similar Applications": ("/app-intel/similar", "Pick an app: Play recommendations enriched with installs/rating/developer, or labeled Apple same-category matches"),
     "Game Explorer": ("/apps?is_game=true", "Filter and compare collected games from both stores"),
     "Game Launches": ("/apps?is_game=true&sort=release_date&order=desc", "Observed release dates, newest first"),
     "Game Comparison": ("/compare", "Select games in Explorer, then compare public metrics and rank history"),
@@ -283,8 +293,8 @@ UPDATES = {
     "Trending Game Mechanics": ("/game-iq?tab=performance", "Mechanic chart presence in PK (demand/supply)", OBS),
     "Market Opportunity Finder": ("/game-iq?tab=concepts", "Concept list from PK charts", OBS),
     "Six-Month Production Roadmap": ("/game-iq?tab=concepts", "Redefined: up to 30 evidence-ranked non-puzzle concepts slotted across 6 months; not AI-generated", OBS),
-    "Publisher Comparison": ("/publishers", "Select 2–6 publishers in Publisher Explorer → Compare selected", OBS),
-    "Publisher Competitors": ("/publishers", "Publisher profile → Competing publishers (store-category overlap)", OBS),
+    "Publisher Comparison": ("/publishers/compare", "Select 2–6 publishers in Publisher Explorer → Compare selected", OBS),
+    "Publisher Competitors": ("/publisher-intel/competitors", "Publisher profile → Competing publishers (store-category overlap)", OBS),
     "Localization Opportunities": ("/apps", "App Store app page → Localization gaps vs tracked competitors (Apple languages)", OBS),
     "Emerging Game Studios": ("/pakistan", "Studios charting in PK with a recent first release and ≤15 apps (origin country not public)", OBS),
     "Competitor Launch Patterns": ("/dashboard", "Releases by tracked competitors' studios + publisher launch cadence", OBS),
@@ -293,17 +303,17 @@ UPDATES = {
     "Game Update Monitoring": ("/dashboard", "Redefined: observed version changes of tracked games (change feed + new-version alerts)", OBS),
     "Estimation Model Monitoring": ("/admin/models", "Model versions, estimate counts by store country, confidence, validation status", ""),
     "Saved Reports": ("/reports", "Redefined: printable competitor report (Print → Save as PDF) from live data; not stored", OBS),
-    "Download Growth": ("/apps", "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day", OBS),
-    "Publisher Countries": None,
+    "Download Growth": ("/app-intel/downloads", "Google Play: installs per day / 7d / 30d / month from the public install counter (worldwide), from the first collection day", OBS),
     "Custom Dashboards": ("/dashboards", "Build/share boards from 11 live widget types (KPIs, tracked apps, installs, metrics, compare, top chart, genre share, breakouts, keywords, alerts, revenue)", OBS),
     "Revenue": ("/revenue", "Competitor revenue = observed Play installs × your own revenue per install (calibrated on your imports); estimated, with range + backtest", OBS),
     "MCP Server": ("/settings", "services/mcp stdio server (11 tools) using an Eshvyn API key", ""),
+    "Organic Visibility": ("/aso/tracking", "Observed top-20 keyword visibility score (0–100) across tracked apps & competitors", OBS),
+    "Keyword Difficulty": ("/aso", "Observed top-10 SERP competition difficulty (rating counts & title-match saturation); not search volume", OBS),
+    "App Icon Analysis": ("/aso/tracking", "Observed icon presence & listing asset audit", OBS),
+    "Screenshot Analysis": ("/aso/tracking", "Observed screenshot count benchmarked against same-category leaders", OBS),
 }
 # Features that need something we don't have (keys, accounts, licensed data, analysts). Kept visible.
 EXTERNAL = {
-    "Search Ads Intelligence": "Apple Search Ads advertiser account (popularity + bidding data)",
-    "App Icon Analysis": "Vision model (LLM API key or local model)",
-    "Screenshot Analysis": "Vision model (LLM API key or local model)",
     "SDK Intelligence": "Lawful APK/IPA source (Play doesn't permit APK download) + SDK signature DB",
     "SDK and Engine Distribution": "Lawful APK/IPA source + SDK signature DB",
 }
@@ -322,22 +332,18 @@ REDEFINE = {
     "Wishlist Conversion": "Requires private Steamworks data.",
     "Followers": "Community follower counts are not exposed by an official public API.",
     "Average Playtime": "Not published by official public endpoints without per-user data.",
-    "Keyword Traffic": "Stores don't publish search volume; Apple Search Ads popularity needs an advertiser account.",
-    "Keyword Difficulty": "No public ground truth; any score would be invented. Needs Apple Search Ads data.",
-    "Keyword Download Estimates": "Requires search volume + conversion ground truth (not public).",
     "Core Gameplay Loops": "Not reliably inferable from listing text; needs human gameplay review.",
     "Meta Gameplay": "Not reliably inferable from listing text; needs human gameplay review.",
     "Camera Perspective": "Needs screenshot/video analysis or human review.",
     "Art Styles": "Needs screenshot analysis (vision model) or human review.",
     "Progression Systems": "Needs gameplay review.",
-    "Keyword Opportunity Score": "Needs search volume; a score from positions alone would be invented.",
     "Product Models": "Needs gameplay review.",
 }
 # Verified in the running app (browser) on 2026-11-26 phase 3 AND covered by tests.
 VERIFIED_P3 = {
     "My Applications", "Live App & Publisher Search", "Tracked Competitors", "Executive Dashboard", "Alerts", "Notifications",
-    "Category Performance", "Genre Performance", "Keyword Rankings", "Keyword Ranking History", "Competitor Keywords",
-    "Keyword Gap Analysis", "Metadata Optimization", "Description Analysis", "ASO Recommendations",
+    "Category Performance", "Genre Performance", "Keyword Explorer", "Keyword Research", "Keyword Suggestions", "Keyword Rankings", "Keyword Ranking History", "Competitor Keywords",
+    "Keyword Gap Analysis", "Organic Visibility", "Keyword Difficulty", "Metadata Optimization", "Description Analysis", "ASO Recommendations", "App Icon Analysis", "Screenshot Analysis",
     "Game Overview", "Game Explorer", "Game Taxonomy", "Gameplay Mechanics", "Game Themes", "Monetization Models",
     "Multiplayer Classification", "Subgenre Performance", "Market Saturation", "Game Opportunity Finder",
     "Steam Intelligence", "PC Game Explorer", "Current Game Prices", "Discounts", "Reviews (Steam)", "Player Counts",
@@ -345,6 +351,29 @@ VERIFIED_P3 = {
     "Trending Game Mechanics", "Publisher Comparison", "Publisher Competitors", "Localization Opportunities",
     "Emerging Game Studios", "Competitor Launch Patterns", "Release Calendar", "Upcoming Games", "Saved Reports",
     "Estimation Model Monitoring", "Game Update Monitoring",
+}
+
+# ASO Intelligence: every item opens its own page or the exact section (applied after all other overrides).
+ASO_FINAL = {
+    "Keyword Explorer": ("/aso", "Live public search results, store autocomplete suggestions, traffic, difficulty and opportunity", "public store observations"),
+    "Keyword Research": ("/aso", "Live keyword research: results, suggestions, traffic/difficulty/opportunity, recorded positions", "public store observations"),
+    "Keyword Suggestions": ("/aso", "Each store's own autocomplete (Google Play suggestion RPC, App Store search hints)", "public store observations"),
+    "Keyword Rankings": ("/aso/tracking#rankings", "Saved keywords re-checked daily; my best observed position + change", "public store observations"),
+    "Keyword Ranking History": ("/aso/tracking#history", "Position history chart for my apps and competitors per tracked keyword", "public store observations"),
+    "Keyword Traffic": ("/aso/traffic", "Estimated 0–100 traffic from autocomplete depth on both stores; not search volume", "store autocomplete (estimated)"),
+    "Keyword Difficulty": ("/aso", "Observed top-10 competition (rating counts, title matches), 0–100", "public store observations"),
+    "Keyword Opportunity Score": ("/aso/opportunities", "Seed + autocomplete expansions ranked by √(traffic × (100 − difficulty))", "store autocomplete + observed results (estimated)"),
+    "Keyword Download Estimates": ("/aso/keyword-downloads", "Own apps: installs per search term from Play Console search-terms report (first-party)", "first-party console exports"),
+    "Competitor Keywords": ("/aso/tracking#rankings", "Best competitor position per tracked keyword", "public store observations"),
+    "Keyword Gap Analysis": ("/aso/tracking#gap", "Tracked keywords where competitors appear and my apps don't", "public store observations"),
+    "Organic Visibility": ("/aso/tracking#visibility", "Observed top-20 keyword visibility score (0–100) across tracked apps & competitors", "public store observations"),
+    "Search Ads Intelligence": ("/aso/search-ads", "Keyword top-10 publishers' Google ad activity + your Apple Search Ads / Google Ads search-term results", "google_ads_transparency + first-party reports"),
+    "Metadata Optimization": ("/aso/metadata", "Any app: title length vs limit, tracked-keyword coverage, density and positions", "public store observations"),
+    "Localization Opportunities": ("/app-intel/localization", "Pick an App Store app: languages competitors support that it doesn't", "public store observations"),
+    "App Icon Analysis": ("/aso/icon", "Icon colors, brightness, contrast and distinctiveness vs category leaders (measured from the image)", "public store observations"),
+    "Screenshot Analysis": ("/aso/screenshots", "Screenshot count and orientation vs category leaders, with previews", "public store observations"),
+    "Description Analysis": ("/aso/description", "Length vs leaders, first line, bullets, top terms, category terms missing", "public store observations"),
+    "ASO Recommendations": ("/aso/recommendations", "Prioritised rule-based recommendations from the listing audit; not algorithm predictions", "public store observations"),
 }
 
 items, groups = [], []
@@ -357,10 +386,139 @@ for gname, rows in G.items():
         if name in UPDATES and UPDATES[name]:
             route, note, provider = UPDATES[name]
             status = TEST
-        if name in EXTERNAL or (gname in EXTERNAL_GROUPS and name not in UPDATES):
+        # App Intelligence > SDK Intelligence is the app-ads.txt ad-network view (public); the APK-based group stays external.
+        app_ads_sdk = gname == "App Intelligence" and name == "SDK Intelligence"
+        if (name in EXTERNAL and not app_ads_sdk) or (gname in EXTERNAL_GROUPS and name not in UPDATES):
             route, status, provider = None, AWAIT, EXTERNAL.get(name) or EXTERNAL_GROUPS[gname]
-        if name in REDEFINE:
+        if name in REDEFINE and not (gname == "Pakistan Games" and name in ("Pakistani Game Publishers", "Pakistani Game Developers")):
             route, status, note = None, BLOCK, "Redefined: " + REDEFINE[name]
+        if gname == "ASO Intelligence" and name in ASO_FINAL:
+            route, note, provider = ASO_FINAL[name]
+            if status in (NS, AWAIT, BLOCK, IMPL):
+                status = TEST
+        ad_routes = {'Advertising Overview': 'overview', 'Creative Explorer': 'explorer', 'Top Advertisers': 'advertisers', 'Top Ad Publishers': 'publishers', 'Advertising Networks': 'networks', 'Image Advertisements': 'image', 'Video Advertisements': 'video', 'Playable Advertisements': 'playable', 'Advertising Formats': 'formats', 'Creative First Seen': 'first', 'Creative Last Seen': 'last', 'Creative Activity Timeline': 'timeline', 'Creative Variations': 'variations', 'Advertising Impressions': 'impressions', 'Share of Voice': 'voice', 'Advertising Spend Estimates': 'spend', 'Advertising Geography': 'geography', 'Campaign Trends': 'campaigns', 'Advertising Placements': 'placements', 'Creative Messaging': 'messaging', 'CTA Analysis': 'cta', 'Paid User Acquisition': 'acquisition', 'Creative Comparison': 'comparison', 'Creative Bookmarks': 'bookmarks', 'AI Creative Analysis': 'ai'}
+        if gname == "Advertising Intelligence" and name in ad_routes:
+            route, status, provider = "/advertising/" + ad_routes[name], TEST, "workspace records / public samples / supplied reports / optional local AI"
+            note = "Implemented workspace analysis, not market-wide coverage. Performance needs reports; AI needs a local Ollama model."
+
+        usage_routes = {'Usage Overview': 'overview', 'Daily Active Users': 'dau', 'Weekly Active Users': 'wau', 'Monthly Active Users': 'mau', 'DAU/MAU Ratio': 'stickiness', 'Active User Growth': 'growth', 'Session Count': 'sessions', 'Session Duration': 'duration', 'Session Frequency': 'frequency', 'Time Spent': 'time', 'D1 Retention': 'd1', 'D7 Retention': 'd7', 'D14 Retention': 'd14', 'D30 Retention': 'd30', 'Churn Rate': 'churn', 'Install Base': 'install-base', 'Market Penetration': 'penetration', 'Audience Overlap': 'overlap', 'Geographic Usage': 'geography', 'Metro Usage': 'metro', 'Engagement Benchmarking': 'benchmark'}
+        if gname == "Usage Intelligence" and name in usage_routes:
+            route, status = "/usage/" + usage_routes[name], TEST
+            provider = "public Play install counters" if name in ("Install Base", "Market Penetration") else "first-party analytics import (GameAnalytics / Firebase / Play Console)"
+            note = ("Observed public install counters; genre share within this database." if name in ("Install Base", "Market Penetration")
+                    else "Needs cross-app user IDs or a consented panel; explained on the page." if name == "Audience Overlap"
+                    else "Your own apps' imported analytics; competitors' usage is not estimated.")
+
+        gameiq_routes = {'Game Genres': 'genres', 'Game Subgenres': 'subgenres', 'Game Features': 'features',
+                         'Trending Mechanics': 'trending', 'Emerging Genres': 'emerging', 'Core Gameplay Loops': 'core-loops',
+                         'Meta Gameplay': 'meta', 'Camera Perspective': 'camera', 'Art Styles': 'art-styles',
+                         'Progression Systems': 'progression', 'Product Models': 'product-models'}
+        if gname == "Game IQ" and name in gameiq_routes:
+            route, status = "/game-iq/" + gameiq_routes[name], TEST
+            review = gameiq_routes[name] in ('core-loops', 'meta', 'camera', 'art-styles', 'progression', 'product-models')
+            provider = "analyst review (optional local vision suggestion)" if review else "public store observations"
+            note = ("Filled by your team's game reviews; distribution covers reviewed games only, never guessed." if review
+                    else "Public charts, store genres, release dates and listing text already collected.")
+
+        mon_routes = {'Monetization Overview': 'overview', 'IAP Revenue': 'iap', 'Paid App Revenue': 'paid', 'Subscription Revenue': 'subscription',
+                      'Advertising Revenue': 'ads', 'Web Store Revenue': 'web', 'Gross Consumer Spending': 'gross',
+                      'Estimated Developer Proceeds': 'proceeds', 'Revenue Per Download': 'rpd', 'ARPU': 'arpu', 'ARPDAU': 'arpdau',
+                      'Revenue Per Paying User': 'arppu', 'Ad Revenue Per User': 'ad-arpu', 'Ad Revenue Per Session': 'ad-session',
+                      'Ad Revenue Per Minute': 'ad-minute', 'Ad Impression Estimates': 'impressions',
+                      'Ad Network Revenue Distribution': 'networks', 'Monetization Mix': 'mix', 'Monetization Benchmarking': 'benchmark',
+                      'eCPM Analysis': 'ecpm'}
+        if gname == "Monetization Intelligence" and name in mon_routes:
+            route, status = "/monetization/" + mon_routes[name], TEST
+            provider = "first-party revenue import (AdMob / Play Console / App Store Connect) + public listings, app-ads.txt, AppGazers estimates"
+            note = "Your games: imported reports. Competitors: observed listing facts and AppGazers in-app spend bands only; their ad revenue, eCPM and per-user metrics are not estimated."
+
+        lo_routes = {'Live Ops Overview': 'overview', 'Game Event Calendar': 'calendar', 'In-Game Events': 'events', 'Event History': 'history',
+                     'Promotional Offers': 'offers', 'Limited-Time Events': 'limited', 'Seasonal Events': 'seasonal',
+                     'Battle Pass Analysis': 'battle-pass', 'Reward System Analysis': 'rewards', 'Game Update Monitoring': 'updates',
+                     'Event Mechanics': 'mechanics', 'Game Deconstruction': 'deconstruction', 'Event and Revenue Correlation': 'correlation',
+                     'Live Ops Benchmarking': 'benchmark'}
+        if gname == "Live Ops Intelligence" and name in lo_routes:
+            route = "/liveops/" + lo_routes[name]
+            status = DONE if name in VERIFIED or name in VERIFIED_P3 else TEST
+            provider = ("your team's write-ups + observed facts" if name == "Game Deconstruction"
+                        else "App Store In-App Events + Google Play Events & offers (public listings) + daily snapshots and ranks")
+            note = ("Observed events from the first collection day on; mechanic/season tags are rules over event text. "
+                    "Rank change around events is an association, not cause.")
+
+        pc_routes = {'PlayStation Intelligence': 'playstation', 'Xbox Intelligence': 'xbox', 'Console Game Explorer': 'console-explorer',
+                     'Game Sales Estimates': 'sales', 'Premium Revenue Estimates': 'revenue', 'Estimated Wishlists': 'wishlists',
+                     'Wishlist Growth': 'wishlist-growth', 'Wishlist Conversion': 'wishlist-conversion', 'Followers': 'followers',
+                     'Average Playtime': 'playtime', 'Developer Rankings': 'developers', 'Publisher Rankings (PC)': 'publishers',
+                     'Genre Trends': 'genres', 'Market Analytics': 'market'}
+        if gname == "PC & Console" and name in pc_routes:
+            route, status = "/pc/" + pc_routes[name], TEST
+            if name in ("Estimated Wishlists", "Wishlist Growth", "Wishlist Conversion", "Followers", "Average Playtime"):
+                provider = "your Steamworks CSV exports (first party) + Xbox most-wishlisted ranks (observed)"
+                note = "Wishlists, followers and playtime are private to each developer: shown for your own games; competitors only via public rank signals."
+            elif name in ("Game Sales Estimates", "Premium Revenue Estimates"):
+                provider = "Steam review counts and prices (observed) x published units-per-review range"
+                note = "Estimated band (20-60 units per review), method shown on the page; free-to-play and console games are not estimated."
+            else:
+                provider = "Steam, Xbox and PlayStation public store charts, captured daily"
+                note = "Observed ranks, ratings and prices; the stores publish no sales or player counts for consoles."
+
+        # Session 4: Digital Advertising, Audience, Web, Retail Media, Generative AI, SDK, AI Assistant (+3 Pakistan items).
+        s4 = {
+            "Digital Advertising": ("/digital-ads/", {'Digital Advertising Overview': 'overview', 'Facebook Advertising': 'facebook', 'Instagram Advertising': 'instagram',
+                'TikTok Advertising': 'tiktok', 'YouTube Advertising': 'youtube', 'Snapchat Advertising': 'snapchat', 'LinkedIn Advertising': 'linkedin',
+                'Display Advertising': 'display', 'CTV and OTT Advertising': 'ctv', 'Advertiser Rankings': 'advertisers', 'Publisher Rankings (Ads)': 'publishers',
+                'Advertising Spend': 'spend', 'Impression Estimates': 'impressions', 'Advertising Channel Mix': 'mix', 'Share of Voice (Digital)': 'sov',
+                'Creative Explorer (Digital)': 'creatives', 'Campaign History': 'campaigns', 'Programmatic Advertising': 'programmatic', 'Brand Comparison': 'brands'},
+                "public ad libraries (Google Ads Transparency; Meta/TikTok with your key) + your records and imported reports",
+                "Channel views over observed ads; spend/impressions only from your reports (CPM scenario is user-set). Not market-wide coverage."),
+            "Audience Intelligence": ("/audience/", {'Audience Overview': 'overview', 'Audience Demographics': 'demographics', 'Audience Interests': 'interests',
+                'Audience Segments': 'segments', 'Audience Overlap (Audience)': 'overlap', 'Cross-App Behavior': 'cross-app', 'Cross-Platform Behavior': 'cross-platform',
+                'Competitor Audiences': 'competitors', 'Advertising Exposure': 'ad-exposure', 'Geographic Distribution': 'geography', 'Audience Reach': 'reach',
+                'Campaign Audience Insights': 'campaigns'},
+                "first-party breakdown imports (GA4/Firebase, attribution tools, ad platform audience reports)",
+                "Your own players' audience; competitors' audiences need a consented panel and are not estimated."),
+            "Web Intelligence": ("/web/", {'Website Explorer': 'explorer', 'Website Overview': 'overview', 'Estimated Website Visits': 'visits', 'Unique Visitors': 'visitors',
+                'Visits Per User': 'visits-per-user', 'Website Traffic Growth': 'growth', 'Mobile Traffic': 'mobile', 'Desktop Traffic': 'desktop',
+                'Referral Sources': 'referrals', 'Organic Search Traffic': 'organic', 'Paid Search Traffic': 'paid', 'Traffic Geography': 'geography',
+                'Conversion Paths': 'conversions', 'Web and App Comparison': 'web-vs-app', 'AI Referral Traffic (Web)': 'ai-referrals',
+                'Competitor Website Comparison': 'compare'},
+                "your web analytics imports (GA4, Plausible, Matomo) + public Tranco top-sites rank",
+                "Visits for sites you own; competitor sites get the public Tranco popularity rank only (visits not estimated)."),
+            "Retail Media": ("/retail/", {'Retail Media Overview': 'overview', 'Retailer Explorer': 'retailers', 'Brand Explorer': 'brands', 'Product Advertising': 'products',
+                'Retail Advertising Creatives': 'creatives', 'Onsite Advertising': 'onsite', 'Offsite Advertising': 'offsite', 'Co-Branded Advertising': 'co-branded',
+                'Retail Share of Voice': 'sov', 'Retail Search Intelligence': 'search', 'Brand Comparison (Retail)': 'compare'},
+                "retail media report imports (Amazon Ads, Walmart Connect, Instacart, Noon, Daraz...)",
+                "Your own retail media reports; competitor brands only where a retailer's report lists them."),
+            "Generative AI": ("/genai/", {'AI Platform Overview': 'overview', 'AI Referral Traffic': 'referrals', 'AI Platform Comparison': 'platforms',
+                'AI Brand Visibility': 'visibility', 'AI Prompt Insights': 'prompts', 'AI Category Intelligence': 'categories', 'AI Traffic Trends': 'trends'},
+                "your prompt panel on free local Ollama models + AI-assistant referrers in your web analytics",
+                "Visibility is measured on local open models, not ChatGPT/Gemini; needs Ollama running. Referral traffic needs web analytics import."),
+            "SDK Intelligence": ("/sdk/", {'SDK Explorer': 'explorer', 'SDK Details': 'details', 'SDK Version Tracking': 'versions', 'SDK Adoption Trends': 'adoption',
+                'SDK Market Share': 'market-share', 'Apps Using SDK': 'apps', 'SDK Competitor Comparison': 'compare', 'SDK Integration Timeline': 'timeline',
+                'Game Engine Distribution': 'engines', 'Mediation Platform Distribution': 'mediation'},
+                "APK/XAPK/IPA files you upload (scanned locally, file not stored) + 53-SDK signature database",
+                "Covers packages your team scans; the app never downloads packages from the stores."),
+            "AI Assistant": ("/assistant/", {'Opportunity Generator': 'opportunities', 'Roadmap Generator': 'roadmap'},
+                "free local Ollama model over this database's charts, market and Game IQ evidence",
+                "Writes only from stored evidence (saved with each answer); needs Ollama running with a text model."),
+        }
+        if gname in s4 and name in s4[gname][1]:
+            prefix, m, provider, note = s4[gname]
+            route, status = prefix + m[name], TEST
+        pk4 = {"Successful Advertising Campaigns": ("/digital-ads/pk-campaigns", "public ad library samples targeting PK + your imported reports",
+                                                    "Ranked by durability (days observed x variants); installs/CPI where you imported reports."),
+               "Monetization Analysis": ("/monetization/overview", "public listing facts (IAP/ads) + AppGazers in-app spend bands for PK charts",
+                                         "Business-model mix and estimated in-app spend of the PK top charts (defaults to Pakistan)."),
+               "SDK and Engine Distribution": ("/sdk/engines?scope=pk", "your package scans linked to games in the PK charts",
+                                               "Engines/SDKs of scanned packages that chart in Pakistan.")}
+        pk4["Pakistani Game Publishers"] = ("/pakistan/publishers", "Google Play trader (DSA) address + verified advertiser / developer-name matches + your team's reviews",
+                                            "Studios based in Pakistan ranked by PK chart presence, Play installs and ratings; candidates to check and a review workflow.")
+        pk4["Pakistani Game Developers"] = ("/pakistan/developers", "same country evidence as Publishers + collected release history + your SDK scans",
+                                            "Studio directory: age, release cadence, genres, engines. Apple publishes no developer country: App Store-only studios need a review.")
+        if gname == "Pakistan Games" and name in pk4:
+            route, provider, note = pk4[name]
+            status = TEST
+
         fid = f"{slug(gname)}.{slug(name)}"
         item = {"id": fid, "group": gname, "name": name, "route": route or f"/feature/{fid}", "implemented": bool(route),
                 "status": DONE if (route and (name in VERIFIED or name in VERIFIED_P3)) else status,

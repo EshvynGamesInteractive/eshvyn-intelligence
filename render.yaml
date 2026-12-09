@@ -1,0 +1,32 @@
+# Render Blueprint for the Eshvyn Intelligence API (https://render.com/docs/blueprint-spec).
+# New → Blueprint → pick this repository. Fill the env vars marked sync: false when Render asks.
+services:
+  - type: web
+    name: eshvyn-api
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/api.Dockerfile
+    dockerContext: .
+    plan: starter            # a persistent disk needs a paid instance; the database lives on it
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: eshvyn-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: ESHVYN_ENV
+        value: production
+      - key: ESHVYN_DATABASE_URL
+        value: sqlite:////var/data/eshvyn.db
+      - key: ESHVYN_SECRET_KEY
+        generateValue: true
+      - key: ESHVYN_COOKIE_SECURE
+        value: "true"
+      - key: ESHVYN_PASSWORD_LOGIN      # public site: Firebase sign-in only
+        value: "false"
+      - key: ESHVYN_FIREBASE_PROJECT_ID # e.g. eshvyn-intelligence
+        sync: false
+      - key: ESHVYN_OWNER_EMAILS        # JSON list, e.g. ["you@example.com"]: becomes owner on first sign-in
+        sync: false
+      - key: ESHVYN_CORS_ORIGINS        # JSON list with the GitHub Pages origin, e.g. ["https://<user>.github.io"]
+        sync: false

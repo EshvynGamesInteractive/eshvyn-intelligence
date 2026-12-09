@@ -5,6 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
 export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/; set VITE_BASE=/<repo>/ when building for it.
+  base: process.env.VITE_BASE || "/",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -14,6 +16,7 @@ export default defineConfig({
     },
   },
   server: {
+    host: true,
     port: 5173,
     // Same-origin API in dev so the httpOnly session cookie just works.
     proxy: { "/api": { target: "http://127.0.0.1:8000", changeOrigin: false } },

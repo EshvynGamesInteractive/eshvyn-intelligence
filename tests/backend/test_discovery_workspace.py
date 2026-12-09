@@ -109,6 +109,10 @@ def test_keyword_positions_preserve_order_and_history(client, owner, db, monkeyp
             return {**ROW, 'appId': app_id}
     monkeypatch.setattr(d, 'GooglePlayProvider', Provider)
     monkeypatch.setattr(aso, 'GooglePlayProvider', Provider)
+    # Suggestions and traffic come from the store's autocomplete (app.aso_intel); keep the test offline.
+    import app.aso_intel as ai
+    monkeypatch.setattr(ai, 'suggestions', lambda term, store, country: ['racing games'])
+    monkeypatch.setattr(ai, 'traffic', lambda term, store, country: {'score': 50, 'label': 'Medium', 'note': ''})
     for _ in range(2):
         response = client.post('/api/aso/research', json={'term': 'racing'})
         assert response.status_code == 200, response.text

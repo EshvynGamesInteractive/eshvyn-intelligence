@@ -44,7 +44,7 @@ def compare_publishers(ids: List[int] = Query(...), _: User = Depends(current_us
         raise HTTPException(404, "Publisher not found")
     return {"data": [_pub_summary(db, p) for p in pubs],
             "meta": {"note": "Counts cover apps collected by Eshvyn (charts, searches, portfolio refreshes). "
-                             "sum_install_lower_bounds adds Google Play public bracket minimums; it is a floor, not downloads."}}
+                             "Lifetime installs are the exact public Google Play counters (App Store publishes none)."}}
 
 
 @router.get("/publishers/{pub_id}/competitors")
@@ -210,11 +210,14 @@ def revenue_model(user: User = Depends(current_user), db: Session = Depends(get_
 
 @router.get("/apps/{app_id}/revenue-estimate")
 def app_revenue_estimate(app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    from app import revenue_model as rm
+    from app import appgazers, revenue_model as rm
     a = db.get(App, app_id)
     if not a:
         raise HTTPException(404, "App not found")
-    return rm.estimate_for(db, user.org_id, a)
+    res = rm.estimate_for(db, user.org_id, a)
+    ag_row = appgazers.get_or_fetch(db, a) if a.store in ("ios", "google_play") else None
+    res["appgazers"] = appgazers.to_dict(ag_row)
+    return res
 
 
 # ------------------------------------------------------------------ licensed estimates (Appfigures)

@@ -1,15 +1,16 @@
 import { LiveSearch } from "@/components/LiveSearch";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { ArrowDownUp, Columns3, Download, GitCompare, ListPlus, Save, X } from "lucide-react";
-import { api, downloadUrl, post, type AppRow, type Paged } from "@/lib/api";
+import { api, downloadFile, post, type AppRow, type Paged } from "@/lib/api";
 import { flag, fmtDate, fmtInt, fmtPrice } from "@/lib/utils";
 import { useUi } from "@/lib/store";
 import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Field, Input, MetricValue, PageHeader, Select, TableSkeleton } from "@/components/ui";
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
 import { useMeta } from "./Charts";
+import { useAuth } from "@/lib/auth";
 
 const FILTER_KEYS = ["store", "min_installs", "q", "is_game", "genre_id", "exclude_genre_id", "price", "min_rating", "max_rating", "min_reviews",
   "max_reviews", "released_after", "released_before", "updated_after", "ranked_in", "match", "publisher_id", "min_downloads", "max_downloads"] as const;
@@ -20,6 +21,7 @@ export function Explorer() {
   const [sp, setSp] = useSearchParams();
   const nav = useNavigate();
   const qc = useQueryClient();
+  const { canWrite } = useAuth();
   const store = sp.get("store") ?? "";
   const { countries, categories } = useMeta(store);
   const { setCompare } = useUi();
@@ -43,7 +45,8 @@ export function Explorer() {
   });
 
   const [selected, setSelected] = useState<Record<number, AppRow>>({});
-  const [visibility, setVisibility] = useState<VisibilityState>({ release_date: false, price: true });
+  const [visibility, setVisibility] = useState<VisibilityState>({ release_date: sort === "release_date", price: true });
+  useEffect(() => { if (sort === "release_date") setVisibility((v) => ({ ...v, release_date: true })); }, [sort]);
   const [showCols, setShowCols] = useState(false);
   const [wlOpen, setWlOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -63,7 +66,11 @@ export function Explorer() {
     { id: "play_installs", header: "Play installs (worldwide, ≥)", cell: ({ row }) => row.original.store === "google_play" ? <PlayInstallsCell m={row.original.play_installs} /> : <span className="text-muted">—</span> },
     { id: "downloads_lifetime", header: "Est. downloads (lifetime, US)", cell: ({ row }) => <DownloadsCell m={row.original.downloads_lifetime} /> },
     { id: "downloads_30d", header: "Est. downloads 30d", cell: ({ row }) => <DownloadsCell m={row.original.downloads_30d} /> },
-    { id: "revenue_30d", header: "Revenue 30d", cell: ({ row }) => <MetricValue m={row.original.revenue_30d} /> },
+    { id: "revenue_30d", header: "Revenue 30d", cell: ({ row }) => {
+      const m: any = row.original.revenue_30d;
+      if (m?.provenance === "estimated" && m?.display) return <span className="whitespace-nowrap text-xs tabular-nums" title={`AppGazers 80% band (${m.period || "30d"})`}>{m.display} <span className="rounded bg-sky-100 px-1 text-[9px] font-semibold text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">EST</span></span>;
+      return <MetricValue m={m} />;
+    } },
   ], [selected]);
 
   const table = useReactTable({ data: data?.data ?? [], columns, getCoreRowModel: getCoreRowModel(), manualPagination: true,
@@ -90,9 +97,9 @@ export function Explorer() {
     <div className="space-y-4">
       <PageHeader title="App Explorer" subtitle={`${fmtInt(total)} apps match · Apple App Store + Google Play`}
         actions={<>
-          <Button size="sm" onClick={() => setSaveOpen(true)}><Save size={14} />Save search</Button>
-          <Button size="sm" asChild><a href={downloadUrl("/apps/export", { ...exportParams, format: "csv" })}><Download size={14} />CSV</a></Button>
-          <Button size="sm" asChild><a href={downloadUrl("/apps/export", { ...exportParams, format: "xlsx" })}><Download size={14} />Excel</a></Button>
+          {canWrite && <Button size="sm" onClick={() => setSaveOpen(true)}><Save size={14} />Save search</Button>}
+          <Button size="sm" onClick={() => downloadFile("/apps/export", { ...exportParams, format: "csv" }).catch((e) => alert(e.message))}><Download size={14} />CSV</Button>
+          <Button size="sm" onClick={() => downloadFile("/apps/export", { ...exportParams, format: "xlsx" }).catch((e) => alert(e.message))}><Download size={14} />Excel</Button>
         </>} />
 
       <LiveSearch initialStore={store || "google_play"} />
@@ -129,7 +136,7 @@ export function Explorer() {
       {nSel > 0 && (
         <Card className="flex items-center gap-2 px-3 py-2 text-sm">
           <b>{nSel}</b> selected
-          <Button size="sm" onClick={() => setWlOpen(true)}><ListPlus size={14} />Add to watchlist</Button>
+          {canWrite && <Button size="sm" onClick={() => setWlOpen(true)}><ListPlus size={14} />Add to watchlist</Button>}
           <Button size="sm" disabled={nSel < 2} onClick={() => { setCompare(Object.keys(selected).map(Number)); nav("/compare"); }}><GitCompare size={14} />Compare</Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected({})}>Clear</Button>
         </Card>
@@ -141,7 +148,7 @@ export function Explorer() {
           <div className="flex items-center gap-2">
             <ArrowDownUp size={13} className="text-muted" />Sort
             <Select className="h-7 text-xs" value={sort} onChange={(e) => set({ sort: e.target.value })}>
-              <option value="play_installs">Play installs (worldwide)</option><option value="downloads">Est. downloads (iOS)</option><option value="rating_count">Ratings count</option><option value="rating">Rating</option><option value="name">Name</option>
+              <option value="play_installs">Play installs (worldwide)</option><option value="downloads">Est. downloads (iOS)</option><option value="rating_count">Ratings count</option><option value="rating">Rating</option><option value="release_date">Release date</option><option value="updated">Last update</option><option value="price">Price</option><option value="first_seen">First seen in Eshvyn</option><option value="name">Name</option>
               <option value="release_date">Release date</option><option value="updated">Last update</option><option value="price">Price</option>
             </Select>
             <Select className="h-7 text-xs" value={order} onChange={(e) => set({ order: e.target.value })}><option value="desc">Desc</option><option value="asc">Asc</option></Select>

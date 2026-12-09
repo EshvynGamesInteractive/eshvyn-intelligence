@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUi } from "@/lib/store";
-import { downloadUrl } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, del, post } from "@/lib/api";
+import { api, del, downloadFile, post } from "@/lib/api";
 import { LiveSearch } from "@/components/LiveSearch";
 import { AppCell, DownloadsCell, PlayInstallsCell, Stars } from "@/components/AppCells";
-import { Button, Card, Dialog, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select, TableSkeleton } from "@/components/ui";
+import { Button, Card, Dialog, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select, SourceTag, TableSkeleton } from "@/components/ui";
 import { fmtInt } from "@/lib/utils";
 import { InstallWindows } from "@/components/InstallCells";
 import { RevenueCell } from "@/pages/RevenueModel";
@@ -40,8 +39,8 @@ export function MyApps({ kind = "own" }: { kind?: string }) {
       actions={<>
         <Button size="sm" disabled={st?.running || refreshAll.isPending || !data?.data.length} onClick={() => refreshAll.mutate()}>{st?.running ? "Refreshing all…" : "Refresh all tracked"}</Button>
         <Button size="sm" disabled={sel.length < 2} onClick={() => { setCompare(sel); nav("/compare"); }}>Compare ({sel.length})</Button>
-        <Button size="sm" asChild><a href={downloadUrl("/my-apps/export", { kind, format: "csv" })}>Export CSV</a></Button>
-        <Button size="sm" asChild><a href={downloadUrl("/my-apps/export", { kind, format: "xlsx" })}>Excel</a></Button>
+        <Button size="sm" onClick={() => downloadFile("/my-apps/export", { kind, format: "csv" }).catch((e) => alert(e.message))}>Export CSV</Button>
+        <Button size="sm" onClick={() => downloadFile("/my-apps/export", { kind, format: "xlsx" }).catch((e) => alert(e.message))}>Excel</Button>
         <Button variant="primary" size="sm" onClick={() => setShowSearch(!showSearch)}>{showSearch ? "Hide search" : "Search & add apps"}</Button>
       </>} />
     {refreshAll.error && <ErrorState error={refreshAll.error} />}
@@ -52,9 +51,9 @@ export function MyApps({ kind = "own" }: { kind?: string }) {
     {refresh.error && <ErrorState error={refresh.error} />}
     <Card className="overflow-x-auto">
       {isLoading ? <TableSkeleton /> : !data?.data.length ? <EmptyState title={own ? "Add your first app" : "Track your first competitor"}>Use live search above, then choose “My app” or “Competitor”.</EmptyState> :
-        <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th></th><th>App</th><th>Rating</th><th>Lifetime installs / estimate</th><th>Installs day / 7d / 30d</th>{!own && <th>Est. revenue 7d</th>}<th>{own ? "Actual downloads · last 30 complete days" : "30-day downloads"}</th><th>Actions</th></tr></thead>
-          <tbody>{data.data.map((a: any) => <tr key={a.id}><td><input type="checkbox" aria-label={`Select ${a.name}`} checked={sel.includes(a.id)} onChange={(e) => setSel(e.target.checked ? [...sel, a.id].slice(0, 6) : sel.filter((x) => x !== a.id))} /></td><td><AppCell a={a} /></td><td><Stars v={a.rating} /></td><td>{a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>{!own && <td><RevenueCell r={a.revenue_estimate} /></td>}
-            <td className="text-xs">{own ? a.actual_downloads_30d.length ? a.actual_downloads_30d.map((m: any) => <div key={m.country}>{m.country.toUpperCase()}: {m.value !== null ? <><b>{fmtInt(m.value)} · imported actuals</b>{m.revenue_30d !== null && m.revenue_30d !== undefined ? <> · revenue {m.revenue_30d.toLocaleString()} {m.revenue_currency}</> : null}</> : <>{fmtInt(m.observed_total)} across {m.days_covered}/30 imported days (incomplete)</>}</div>) : "Import your console daily downloads to see actuals" : <DownloadsCell m={a.downloads_30d} />}</td>
+        <table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th></th><th>App</th><th>Rating</th><th>Lifetime installs / estimate</th><th>Installs day / 7d / 30d</th>{!own && <th>Est. revenue (period shown)</th>}<th>{own ? "Actual downloads · last 30 complete days" : "30-day downloads"}</th><th>Actions</th></tr></thead>
+          <tbody>{data.data.map((a: any) => <tr key={a.id}><td><input type="checkbox" aria-label={`Select ${a.name}`} checked={sel.includes(a.id)} onChange={(e) => setSel(e.target.checked ? [...sel, a.id].slice(0, 6) : sel.filter((x) => x !== a.id))} /></td><td><AppCell a={a} /></td><td><Stars v={a.rating} tag /></td><td>{a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : <DownloadsCell m={a.downloads_lifetime} />}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>{!own && <td><RevenueCell r={a.revenue_estimate} ag={a.appgazers_estimate} /></td>}
+            <td className="text-xs">{own ? a.actual_downloads_30d.length ? a.actual_downloads_30d.map((m: any) => <div key={m.country}>{m.country.toUpperCase()}: {m.value !== null ? <><b>{fmtInt(m.value)} · imported actuals<SourceTag p="first_party" /></b>{m.revenue_30d !== null && m.revenue_30d !== undefined ? <> · revenue {m.revenue_30d.toLocaleString()} {m.revenue_currency}<SourceTag p="first_party" /></> : null}</> : <>{fmtInt(m.observed_total)} across {m.days_covered}/30 imported days (incomplete)<SourceTag p="first_party" /></>}</div>) : "Import your console daily downloads to see actuals" : <DownloadsCell m={a.downloads_30d} />}</td>
             <td><div className="flex flex-wrap gap-1"><Button size="sm" disabled={refresh.isPending} onClick={() => refresh.mutate(a.id)}>{refresh.isPending && refresh.variables === a.id ? "Refreshing…" : "Refresh"}</Button>
               {own && <Button size="sm" onClick={() => setImportApp(a)}>Import downloads</Button>}
               <Button size="sm" variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate(a.id)}>Untrack</Button></div></td></tr>)}</tbody>

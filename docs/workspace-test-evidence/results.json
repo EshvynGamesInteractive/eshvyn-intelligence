@@ -1,0 +1,295 @@
+{
+  "guide": "docs/WORKSPACE_TEST_GUIDE.md",
+  "tested_at": "2026-11-27T11:40:47.765125+05:00",
+  "environment": "Running localhost:5173 frontend and localhost:8000 API; existing owner session. Automated mutations use isolated temporary SQLite database.",
+  "result": "Not accepted: four confirmed findings. All 12 sidebar entries opened; this is not a claim that every guide case passed end-to-end.",
+  "automated": {
+    "baseline_backend": {
+      "passed": 76,
+      "skipped": 4,
+      "note": "Live-provider tests opt-in and skipped"
+    },
+    "frontend": {
+      "passed": 13
+    },
+    "production_build": "passed",
+    "added_acceptance": {
+      "passed": 14,
+      "failed": 2,
+      "file": "tests/backend/test_workspace_guide_audit.py",
+      "log": "acceptance-tests.txt"
+    }
+  },
+  "findings": [
+    {
+      "id": "WS-01",
+      "severity": "high",
+      "guide": "Global Roles; WL / SS",
+      "urls": [
+        "http://localhost:5173/watchlists",
+        "http://localhost:5173/saved-searches"
+      ],
+      "steps": [
+        "Authenticate a viewer in isolated test database",
+        "POST /api/watchlists with a name; POST /api/saved-searches with name, route and query"
+      ],
+      "expected": "403; viewer cannot modify organization records",
+      "actual": "Both return 200 and persist records",
+      "evidence": [
+        "acceptance-tests.txt",
+        "services/api/app/routers/workspace.py:38",
+        "services/api/app/routers/workspace.py:94"
+      ],
+      "screenshot": null,
+      "screenshot_note": "API-level reproduction; assertion output supplied instead",
+      "reproducible": true
+    },
+    {
+      "id": "WS-02",
+      "severity": "high",
+      "guide": "Executive Dashboard revenue column; TC-2",
+      "urls": [
+        "http://localhost:5173/dashboard",
+        "http://localhost:5173/competitors"
+      ],
+      "steps": [
+        "Locate Hill Climb Racing",
+        "Read Est. revenue 7d column",
+        "Compare RevenueCell AppGazers fallback with stored provider period"
+      ],
+      "expected": "Seven-day value, or explicit unavailability; do not substitute a different period",
+      "actual": "$15.3K – $73.3K EST appears under 7d; stored AppGazers period is Oct 27 – Nov 26, 2026. RevenueCell passes the provider display through without converting or changing the heading.",
+      "provenance": "EST",
+      "evidence": [
+        "revenue-period.jpg",
+        "apps/web/src/pages/RevenueModel.tsx:42",
+        "apps/web/src/pages/Dashboard.tsx:29"
+      ],
+      "reproducible": true
+    },
+    {
+      "id": "WS-03",
+      "severity": "medium",
+      "guide": "Global provenance labels",
+      "urls": [
+        "http://localhost:5173/dashboard",
+        "http://localhost:5173/my-apps",
+        "http://localhost:5173/competitors",
+        "http://localhost:5173/dashboards/2"
+      ],
+      "steps": [
+        "Open tracked-app tables",
+        "Inspect rating, ratings count and install values"
+      ],
+      "expected": "Every metric carries its source badge per guide",
+      "actual": "Multiple ratings, ratings counts and install values have no adjacent provenance badge. General subtitle/footer is not the per-number badge promised by the guide.",
+      "provenance": "Missing on affected metrics",
+      "evidence": [
+        "dashboard.jpg",
+        "dashboard-dark.jpg"
+      ],
+      "reproducible": true
+    },
+    {
+      "id": "WS-04",
+      "severity": "medium",
+      "guide": "SR-2",
+      "urls": [
+        "http://localhost:5173/reports"
+      ],
+      "steps": [
+        "Open Saved Reports",
+        "Emulate print media through browser developer protocol",
+        "Inspect shell visibility"
+      ],
+      "expected": "Sidebar and top bar hidden in print",
+      "actual": "Print button/title block hides, but sidebar, top bar and application footer remain visible.",
+      "evidence": [
+        "report-print.jpg",
+        "apps/web/src/pages/Report.tsx:19"
+      ],
+      "method_limit": "Print CSS verified; native print dialog and final PDF pagination not exercised. Print emulation restored afterward.",
+      "reproducible": true
+    }
+  ],
+  "coverage": [
+    {
+      "section": "Overview",
+      "live": "OV-1 sections/data loaded; OV-2 app profile navigation; OV-3 Pakistan link; OV-5 light/dark readable",
+      "remaining": "OV-4 exact latest successful chart job comparison not completed"
+    },
+    {
+      "section": "Executive Dashboard",
+      "live": "7 existing tracked rows (2 own / 5 competitor), ED-5 unread 0 matched bell; missing-history and partial-window markers rendered",
+      "automated": "Dashboard data and organization isolation covered by existing tests",
+      "remaining": "ED-1/ED-2 setup and ED-3 tooltip hover not reproduced in live UI"
+    },
+    {
+      "section": "My Applications",
+      "live": "Table/actions/notice rendered; MA-7 two app Compare passed; MA-8 CSV downloaded and unknown numeric values blank",
+      "automated": "MA-4/5/6/9/10 import preview/save/idempotency/rejections/untrack/org privacy; today and >10000-row limits covered; bulk refresh guards covered",
+      "remaining": "MA-1/2/3 live add and refresh flows not exercised; CSV has estimate_low/high/confidence/model columns, so literal all-estimated_* naming is not fully met"
+    },
+    {
+      "section": "Live Search",
+      "live": "LS-1 real Hill Climb Racing/Fingersoft, rating 4.06 and 1B+ installs; LS-2 com.ludo.king returned exactly Ludo King; LS-4 localhost URL rejected",
+      "automated": "Developer-link parsing and mocked provider result ordering covered",
+      "remaining": "LS-3 live portfolio, LS-5 nonsense, LS-6 new competitor add and LS-7 live iOS search not exercised"
+    },
+    {
+      "section": "Competitors",
+      "live": "Five existing competitors; no Import downloads; missing-history explanations/Not public text; revenue mismatch confirmed",
+      "automated": "Shared tracking/export backend coverage",
+      "remaining": "TC-1 new live add; TC-2 hover; TC-3 full live refresh/export/compare/untrack cycle not completed"
+    },
+    {
+      "section": "Watchlists",
+      "live": "Page and empty state rendered",
+      "automated": "WL-1 through WL-6 data operations covered including duplicate suppression, removal, deletion and cross-org 404; UI selection/confirmation not tested",
+      "remaining": "Full profile Watch UI sequence"
+    },
+    {
+      "section": "Saved Searches",
+      "live": "Existing saved search opened /apps?is_game=true&ranked_in=pk&exclude_genre_id=7012; matching selected controls",
+      "automated": "SS-1/3 create, exact query roundtrip and delete; cross-org list/delete isolation",
+      "remaining": "SS-2 result-count equality and SS-4 live empty state"
+    },
+    {
+      "section": "Saved Reports",
+      "live": "SR-1 sections rendered; SR-3 displayed ratings/install floors/ranks match dashboard before live refresh; SR-2 print CSS failed",
+      "remaining": "Native print dialog and PDF page-width check"
+    },
+    {
+      "section": "Custom Dashboards",
+      "live": "Existing 5-widget board loaded; app picker found Ludo King; Apply enabled only after selection (CD-8); added widget displayed Day/7/30 partial coverage; Cancel discarded addition (CD-4)",
+      "automated": "CRUD, reorder/width payload persistence, duplicate private copy, member/team/private/org isolation, invalid config and 24-widget limit",
+      "remaining": "CD-1 new starter UI, CD-2 save/reload, CD-3 UI persistence, CD-5/6/7 browser workflows"
+    },
+    {
+      "section": "Notifications",
+      "live": "NO-1 empty notification state, 0 unread and bell matched",
+      "automated": "NO-2/3 evaluation creates notifications, dedupes and mark-read clears unread",
+      "remaining": "Bell dropdown and nonzero live badge synchronization"
+    },
+    {
+      "section": "Alerts",
+      "live": "Existing rule active; AL-2 rating 9 rejected with expected message; AL-6 loopback Slack URL rejected",
+      "automated": "AL-1 creation, AL-3 untracked rejection, evaluation/deduplication covered",
+      "remaining": "AL-4 live evaluate and AL-5 active toggle flow"
+    },
+    {
+      "section": "Activity",
+      "live": "Collection jobs and organization audit entries rendered",
+      "automated": "RA-1 app.track audit and RA-3 cross-org activity isolation",
+      "remaining": "RA-2 full Fetch data collection not launched"
+    }
+  ],
+  "global_remaining": [
+    "Dark mode checked on Overview and Executive Dashboard, not every page",
+    "Network failure states and skeleton timing not fault-injected",
+    "No full 5–20 minute collection started",
+    "No live viewer/member login; role tests use isolated API sessions"
+  ],
+  "side_effects": [
+    "Live searches refreshed public store metadata and produced collection-job records",
+    "Opening app profile may enroll the app for daily tracking per documented behavior",
+    "Theme restored to light; print media emulation reset; dashboard draft canceled",
+    "CSV downloaded to /Users/eshvyngames/Downloads/eshvyn-tracked-own-2026-11-27.csv",
+    "Added acceptance test file and evidence only; application source not edited; build may update generated output/cache"
+  ],
+  "notes": [
+    "Pre-existing working-tree changes were present and preserved",
+    "Missing daily history, unavailable competitor actuals and App Store install restrictions were not treated as bugs",
+    "No browser console errors observed in final console check"
+  ],
+  "fix_round": {
+    "fixed_at": "2026-11-27T11:55:42+05:00",
+    "result": "All four findings fixed and re-verified. The guide was not changed. Unrelated working-tree changes were preserved (edits to shared files are limited to the affected lines).",
+    "automated": {
+      "backend": {
+        "passed": 94,
+        "note": "Includes tests/backend/test_workspace_guide_audit.py (16/16, previously 14/16) and the new tests/backend/test_workspace_fixes.py (2)"
+      },
+      "frontend": {
+        "passed": 21,
+        "note": "New apps/web/src/test/workspace-fixes.test.tsx (8): viewer controls, revenue period, provenance tags"
+      },
+      "typecheck": "passed",
+      "production_build": "passed",
+      "log": "after/acceptance-tests-after.txt"
+    },
+    "findings": [
+      {
+        "id": "WS-01",
+        "status": "fixed",
+        "change": "services/api/app/routers/workspace.py: every watchlist and saved-search mutation (create, delete, add or remove app) requires the member role (403 for viewers). Reads and the org 404 checks are unchanged. UI: auth context exposes canWrite; Watchlists, Saved Searches, App Explorer (Save search, Add to watchlist) and the app profile Watch button are hidden for viewers, with a read-only note.",
+        "verification": [
+          "Live API as test viewer: POST /api/watchlists and POST /api/saved-searches returned 403 'Requires member role'; GET still 200",
+          "Browser as viewer: no create form or Delete on Watchlists or Saved Searches, no Save search in Explorer, no Watch on app profile",
+          "Tests: viewer create/delete/add/remove 403 with no data change; member can still mutate; cross-org admin still gets 404"
+        ],
+        "screenshots": [
+          "after/viewer-watchlists-read-only-dark.jpg",
+          "after/viewer-saved-searches-read-only-dark.jpg"
+        ]
+      },
+      {
+        "id": "WS-02",
+        "status": "fixed",
+        "change": "RevenueCell (apps/web/src/pages/RevenueModel.tsx) prints the period and source under every value: '7d · Eshvyn model' (with 'Nd so far' when partial), or '30d · AppGazers (Oct 28 – Nov 27, 2026)', where the period comes from the provider's own label. Unavailable states read 'Import your revenue' or '7d: needs history' with an N/A tag. Column headings on the Dashboard, Competitors and the custom-dashboard Tracked apps widget are now 'Est. revenue (period shown)'. The widget also gets the AppGazers fallback now, so all three match. In the custom-dashboard App revenue widget, a null licensed value shows '—' with a reason instead of Math.round(null) = 0.",
+        "verification": [
+          "Browser: Hill Climb Racing shows '$15.2K – $72.9K EST / 30d · AppGazers (Oct 28 – Nov 27, 2026)' identically on Dashboard, Competitors and custom dashboard 2",
+          "Tests: AppGazers band labelled 30d and never 7d; model labelled 7d; null shows a reason, not a number"
+        ],
+        "screenshots": [
+          "after/dashboard-revenue-provenance-light.jpg",
+          "after/competitors-revenue-provenance-dark.jpg",
+          "after/custom-dashboard-widgets-dark.jpg"
+        ]
+      },
+      {
+        "id": "WS-03",
+        "status": "fixed",
+        "change": "New compact SourceTag component (OBS / EST / LIC / 1P / N/A) in components/ui. Applied per number to rating (Stars tag), ratings count (ObservedInt), ratings 7d/30d deltas, Play install bracket and lifetime floor, installs day/7d/30d, best chart rank, imported actuals and revenue (1P), and unavailable placeholders. Applied in the Executive Dashboard, My Applications, Competitors, Watchlists and custom-dashboard widgets (KPIs, tracked apps, installs, metric, compare, top chart, genre, breakouts, keywords, revenue). Unknown values stay '—' with a reason and an N/A tag, and never become 0. Report columns are labelled (OBS) or (1P).",
+        "verification": [
+          "Browser DOM check on /dashboard: the only numeric cell without a tag is a launch date",
+          "Test: 0 is tagged observed, while null stays '—' and is tagged unavailable"
+        ],
+        "screenshots": [
+          "after/dashboard-revenue-provenance-light.jpg",
+          "after/dashboard-revenue-provenance-dark.jpg"
+        ]
+      },
+      {
+        "id": "WS-04",
+        "status": "fixed",
+        "change": "Shell: sidebar, top bar and footer are print:hidden, and the main area is unclipped for print. index.css adds an @media print block (A4, 12 mm margins, white background, auto table layout, 10px table text, unbroken numbers, rows kept on one page). Report shows '—' instead of a blank for missing install brackets.",
+        "verification": [
+          "Print-media rules applied in the browser at 703px (the A4 printable width): sidebar, top bar, app footer and Print button all display none; table scrollWidth 703 = container 703; 0 clipped cells; no page overflow"
+        ],
+        "method_limit": "Print CSS was emulated by injecting the page's own @media print rules. The native print dialog and the final PDF pagination were not exercised.",
+        "screenshots": [
+          "after/report-print-emulated-a4.jpg"
+        ]
+      }
+    ],
+    "remaining_gaps": [
+      "Native print dialog and PDF output not exercised (emulation only)",
+      "In the browser, the owner's controls after the fix were confirmed only on the Dashboard and Competitors pages (owner session). Member/owner Watchlist and Saved Search controls are covered by component tests, because the owner re-login could not be automated: reading the owner password was denied.",
+      "The organization has no watchlists, so viewer hiding of Remove/Delete on a populated watchlist was checked by component test only",
+      "Dark mode was re-checked on the Dashboard, Competitors, custom dashboard, Watchlists and Saved Searches pages, not on every page",
+      "Other guide gaps listed under 'coverage' and 'global_remaining' were not re-run in this round"
+    ],
+    "side_effects": [
+      "API restarted once to load the role change; no collection job was running (checked /api/collect/status)",
+      "Created local test user viewer.test@example.com (role viewer, org Eshvyn Games). Its credentials are in gitignored database/seeds/dev_login.local.env. An admin can deactivate it in Administration → Users.",
+      "Browser left signed out on /login in light theme with the viewport reset; the owner needs to sign in again"
+    ]
+  },
+  "findings_status": {
+    "WS-01": "fixed",
+    "WS-02": "fixed",
+    "WS-03": "fixed",
+    "WS-04": "fixed"
+  }
+}

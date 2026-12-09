@@ -1,0 +1,4 @@
+export const adViews: Record<string,string> = {
+ overview:'Advertising Overview', explorer:'Creative Explorer', advertisers:'Top Advertisers', publishers:'Top Ad Publishers', networks:'Advertising Networks', image:'Image Advertisements', video:'Video Advertisements', playable:'Playable Advertisements', formats:'Advertising Formats', first:'Creative First Seen', last:'Creative Last Seen', timeline:'Creative Activity Timeline', variations:'Creative Variations', impressions:'Advertising Impressions', voice:'Share of Voice', spend:'Advertising Spend Estimates', geography:'Advertising Geography', campaigns:'Campaign Trends', placements:'Advertising Placements', messaging:'Creative Messaging', cta:'CTA Analysis', acquisition:'Paid User Acquisition', comparison:'Creative Comparison', bookmarks:'Creative Bookmarks', ai:'AI Creative Analysis'
+};
+export const libraryViews = ['overview','explorer','image','video','playable','comparison','bookmarks'];

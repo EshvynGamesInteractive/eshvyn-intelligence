@@ -28,7 +28,9 @@ def publisher_brief(p: Optional[Publisher]) -> Optional[Dict[str, Any]]:
             "country_source": p.country_source}
 
 
-def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
+def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Dict[str, dict]] = None,
+            ag: Optional[Any] = None) -> Dict[str, Any]:
+    from app import appgazers
     from app.estimates import metric_or_reason
     est = est or {}
     play = a.store == "google_play"
@@ -38,6 +40,10 @@ def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Di
                      "source": "google_play_public", "scope": "worldwide", "kind": "lower_bound",
                      "display": listing.installs if listing else "", "observed_at": listing.observed_at.isoformat() if listing else None,
                      "reason": "Refresh app details to collect its public install bracket"}
+    rev30 = appgazers.to_revenue_30d(ag) if ag is not None else {
+        "value": None, "provenance": "unavailable",
+        "reason": "Open app details or run AppGazers sync to populate revenue estimate",
+    }
     return {
         "id": a.id, "store": a.store, "external_id": a.external_id, "name": a.name, "icon_url": a.icon_url,
         "publisher": publisher_brief(a.publisher), "primary_genre": a.primary_genre,
@@ -49,14 +55,13 @@ def app_row(a: App, best_rank: Optional[Dict[str, Any]] = None, est: Optional[Di
         "play_installs": play_installs,
         "downloads_lifetime": unavailable if play else metric_or_reason(est, "downloads_lifetime"),
         "downloads_30d": unavailable if play else metric_or_reason(est, "downloads_30d"),
-        "revenue_30d": {"value": None, "provenance": "unavailable",
-                        "reason": "Revenue model needs grossing-rank calibration data (Milestone 3)"},
+        "revenue_30d": rev30,
     }
 
 
-def app_detail(a: App, est: Optional[Dict[str, dict]] = None) -> Dict[str, Any]:
+def app_detail(a: App, est: Optional[Dict[str, dict]] = None, ag: Optional[Any] = None) -> Dict[str, Any]:
     src = "google_play_public" if a.store == "google_play" else "apple_itunes_lookup"
-    d = app_row(a, est=est)
+    d = app_row(a, est=est, ag=ag)
     d.update({
         "bundle_id": a.bundle_id, "store_url": a.store_url, "genres": a.genres, "content_rating": a.content_rating,
         "current_version": a.current_version, "file_size_bytes": a.file_size_bytes, "min_os": a.min_os,

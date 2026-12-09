@@ -15,7 +15,7 @@ interface UiState {
 export const useUi = create<UiState>()(
   persist(
     (set) => ({
-      theme: "light",
+      theme: "dark",
       sidebarCollapsed: false,
       openGroups: { workspace: true, "app-intelligence": true, "pakistan-games": true },
       compare: [],
@@ -24,6 +24,11 @@ export const useUi = create<UiState>()(
       toggleGroup: (id) => set((s) => ({ openGroups: { ...s.openGroups, [id]: !s.openGroups[id] } })),
       setCompare: (ids) => set({ compare: ids.slice(0, 6) }),
     }),
-    { name: "eshvyn-ui" },
+    {
+      name: "eshvyn-ui",
+      // v1: dark became the default; switch everyone to dark once, later toggles are kept.
+      version: 1,
+      migrate: (state, version) => (version < 1 ? { ...(state as UiState), theme: "dark" } : state) as UiState,
+    },
   ),
 );

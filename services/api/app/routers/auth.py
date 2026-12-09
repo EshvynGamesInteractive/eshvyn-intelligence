@@ -54,6 +54,8 @@ def _set_cookie(resp: Response, token: str) -> None:
 
 @router.post("/register", response_model=UserOut)
 def register(body: RegisterIn, response: Response, db: Session = Depends(get_db)):
+    if not get_settings().password_login:
+        raise HTTPException(403, "Password sign-in is turned off here; use Firebase sign-in")
     flag = db.get(FeatureFlag, "public_signup")
     user_count = db.scalar(select(func.count(User.id))) or 0
     if user_count and flag is not None and not flag.enabled:
@@ -81,6 +83,8 @@ def register(body: RegisterIn, response: Response, db: Session = Depends(get_db)
 
 @router.post("/login", response_model=UserOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    if not get_settings().password_login:
+        raise HTTPException(403, "Password sign-in is turned off here; use Firebase sign-in")
     key = (body.email.lower(), request.client.host if request.client else "?")
     if _failures.get(key, 0) >= 10:
         raise HTTPException(429, "Too many failed attempts; try again later")
@@ -113,6 +117,8 @@ class ResetRequestIn(BaseModel):
 
 @router.post("/password-reset/request")
 def password_reset_request(body: ResetRequestIn, db: Session = Depends(get_db)):
+    if not get_settings().password_login:
+        raise HTTPException(403, "Password sign-in is turned off here; reset your password from the Firebase sign-in page")
     user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
     if user:
         token = create_token(user, purpose="reset", minutes=30)
@@ -130,6 +136,8 @@ class ResetConfirmIn(BaseModel):
 
 @router.post("/password-reset/confirm")
 def password_reset_confirm(body: ResetConfirmIn, db: Session = Depends(get_db)):
+    if not get_settings().password_login:
+        raise HTTPException(403, "Password sign-in is turned off here; reset your password from the Firebase sign-in page")
     user = decode_token(body.token, db, purpose="reset")
     if not user:
         raise HTTPException(400, "Invalid or expired token")

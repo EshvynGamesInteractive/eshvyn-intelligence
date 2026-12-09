@@ -33,7 +33,18 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     # Licensed estimates (optional). Appfigures Personal Access Token: https://appfigures.com/developers/keys
     appfigures_token: str = ""
+    # AppGazers public report estimates (cached locally in appgazers_estimates)
+    appgazers_enabled: bool = True
+    appgazers_cache_hours: int = 24
     openai_api_key: str = ""
+    # Official ad libraries (Meta, TikTok): each user saves their own key in the app (encrypted), not here.
+    ad_library_studios_per_run: int = 40
+    # Firebase Authentication (live site). Empty project id = Firebase sign-in off (local dev keeps email+password).
+    firebase_project_id: str = ""
+    # Emails allowed to sign in the first time as owner (e.g. on a fresh hosted database). Everyone else must be added by an owner/admin.
+    owner_emails: List[str] = []
+    # Built-in email+password login and self-registration. Turn off on the public site so only Firebase sign-in works.
+    password_login: bool = True
 
 
 @lru_cache

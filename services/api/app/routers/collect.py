@@ -39,3 +39,26 @@ def status(_: User = Depends(current_user), db: Session = Depends(get_db)):
     job = db.scalar(select(CollectionJob).where(CollectionJob.status == "running").order_by(CollectionJob.id.desc()))
     return {**scheduler.status(),
             "current_job": {"id": job.id, "type": job.job_type, "source": job.source_key} if job else None}
+
+
+@router.post("/appgazers")
+def sync_appgazers(limit: int = Query(50, ge=1, le=500), user: User = Depends(require_role("member")),
+                   db: Session = Depends(get_db)):
+    """Populate cached AppGazers 30-day revenue/download estimates for tracked & top apps."""
+    from app import appgazers
+    from app.models import App, TrackedApp
+    tracked_ids = list(db.scalars(select(TrackedApp.app_id).where(TrackedApp.org_id == user.org_id)))
+    apps = list(db.scalars(select(App).where(App.id.in_(tracked_ids)))) if tracked_ids else []
+    if len(apps) < limit:
+        more = list(db.scalars(select(App).where(App.id.notin_([a.id for a in apps]))
+                               .order_by(App.rating_count.is_(None), App.rating_count.desc())
+                               .limit(limit - len(apps))))
+        apps.extend(more)
+    synced, estimated = 0, 0
+    for a in apps[:limit]:
+        row = appgazers.get_or_fetch(db, a)
+        if row:
+            synced += 1
+            if row.status in ("estimated", "below_floor"):
+                estimated += 1
+    return {"checked": len(apps[:limit]), "synced": synced, "estimated": estimated}

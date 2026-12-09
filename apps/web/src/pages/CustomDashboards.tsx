@@ -6,10 +6,10 @@ import { EChart, barOption } from "@eshvyn/charts";
 import { api, del, post } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { fmtDate, fmtDateTime, fmtInt } from "@/lib/utils";
-import { AppCell, RankDelta, Stars } from "@/components/AppCells";
+import { AppCell, ObservedInt, RankDelta, Stars } from "@/components/AppCells";
 import { InstallWindows } from "@/components/InstallCells";
 import { RevenueCell } from "@/pages/RevenueModel";
-import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select, Skeleton } from "@/components/ui";
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, Field, Input, Notice, PageHeader, Select, Skeleton, SourceTag } from "@/components/ui";
 
 type Widget = { id?: string; type: string; title: string; width: number; config: Record<string, any> };
 
@@ -206,7 +206,7 @@ function SummaryWidget() {
   if (!data) return <Loading />;
   const s = data.summary;
   return <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[["My apps", s.own], ["Competitors", s.competitors], ["In charts now", s.charting], ["Unread alerts", s.unread_alerts]].map(([l, v]) =>
-    <div key={l as string} className="rounded-lg border border-app p-3"><div className="text-xs text-muted">{l}</div><div className="text-2xl font-semibold">{v}</div></div>)}</div>;
+    <div key={l as string} className="rounded-lg border border-app p-3"><div className="text-xs text-muted">{l}</div><div className="text-2xl font-semibold">{v}{l === "In charts now" && <SourceTag p="observed" />}</div></div>)}</div>;
 }
 
 function TrackedWidget({ kind }: { kind: string }) {
@@ -215,10 +215,10 @@ function TrackedWidget({ kind }: { kind: string }) {
   if (!data) return <Loading />;
   const apps = data.apps.filter((a: any) => kind === "all" || a.tracked_kind === kind);
   if (!apps.length) return <EmptyState title="No tracked apps" />;
-  return <div className="overflow-x-auto"><table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th>App</th><th>Rating</th><th>Installs day / 7d / 30d</th><th>Best rank</th><th>Est. revenue 7d</th></tr></thead>
-    <tbody>{apps.map((a: any) => <tr key={a.id}><td><AppCell a={a} size={26} /></td><td className="text-xs"><Stars v={a.rating} /></td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>
-      <td className="text-xs">{a.observed.best_rank ? <>#{a.observed.best_rank.rank} {a.observed.best_rank.country.toUpperCase()} <RankDelta change={a.observed.best_rank.change} /></> : "—"}</td>
-      <td>{a.tracked_kind === "competitor" ? <RevenueCell r={a.revenue_estimate} /> : <span className="text-xs text-muted">Actuals tab</span>}</td></tr>)}</tbody></table></div>;
+  return <div className="overflow-x-auto"><table className="data-table w-full text-sm"><thead><tr className="text-left text-xs text-muted"><th>App</th><th>Rating</th><th className="text-right">Ratings</th><th>Installs day / 7d / 30d</th><th>Best rank</th><th>Est. revenue (period shown)</th></tr></thead>
+    <tbody>{apps.map((a: any) => <tr key={a.id}><td><AppCell a={a} size={26} /></td><td className="text-xs"><Stars v={a.rating} tag /></td><td className="text-right text-xs"><ObservedInt v={a.rating_count} /></td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td>
+      <td className="text-xs">{a.observed.best_rank ? <>#{a.observed.best_rank.rank} {a.observed.best_rank.country.toUpperCase()} <RankDelta change={a.observed.best_rank.change} /><SourceTag p="observed" /></> : <span className="text-muted">not charting</span>}</td>
+      <td>{a.tracked_kind === "competitor" ? <RevenueCell r={a.revenue_estimate} ag={a.appgazers_estimate} /> : <span className="text-xs text-muted">Actuals tab</span>}</td></tr>)}</tbody></table></div>;
 }
 
 function useHistory(appId: number, days = 365) { return useQuery({ queryKey: ["history", String(appId), days], queryFn: () => api(`/apps/${appId}/history`, { params: { days } }), enabled: !!appId }); }
@@ -234,11 +234,11 @@ function InstallsWidget({ appId }: { appId: number }) {
   if (!data) return <Loading />;
   if (!m) return <p className="text-xs text-muted">No install counter yet (Google Play apps only). Open the app page once to start tracking.</p>;
   const v = (x: any) => x?.value !== null && x?.value !== undefined
-    ? <>{fmtInt(x.value)}{x.complete === false && <span className="block text-[10px] font-normal text-muted">{x.days_covered}d so far</span>}</>
-    : <span className="text-[11px] font-normal italic text-muted" title={x?.reason}>{x?.reason?.startsWith("Counter not updated") ? "not updated" : "—"}</span>;
+    ? <>{fmtInt(x.value)}<SourceTag p="observed" />{x.complete === false && <span className="block text-[10px] font-normal text-muted">{x.days_covered}d so far</span>}</>
+    : <span className="text-[11px] font-normal italic text-muted" title={x?.reason}>{x?.reason?.startsWith("Counter not updated") ? "not updated" : "—"}<SourceTag p="unavailable" /></span>;
   return <div><div className="mb-2 grid grid-cols-3 gap-2 text-xs">{[["Day", m.last_day], ["7 days", m.last_7d], ["30 days", m.last_30d]].map(([l, x]: any) =>
     <div key={l} className="min-w-0">{l}<b className="block truncate text-sm">{v(x)}</b></div>)}</div>
-    {m.daily.length ? <EChart option={option} height={160} dark={dark} /> : <p className="text-xs text-muted">Daily bars appear after the second daily snapshot.</p>}</div>;
+    {m.daily.length ? <><EChart option={option} height={160} dark={dark} /><p className="text-[10px] text-muted">Daily installs from the public Google Play counter<SourceTag p="observed" /></p></> : <p className="text-xs text-muted">Daily bars appear after the second daily snapshot.</p>}</div>;
 }
 
 function MetricWidget({ appId, metric, days }: { appId: number; metric: string; days: number }) {
@@ -250,7 +250,7 @@ function MetricWidget({ appId, metric, days }: { appId: number; metric: string; 
       data: pts.filter((p) => p[metric] !== null && p[metric] !== undefined).map((p) => [p.date, p[metric]]) })) }), [data, metric]);
   if (error) return <Err e={error} />;
   if (!data) return <Loading />;
-  return <EChart option={option} height={200} dark={dark} />;
+  return <><EChart option={option} height={200} dark={dark} /><p className="text-[10px] text-muted">Daily store snapshots<SourceTag p="observed" /></p></>;
 }
 
 function CompareWidget({ ids }: { ids: number[] }) {
@@ -262,7 +262,7 @@ function CompareWidget({ ids }: { ids: number[] }) {
     series: ids.map((id, i) => ({ name: ap[i]?.data?.name ?? `#${id}`, type: "line",
       data: Object.values<any[]>(hs[i]?.data?.series ?? {}).flat().filter((p) => p.max_installs).map((p) => [p.date, p.max_installs]).sort() })) }), [hs.map((h) => h.dataUpdatedAt).join(), ap.map((a) => a.dataUpdatedAt).join()]);
   if (hs.some((h) => h.isLoading)) return <Loading />;
-  return <EChart option={option} height={240} dark={dark} />;
+  return <><EChart option={option} height={240} dark={dark} /><p className="text-[10px] text-muted">Google Play lifetime install counter (worldwide)<SourceTag p="observed" /></p></>;
 }
 
 function TopChartWidget({ c }: { c: any }) {
@@ -270,7 +270,7 @@ function TopChartWidget({ c }: { c: any }) {
   if (error) return <Err e={error} />;
   if (!data) return <Loading />;
   if (!data.data.length) return <p className="text-xs text-muted">{data.meta?.message ?? "No snapshot yet."}</p>;
-  return <div><p className="mb-1 text-[11px] text-muted">{c.store === "google_play" ? "Google Play" : "App Store"} · {c.country.toUpperCase()} · {c.chart} · {fmtDateTime(data.meta.captured_at)}</p>
+  return <div><p className="mb-1 text-[11px] text-muted">{c.store === "google_play" ? "Google Play" : "App Store"} · {c.country.toUpperCase()} · {c.chart} · {fmtDateTime(data.meta.captured_at)}<SourceTag p="observed" /></p>
     <ol className="space-y-1">{data.data.slice(0, c.limit ?? 10).map((a: any) => <li key={a.id} className="flex items-center gap-2"><span className="w-6 text-xs font-semibold text-muted">{a.rank}</span><AppCell a={a} size={24} /><span className="ml-auto"><RankDelta change={a.rank_change} isNew={a.is_new} /></span></li>)}</ol></div>;
 }
 
@@ -281,7 +281,7 @@ function GenreWidget({ c }: { c: any }) {
   if (!data) return <Loading />;
   const m = data.data;
   if (!m) return <p className="text-xs text-muted">{data.meta?.message}</p>;
-  return <EChart option={barOption(m.genre_share.slice(0, 8).map((g: any) => g.name), m.genre_share.slice(0, 8).map((g: any) => g.apps), true)} height={220} dark={dark} />;
+  return <><EChart option={barOption(m.genre_share.slice(0, 8).map((g: any) => g.name), m.genre_share.slice(0, 8).map((g: any) => g.apps), true)} height={220} dark={dark} /><p className="text-[10px] text-muted">Apps per genre in the latest collected chart (not downloads)<SourceTag p="observed" /></p></>;
 }
 
 function BreakoutsWidget({ c }: { c: any }) {
@@ -289,7 +289,7 @@ function BreakoutsWidget({ c }: { c: any }) {
   if (error) return <Err e={error} />;
   if (!data) return <Loading />;
   if (!data.data.length) return <p className="text-xs text-muted">{data.meta?.message ?? "No breakouts in this window."}</p>;
-  return <ul className="space-y-1">{data.data.slice(0, 10).map((a: any) => <li key={a.id} className="flex items-center gap-2"><AppCell a={a} size={24} /><span className="ml-auto text-xs">#{a.rank} {a.entered ? <Badge tone="violet">new</Badge> : `from #${a.previous_rank}`}</span></li>)}</ul>;
+  return <ul className="space-y-1">{data.data.slice(0, 10).map((a: any) => <li key={a.id} className="flex items-center gap-2"><AppCell a={a} size={24} /><span className="ml-auto text-xs">#{a.rank} {a.entered ? <Badge tone="violet">new</Badge> : `from #${a.previous_rank}`}<SourceTag p="observed" /></span></li>)}</ul>;
 }
 
 function KeywordsWidget() {
@@ -298,7 +298,7 @@ function KeywordsWidget() {
   if (!data) return <Loading />;
   if (!data.data.length) return <p className="text-xs text-muted">No tracked keywords. Add some in ASO → Keyword Tracking.</p>;
   return <table className="data-table w-full text-xs"><thead><tr className="text-left text-muted"><th>Keyword</th><th>Mine</th><th>Δ</th><th>Best competitor</th></tr></thead>
-    <tbody>{data.data.map((k: any) => <tr key={k.id}><td>{k.term} <span className="text-muted">{k.country.toUpperCase()}</span></td><td>{k.my_best_position ? `#${k.my_best_position}` : "—"}</td><td><RankDelta change={k.my_change} /></td><td>{k.competitor_best_position ? `#${k.competitor_best_position}` : "—"}</td></tr>)}</tbody></table>;
+    <tbody>{data.data.map((k: any) => <tr key={k.id}><td>{k.term} <span className="text-muted">{k.country.toUpperCase()}</span></td><td>{k.my_best_position ? <>#{k.my_best_position}<SourceTag p="observed" /></> : <span className="text-muted" title="Not in the observed results">—</span>}</td><td><RankDelta change={k.my_change} /></td><td>{k.competitor_best_position ? <>#{k.competitor_best_position}<SourceTag p="observed" /></> : <span className="text-muted" title="Not in the observed results">—</span>}</td></tr>)}</tbody></table>;
 }
 
 function AlertsWidget() {
@@ -313,16 +313,23 @@ function RevenueWidget({ appId }: { appId: number }) {
   const lic = useQuery({ queryKey: ["licensed", String(appId)], queryFn: () => api(`/apps/${appId}/licensed-estimates`) });
   const cal = useQuery({ queryKey: ["rev-est", String(appId)], queryFn: () => api(`/apps/${appId}/revenue-estimate`), enabled: lic.isFetched && !lic.data?.available });
   if (lic.isLoading) return <Loading />;
+  const has = (v: any) => v !== null && v !== undefined;
   if (lic.data?.available) {
     const L = lic.data;
     return <div className="grid grid-cols-3 gap-2 text-xs">{[["Day", L.last_day], ["7 days", L.last_7d], ["30 days", L.last_30d]].map(([l, w]: any) =>
-      <div key={l}>{l}<b className="block text-base">{Math.round(w.revenue).toLocaleString()} {L.currency}</b><span className="text-muted">{fmtInt(w.downloads)} dl</span></div>)}
+      <div key={l}>{l}{has(w?.revenue)
+        ? <b className="block text-base">{Math.round(w.revenue).toLocaleString()} {L.currency}<SourceTag p="licensed" /></b>
+        : <span className="block text-base italic text-muted" title={w?.reason ?? "Not reported by Appfigures for this window"}>—<SourceTag p="unavailable" /></span>}
+        <span className="text-muted">{has(w?.downloads) ? `${fmtInt(w.downloads)} dl` : "downloads n/a"}</span></div>)}
       <p className="col-span-3 text-[11px] text-muted">Licensed estimate (Appfigures)</p></div>;
   }
   const r = cal.data;
   if (!r) return <Loading />;
-  if (!r.available) return <p className="text-xs text-muted">{r.reason}</p>;
+  if (!r.available) return <p className="text-xs text-muted">{r.reason}<SourceTag p="unavailable" /></p>;
   return <div className="grid grid-cols-3 gap-2 text-xs">{[["Day", r.last_day], ["7 days", r.last_7d], ["30 days", r.last_30d]].map(([l, w]: any) =>
-    <div key={l}>{l}<b className="block text-base">{w?.value !== null && w?.value !== undefined ? `~${Math.round(w.value).toLocaleString()} ${r.currency}` : "—"}</b></div>)}
-    <p className="col-span-3 text-[11px] text-muted">Estimated from your own revenue per install</p></div>;
+    <div key={l}>{l}{has(w?.value)
+      ? <b className="block text-base">~{Math.round(w.value).toLocaleString()} {r.currency}{w.complete === false ? "…" : ""}<SourceTag p="estimated" /></b>
+      : <span className="block text-base italic text-muted" title={w?.reason ?? "Insufficient data"}>—<SourceTag p="unavailable" /></span>}
+      {w?.complete === false && <span className="text-muted">{w.days_covered}d so far</span>}</div>)}
+    <p className="col-span-3 text-[11px] text-muted">Estimated from your own revenue per install (Eshvyn model)</p></div>;
 }

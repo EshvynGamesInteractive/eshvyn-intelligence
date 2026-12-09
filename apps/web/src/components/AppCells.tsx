@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Sparkles } from "lucide-react";
 import type { AppRow, Metric } from "@/lib/api";
 import { fmtCompact, fmtInt } from "@/lib/utils";
-import { AppIcon, Badge, Tip } from "@/components/ui";
+import { AppIcon, Badge, SourceTag, Tip } from "@/components/ui";
 
 export function AppCell({ a, size = 32 }: { a: AppRow; size?: number }) {
   return (
@@ -28,9 +28,16 @@ export function RankDelta({ change, isNew }: { change?: number | null; isNew?: b
     : <span className="inline-flex items-center text-xs font-medium text-red-600"><ArrowDown size={12} />{-change}</span>;
 }
 
-export function Stars({ v }: { v: number | null }) {
-  if (v === null || v === undefined) return <span className="text-muted">—</span>;
-  return <span className="tabular-nums"><span className="text-accent-500">★</span> {v.toFixed(2)}</span>;
+/** Store rating. `tag` adds the per-number Observed source tag (used in tracked-app tables). */
+export function Stars({ v, tag = false }: { v: number | null; tag?: boolean }) {
+  if (v === null || v === undefined || v <= 0) return <span className="text-muted" title="No public rating yet">—{tag && <SourceTag p="unavailable" />}</span>;
+  return <span className="whitespace-nowrap tabular-nums"><span className="text-accent-500">★</span> {v.toFixed(2)}{tag && <SourceTag p="observed" />}</span>;
+}
+
+/** Observed integer (ratings count etc.) with source tag; null stays visibly unknown, never 0. */
+export function ObservedInt({ v, reason = "Not collected yet" }: { v: number | null | undefined; reason?: string }) {
+  if (v === null || v === undefined) return <span className="text-muted" title={reason}>—<SourceTag p="unavailable" /></span>;
+  return <span className="whitespace-nowrap tabular-nums">{fmtInt(v)}<SourceTag p="observed" /></span>;
 }
 
 /** Estimated downloads: "~1.2M" with an Est. badge; tooltip shows range, confidence, model, basis. */
@@ -38,7 +45,7 @@ export function DownloadsCell({ m, compact = true }: { m?: Metric; compact?: boo
   if (!m || m.value === null || m.value === undefined)
     return (
       <Tip content={m?.reason ?? "Insufficient data"}>
-        <span className="text-xs italic text-muted">{m?.reason?.includes("Google Play") ? "Not public" : m?.reason?.includes("7+") ? "Collecting history" : "No estimate"}</span>
+        <span className="text-xs italic text-muted">{m?.reason?.includes("Google Play") ? "Not public" : m?.reason?.includes("7+") ? "Collecting history" : "No estimate"}<SourceTag p="unavailable" /></span>
       </Tip>
     );
   const f = compact ? fmtCompact : fmtInt;
@@ -58,6 +65,6 @@ export function DownloadsCell({ m, compact = true }: { m?: Metric; compact?: boo
 
 export function PlayInstallsCell({ m }: { m?: Metric }) {
   return <Tip content="Observed Google Play worldwide lifetime install lower bound. Not exact or country downloads.">
-    <span className="text-xs tabular-nums">{m?.value != null ? (m.display || `${fmtInt(m.value)}+`) : "Refresh details"}</span>
+    <span className="whitespace-nowrap text-xs tabular-nums">{m?.value != null ? <>{m.display || `${fmtInt(m.value)}+`}<SourceTag p="observed" /></> : <span className="italic text-muted">Refresh details<SourceTag p="unavailable" /></span>}</span>
   </Tip>;
 }

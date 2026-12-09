@@ -19,6 +19,7 @@ CHART_FEEDS = {
     "free": "topfreeapplications",
     "paid": "toppaidapplications",
     "grossing": "topgrossingapplications",
+    "free_new_all": "newfreeapplications",   # Apple's 'New Free Applications' feed: mixes all categories; filter games by genre
 }
 
 GAME_GENRE_ID = "6014"
@@ -108,7 +109,7 @@ def normalize_lookup_result(r: Dict[str, Any]) -> Dict[str, Any]:
         "release_date": _parse_date(r.get("releaseDate")),
         "version": r.get("version", ""),
         "version_date": _parse_date(r.get("currentVersionReleaseDate")),
-        "rating": r.get("averageUserRating"),
+        "rating": r.get("averageUserRating") if r.get("userRatingCount") else None,  # Apple sends 0.0 when nobody rated yet
         "rating_count": r.get("userRatingCount"),
         "file_size_bytes": int(r["fileSizeBytes"]) if str(r.get("fileSizeBytes", "")).isdigit() else None,
         "min_os": r.get("minimumOsVersion", ""),

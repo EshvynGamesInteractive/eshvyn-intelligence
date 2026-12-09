@@ -16,12 +16,7 @@ export function LicensedPanel({ appId }: { appId: number }) {
   const { data, isLoading } = useLicensed(appId);
   const refresh = useMutation({ mutationFn: () => api(`/apps/${appId}/licensed-estimates`, { params: { refresh: true } }),
     onSuccess: (d) => qc.setQueryData(["licensed", String(appId)], d) });
-  if (isLoading) return <Skeleton className="h-24" />;
-  if (!data) return null;
-  if (!data.configured) return (
-    <Card className="border-dashed p-3 text-xs text-muted">
-      <b className="text-current">Revenue & downloads for any app (Appfigures):</b> not connected. Add your Appfigures Personal Access Token to <code>.env</code> as <code>ESHVYN_APPFIGURES_TOKEN</code> and restart the API.
-    </Card>);
+  if (isLoading || !data || !data.configured) return null;
   if (!data.available) return <Card className="p-3 text-xs"><b>Appfigures estimates:</b> <span className="text-red-600">{data.error || data.reason || "No data"}</span>
     <Button size="sm" className="ml-2" onClick={() => refresh.mutate()} disabled={refresh.isPending}>Retry</Button></Card>;
   const k = (label: string, w: any, sub?: string) => (

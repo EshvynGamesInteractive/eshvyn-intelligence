@@ -33,20 +33,23 @@ def executive(user: User = Depends(current_user), db: Session = Depends(get_db))
     est = estimates.load(db, ids)
     actual = download_summary(db, user.org_id, ids)
     inst = tracking.install_metrics_for(db, ids)
-    from app import revenue_model as rm
+    from app import appgazers, revenue_model as rm
     cal = rm.calibration(db, user.org_id)
+    ag_map = appgazers.load_map(db, ids)
     rows, change_feed = [], []
     for app_id, a in apps.items():
         g = tracking.growth(snaps[app_id])
         gm = g.get(a.metadata_country or "us") or next(iter(g.values()), {})
         best = sorted(moves.get(app_id, []), key=lambda m: m["rank"])[:1]
-        rows.append({**app_row(a, est=est.get(app_id)), "tracked_kind": kinds[app_id],
+        ag_row = ag_map.get(app_id)
+        rows.append({**app_row(a, est=est.get(app_id), ag=ag_row), "tracked_kind": kinds[app_id],
                      "observed": {"ratings_delta_7d": gm.get("ratings_delta_7d"),
                                   "ratings_delta_30d": gm.get("ratings_delta_30d"),
                                   "history_days": gm.get("days_of_history", 0),
                                   "install_bracket": a.play_listing.installs if getattr(a, "play_listing", None) else None,
                                   "best_rank": best[0] if best else None},
                      "actual_downloads_30d": actual.get(app_id, []), "play_install_counter": inst.get(app_id),
+                     "appgazers_estimate": appgazers.to_dict(ag_row),
                      "revenue_estimate": rm.estimate_for(db, user.org_id, a, cal, inst.get(app_id)) if kinds[app_id] == "competitor" else None})
         for c in tracking.changes(snaps[app_id])[:5]:
             change_feed.append({**c, "app_id": app_id, "app": a.name, "tracked_kind": kinds[app_id]})
@@ -109,7 +112,8 @@ def breakouts(store: str = Query("google_play", pattern="^(google_play|ios)$"), 
     start_bound = latest - dt.timedelta(days=days)
     first = db.scalar(select(func.min(RankSnapshot.captured_hour)).where(
         RankSnapshot.store == store, RankSnapshot.country == country, RankSnapshot.captured_hour >= start_bound))
-    if first is None or (latest - first) < dt.timedelta(hours=20):
+    # Daily collections run at slightly different hours (e.g. 10:00 then 05:00 next day): 12h separates two runs.
+    if first is None or (latest - first) < dt.timedelta(hours=12):
         return {"data": [], "meta": {"message": "Needs at least two daily chart snapshots inside the window; history builds daily.",
                                      "latest": latest.isoformat()}}
 
@@ -122,7 +126,7 @@ def breakouts(store: str = Query("google_play", pattern="^(google_play|ios)$"), 
             out.setdefault(app_id, {})[key] = rank
         return out
     old_h = db.scalar(select(func.max(RankSnapshot.captured_hour)).where(
-        RankSnapshot.store == store, RankSnapshot.country == country, RankSnapshot.captured_hour <= latest - dt.timedelta(hours=20),
+        RankSnapshot.store == store, RankSnapshot.country == country, RankSnapshot.captured_hour <= latest - dt.timedelta(hours=12),
         RankSnapshot.captured_hour >= start_bound))
     new, old = ranks(latest), ranks(old_h)
     results = []

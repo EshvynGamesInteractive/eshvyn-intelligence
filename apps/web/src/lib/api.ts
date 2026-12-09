@@ -1,5 +1,10 @@
+import { idToken } from "./firebase";
+
+/** Where the API lives: same origin in dev (Vite proxy), the hosted API URL on the live site. */
+export const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || "").replace(/\/$/, "") + "/api";
+
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -17,21 +22,33 @@ export function qs(params: Params = {}): string {
   return s ? `?${s}` : "";
 }
 
+/** Authorization header carrying the Firebase ID token, when signed in with Firebase. */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const t = await idToken();
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
+export async function toError(res: Response): Promise<ApiError> {
+  let msg = res.statusText;
+  let code: string | undefined;
+  try {
+    const body = await res.json();
+    const d = body.detail;
+    if (typeof d === "string") msg = d;
+    else if (d && typeof d.message === "string") { msg = d.message; code = d.code; }
+    else msg = JSON.stringify(d ?? body);
+  } catch {}
+  return new ApiError(res.status, msg, code);
+}
+
 export async function api<T = any>(path: string, opts: RequestInit & { params?: Params } = {}): Promise<T> {
   const { params, ...init } = opts;
-  const res = await fetch(`/api${path}${qs(params)}`, {
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", ...(init.headers || {}) },
+  const res = await fetch(`${API_BASE}${path}${qs(params)}`, {
     ...init,
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(await authHeaders()), ...(init.headers || {}) },
   });
-  if (!res.ok) {
-    let msg = res.statusText;
-    try {
-      const body = await res.json();
-      msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body);
-    } catch {}
-    throw new ApiError(res.status, msg);
-  }
+  if (!res.ok) throw await toError(res);
   const ct = res.headers.get("content-type") || "";
   return (ct.includes("application/json") ? res.json() : (res.text() as any)) as T;
 }
@@ -40,8 +57,15 @@ export const post = <T = any>(path: string, body?: unknown) =>
   api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 export const del = <T = any>(path: string) => api<T>(path, { method: "DELETE" });
 
-export function downloadUrl(path: string, params: Params) {
-  return `/api${path}${qs(params)}`;
+/** Download an export with the user's credentials (a plain link can't carry the Firebase token). */
+export async function downloadFile(path: string, params: Params) {
+  const res = await fetch(`${API_BASE}${path}${qs(params)}`, { credentials: "same-origin", headers: await authHeaders() });
+  if (!res.ok) throw await toError(res);
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get("content-disposition") || "")?.[1] || path.split("/").pop() || "export";
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export type Provenance = "observed" | "estimated" | "first_party" | "licensed" | "synthetic_demo" | "unavailable";

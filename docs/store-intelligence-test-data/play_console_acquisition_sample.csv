@@ -1,0 +1,181 @@
+Date,Package Name,Acquisition Channel,Store Listing Visitors,Store Listing Acquirers
+2026-10-01,com.example.mygame,Google Play search,3872,852
+2026-10-01,com.example.mygame,Google Play explore,3875,465
+2026-10-01,com.example.mygame,Third-party referrers,276,83
+2026-10-01,com.example.mygame,Google Ads,745,261
+2026-10-02,com.example.mygame,Google Play search,4168,917
+2026-10-02,com.example.mygame,Google Play explore,4191,503
+2026-10-02,com.example.mygame,Third-party referrers,230,69
+2026-10-02,com.example.mygame,Google Ads,865,303
+2026-10-03,com.example.mygame,Google Play search,3581,788
+2026-10-03,com.example.mygame,Google Play explore,4316,518
+2026-10-03,com.example.mygame,Third-party referrers,233,70
+2026-10-03,com.example.mygame,Google Ads,762,267
+2026-10-04,com.example.mygame,Google Play search,4095,901
+2026-10-04,com.example.mygame,Google Play explore,4875,585
+2026-10-04,com.example.mygame,Third-party referrers,240,72
+2026-10-04,com.example.mygame,Google Ads,802,281
+2026-10-05,com.example.mygame,Google Play search,4386,965
+2026-10-05,com.example.mygame,Google Play explore,5075,609
+2026-10-05,com.example.mygame,Third-party referrers,280,84
+2026-10-05,com.example.mygame,Google Ads,857,300
+2026-10-06,com.example.mygame,Google Play search,4868,1071
+2026-10-06,com.example.mygame,Google Play explore,3891,467
+2026-10-06,com.example.mygame,Third-party referrers,306,92
+2026-10-06,com.example.mygame,Google Ads,834,292
+2026-10-07,com.example.mygame,Google Play search,3836,844
+2026-10-07,com.example.mygame,Google Play explore,4025,483
+2026-10-07,com.example.mygame,Third-party referrers,263,79
+2026-10-07,com.example.mygame,Google Ads,982,344
+2026-10-08,com.example.mygame,Google Play search,3913,861
+2026-10-08,com.example.mygame,Google Play explore,4691,563
+2026-10-08,com.example.mygame,Third-party referrers,293,88
+2026-10-08,com.example.mygame,Google Ads,871,305
+2026-10-09,com.example.mygame,Google Play search,4422,973
+2026-10-09,com.example.mygame,Google Play explore,4008,481
+2026-10-09,com.example.mygame,Third-party referrers,246,74
+2026-10-09,com.example.mygame,Google Ads,831,291
+2026-10-10,com.example.mygame,Google Play search,4631,1019
+2026-10-10,com.example.mygame,Google Play explore,4550,546
+2026-10-10,com.example.mygame,Third-party referrers,270,81
+2026-10-10,com.example.mygame,Google Ads,942,330
+2026-10-11,com.example.mygame,Google Play search,4368,961
+2026-10-11,com.example.mygame,Google Play explore,4408,529
+2026-10-11,com.example.mygame,Third-party referrers,313,94
+2026-10-11,com.example.mygame,Google Ads,982,344
+2026-10-12,com.example.mygame,Google Play search,4122,907
+2026-10-12,com.example.mygame,Google Play explore,4833,580
+2026-10-12,com.example.mygame,Third-party referrers,290,87
+2026-10-12,com.example.mygame,Google Ads,1040,364
+2026-10-13,com.example.mygame,Google Play search,4809,1058
+2026-10-13,com.example.mygame,Google Play explore,4458,535
+2026-10-13,com.example.mygame,Third-party referrers,333,100
+2026-10-13,com.example.mygame,Google Ads,834,292
+2026-10-14,com.example.mygame,Google Play search,4418,972
+2026-10-14,com.example.mygame,Google Play explore,5166,620
+2026-10-14,com.example.mygame,Third-party referrers,263,79
+2026-10-14,com.example.mygame,Google Ads,945,331
+2026-10-15,com.example.mygame,Google Play search,3936,866
+2026-10-15,com.example.mygame,Google Play explore,5075,609
+2026-10-15,com.example.mygame,Third-party referrers,320,96
+2026-10-15,com.example.mygame,Google Ads,977,342
+2026-10-16,com.example.mygame,Google Play search,5118,1126
+2026-10-16,com.example.mygame,Google Play explore,4600,552
+2026-10-16,com.example.mygame,Third-party referrers,316,95
+2026-10-16,com.example.mygame,Google Ads,991,347
+2026-10-17,com.example.mygame,Google Play search,4745,1044
+2026-10-17,com.example.mygame,Google Play explore,4841,581
+2026-10-17,com.example.mygame,Third-party referrers,330,99
+2026-10-17,com.example.mygame,Google Ads,1100,385
+2026-10-18,com.example.mygame,Google Play search,4631,1019
+2026-10-18,com.example.mygame,Google Play explore,5183,622
+2026-10-18,com.example.mygame,Third-party referrers,263,79
+2026-10-18,com.example.mygame,Google Ads,1037,363
+2026-10-19,com.example.mygame,Google Play search,4909,1080
+2026-10-19,com.example.mygame,Google Play explore,5716,686
+2026-10-19,com.example.mygame,Third-party referrers,333,100
+2026-10-19,com.example.mygame,Google Ads,920,322
+2026-10-20,com.example.mygame,Google Play search,4572,1006
+2026-10-20,com.example.mygame,Google Play explore,5266,632
+2026-10-20,com.example.mygame,Third-party referrers,263,79
+2026-10-20,com.example.mygame,Google Ads,980,343
+2026-10-21,com.example.mygame,Google Play search,4295,945
+2026-10-21,com.example.mygame,Google Play explore,4466,536
+2026-10-21,com.example.mygame,Third-party referrers,266,80
+2026-10-21,com.example.mygame,Google Ads,1080,378
+2026-10-22,com.example.mygame,Google Play search,4268,939
+2026-10-22,com.example.mygame,Google Play explore,4700,564
+2026-10-22,com.example.mygame,Third-party referrers,300,90
+2026-10-22,com.example.mygame,Google Ads,1117,391
+2026-10-23,com.example.mygame,Google Play search,4227,930
+2026-10-23,com.example.mygame,Google Play explore,5041,605
+2026-10-23,com.example.mygame,Third-party referrers,320,96
+2026-10-23,com.example.mygame,Google Ads,1128,395
+2026-10-24,com.example.mygame,Google Play search,5340,1175
+2026-10-24,com.example.mygame,Google Play explore,5725,687
+2026-10-24,com.example.mygame,Third-party referrers,293,88
+2026-10-24,com.example.mygame,Google Ads,994,348
+2026-10-25,com.example.mygame,Google Play search,4700,1034
+2026-10-25,com.example.mygame,Google Play explore,5791,695
+2026-10-25,com.example.mygame,Third-party referrers,363,109
+2026-10-25,com.example.mygame,Google Ads,920,322
+2026-10-26,com.example.mygame,Google Play search,4459,981
+2026-10-26,com.example.mygame,Google Play explore,4808,577
+2026-10-26,com.example.mygame,Third-party referrers,293,88
+2026-10-26,com.example.mygame,Google Ads,1028,360
+2026-10-27,com.example.mygame,Google Play search,5109,1124
+2026-10-27,com.example.mygame,Google Play explore,4891,587
+2026-10-27,com.example.mygame,Third-party referrers,273,82
+2026-10-27,com.example.mygame,Google Ads,1017,356
+2026-10-28,com.example.mygame,Google Play search,4813,1059
+2026-10-28,com.example.mygame,Google Play explore,5408,649
+2026-10-28,com.example.mygame,Third-party referrers,370,111
+2026-10-28,com.example.mygame,Google Ads,1108,388
+2026-10-29,com.example.mygame,Google Play search,5068,1115
+2026-10-29,com.example.mygame,Google Play explore,5525,663
+2026-10-29,com.example.mygame,Third-party referrers,343,103
+2026-10-29,com.example.mygame,Google Ads,914,320
+2026-10-30,com.example.mygame,Google Play search,5686,1251
+2026-10-30,com.example.mygame,Google Play explore,5825,699
+2026-10-30,com.example.mygame,Third-party referrers,366,110
+2026-10-30,com.example.mygame,Google Ads,1157,405
+2026-10-31,com.example.mygame,Google Play search,4945,1088
+2026-10-31,com.example.mygame,Google Play explore,5250,630
+2026-10-31,com.example.mygame,Third-party referrers,293,88
+2026-10-31,com.example.mygame,Google Ads,1114,390
+2026-11-01,com.example.mygame,Google Play search,4468,983
+2026-11-01,com.example.mygame,Google Play explore,4741,569
+2026-11-01,com.example.mygame,Third-party referrers,303,91
+2026-11-01,com.example.mygame,Google Ads,968,339
+2026-11-02,com.example.mygame,Google Play search,4931,1085
+2026-11-02,com.example.mygame,Google Play explore,4750,570
+2026-11-02,com.example.mygame,Third-party referrers,286,86
+2026-11-02,com.example.mygame,Google Ads,971,340
+2026-11-03,com.example.mygame,Google Play search,4590,1010
+2026-11-03,com.example.mygame,Google Play explore,5291,635
+2026-11-03,com.example.mygame,Third-party referrers,290,87
+2026-11-03,com.example.mygame,Google Ads,1214,425
+2026-11-04,com.example.mygame,Google Play search,5427,1194
+2026-11-04,com.example.mygame,Google Play explore,4966,596
+2026-11-04,com.example.mygame,Third-party referrers,316,95
+2026-11-04,com.example.mygame,Google Ads,1048,367
+2026-11-05,com.example.mygame,Google Play search,5068,1115
+2026-11-05,com.example.mygame,Google Play explore,4958,595
+2026-11-05,com.example.mygame,Third-party referrers,380,114
+2026-11-05,com.example.mygame,Google Ads,1268,444
+2026-11-06,com.example.mygame,Google Play search,5263,1158
+2026-11-06,com.example.mygame,Google Play explore,5600,672
+2026-11-06,com.example.mygame,Third-party referrers,303,91
+2026-11-06,com.example.mygame,Google Ads,980,343
+2026-11-07,com.example.mygame,Google Play search,5095,1121
+2026-11-07,com.example.mygame,Google Play explore,5266,632
+2026-11-07,com.example.mygame,Third-party referrers,380,114
+2026-11-07,com.example.mygame,Google Ads,1005,352
+2026-11-08,com.example.mygame,Google Play search,4613,1015
+2026-11-08,com.example.mygame,Google Play explore,6475,777
+2026-11-08,com.example.mygame,Third-party referrers,353,106
+2026-11-08,com.example.mygame,Google Ads,1008,353
+2026-11-09,com.example.mygame,Google Play search,5486,1207
+2026-11-09,com.example.mygame,Google Play explore,4925,591
+2026-11-09,com.example.mygame,Third-party referrers,353,106
+2026-11-09,com.example.mygame,Google Ads,1297,454
+2026-11-10,com.example.mygame,Google Play search,6045,1330
+2026-11-10,com.example.mygame,Google Play explore,6116,734
+2026-11-10,com.example.mygame,Third-party referrers,330,99
+2026-11-10,com.example.mygame,Google Ads,1097,384
+2026-11-11,com.example.mygame,Google Play search,4936,1086
+2026-11-11,com.example.mygame,Google Play explore,6283,754
+2026-11-11,com.example.mygame,Third-party referrers,360,108
+2026-11-11,com.example.mygame,Google Ads,1245,436
+2026-11-12,com.example.mygame,Google Play search,5236,1152
+2026-11-12,com.example.mygame,Google Play explore,5358,643
+2026-11-12,com.example.mygame,Third-party referrers,393,118
+2026-11-12,com.example.mygame,Google Ads,1322,463
+2026-11-13,com.example.mygame,Google Play search,6140,1351
+2026-11-13,com.example.mygame,Google Play explore,6425,771
+2026-11-13,com.example.mygame,Third-party referrers,396,119
+2026-11-13,com.example.mygame,Google Ads,1245,436
+2026-11-14,com.example.mygame,Google Play search,5131,1129
+2026-11-14,com.example.mygame,Google Play explore,5950,714
+2026-11-14,com.example.mygame,Third-party referrers,346,104
+2026-11-14,com.example.mygame,Google Ads,1005,352

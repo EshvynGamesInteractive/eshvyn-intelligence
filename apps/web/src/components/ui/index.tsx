@@ -6,6 +6,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { AlertTriangle, Database, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { helpFor } from "@/lib/help";
 import type { Metric, Provenance } from "@/lib/api";
 
 // ---------------------------------------------------------------- Button
@@ -37,11 +38,38 @@ Button.displayName = "Button";
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("panel", className)} {...p} />;
 }
-export function CardHeader({ title, subtitle, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+/** (i) button: hover, focus or tap to read what a heading means and where its numbers come from. */
+export function InfoTip({ text, className }: { text?: React.ReactNode; className?: string }) {
+  const [open, setOpen] = React.useState(false);
+  if (!text) return null;
+  return (
+    <TooltipPrimitive.Provider delayDuration={150}>
+      <TooltipPrimitive.Root open={open} onOpenChange={setOpen}>
+        <TooltipPrimitive.Trigger asChild>
+          <button type="button" aria-label="What is this?" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }}
+            className={cn("inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-muted hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600", className)}>
+            <Info size={13} />
+          </button>
+        </TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Portal>
+          <TooltipPrimitive.Content sideOffset={6} collisionPadding={8} className="z-50 max-w-xs rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-normal leading-relaxed text-white shadow-lg">
+            {text}
+            <TooltipPrimitive.Arrow className="fill-gray-900" />
+          </TooltipPrimitive.Content>
+        </TooltipPrimitive.Portal>
+      </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
+  );
+}
+
+const asText = (v: React.ReactNode) => (typeof v === "string" ? v : undefined);
+
+export function CardHeader({ title, subtitle, actions, info }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; info?: React.ReactNode }) {
+  const help = info ?? helpFor(title) ?? asText(subtitle);
   return (
     <div className="flex items-start justify-between gap-3 border-b border-app px-4 py-3">
       <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-semibold">{title}<InfoTip text={help} /></h3>
         {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -97,6 +125,21 @@ const PROV: Record<Provenance, { label: string; tone: string }> = {
 export function ProvenanceBadge({ p }: { p: Provenance }) {
   const x = PROV[p] ?? PROV.unavailable;
   return <Badge tone={x.tone}>{x.label}</Badge>;
+}
+
+const TAG: Record<Provenance, { short: string; cls: string }> = {
+  observed: { short: "OBS", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" },
+  estimated: { short: "EST", cls: "bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300" },
+  first_party: { short: "1P", cls: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300" },
+  licensed: { short: "LIC", cls: "bg-brand-100 text-brand-900 dark:bg-brand-500/15 dark:text-brand-100" },
+  synthetic_demo: { short: "DEMO", cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" },
+  unavailable: { short: "N/A", cls: "bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300" },
+};
+/** Compact per-number source tag (OBS / EST / LIC / 1P / N/A) for dense tables. */
+export function SourceTag({ p, className }: { p: Provenance; className?: string }) {
+  const x = TAG[p] ?? TAG.unavailable;
+  return <span data-provenance={p} title={PROV[p]?.label ?? "Unavailable"} aria-label={`Source: ${PROV[p]?.label ?? "Unavailable"}`}
+    className={cn("ml-1 inline-block rounded px-1 align-middle text-[9px] font-semibold leading-[14px]", x.cls, className)}>{x.short}</span>;
 }
 
 export function MetricValue({ m, format = (v: any) => String(v) }: { m: Metric<any>; format?: (v: any) => string }) {
@@ -210,11 +253,12 @@ export function Dialog({ open, onOpenChange, title, children, className }: {
 }
 
 // ---------------------------------------------------------------- KPI
-export function Kpi({ label, value, hint, provenance }: { label: string; value: React.ReactNode; hint?: React.ReactNode; provenance?: Provenance }) {
+export function Kpi({ label, value, hint, provenance, info }: { label: string; value: React.ReactNode; hint?: React.ReactNode; provenance?: Provenance; info?: React.ReactNode }) {
+  const help = info ?? helpFor(label) ?? asText(hint);
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1 text-xs font-medium text-muted">{label}<InfoTip text={help} /></span>
         {provenance && <ProvenanceBadge p={provenance} />}
       </div>
       <div className="mt-1.5 text-2xl font-semibold tracking-tight">{value}</div>
@@ -223,11 +267,12 @@ export function Kpi({ label, value, hint, provenance }: { label: string; value: 
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
+export function PageHeader({ title, subtitle, actions, info }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode; info?: React.ReactNode }) {
+  const help = info ?? helpFor(title) ?? asText(subtitle);
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">{title}<InfoTip text={help} className="h-5 w-5" /></h1>
         {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

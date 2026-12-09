@@ -45,7 +45,7 @@ def top_chart(country: str = Query("us", min_length=2, max_length=2), category_i
     hour = _latest_hour(db, country, category_id, chart, before=end, store=store)
     if not hour:
         return {"data": [], "meta": {"captured_at": None, "message": "No snapshot collected for this chart yet."}}
-    prev_hour = _latest_hour(db, country, category_id, chart, before=hour - dt.timedelta(hours=20), store=store)
+    prev_hour = _latest_hour(db, country, category_id, chart, before=hour - dt.timedelta(hours=12), store=store)
     prev = {}
     if prev_hour:
         prev = dict(db.execute(select(RankSnapshot.app_id, RankSnapshot.rank).where(

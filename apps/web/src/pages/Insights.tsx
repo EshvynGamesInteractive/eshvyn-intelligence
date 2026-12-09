@@ -1,11 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Plus, RefreshCw, Search, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { EChart, barOption, rankOption } from "@eshvyn/charts";
 import { api, type AppRow } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { flag, fmtDate, fmtDateTime, fmtInt, fmtPrice } from "@/lib/utils";
-import { AppIcon, Card, CardHeader, EmptyState, ErrorState, Field, Notice, PageHeader, ProvenanceBadge, Select, TableSkeleton } from "@/components/ui";
+import { AppIcon, Card, CardHeader, EmptyState, ErrorState, Field, Input, Notice, PageHeader, ProvenanceBadge, Select, TableSkeleton } from "@/components/ui";
 import { AppCell, DownloadsCell, PlayInstallsCell, RankDelta, Stars } from "@/components/AppCells";
 import { useMeta } from "./Charts";
 
@@ -98,6 +99,14 @@ export function Pakistan() {
 // ------------------------------------------------------------------ Compare
 export function Compare() {
   const ids = useUi((s) => s.compare);
+  const setCompare = useUi((s) => s.setCompare);
+  const [picking, setPicking] = useState<number | "add" | null>(null);
+  const pick = (id: number) => {
+    if (picking === "add") setCompare([...ids.filter((x) => x !== id), id]);
+    else if (typeof picking === "number") setCompare(ids.map((x, i) => (i === picking ? id : x)).filter((x, i, all) => all.indexOf(x) === i));
+    setPicking(null);
+  };
+  const remove = (id: number) => setCompare(ids.filter((x) => x !== id));
   const dark = useUi((s) => s.theme === "dark");
   const apps = useQueries({ queries: ids.map((id) => ({ queryKey: ["app", String(id)], queryFn: () => api(`/apps/${id}`) })) });
   const loaded = apps.map((q) => q.data).filter(Boolean) as any[];
@@ -110,32 +119,73 @@ export function Compare() {
   });
   const series = ranks.map((r) => r.data).filter(Boolean) as any[];
   const option = useMemo(() => rankOption(series), [JSON.stringify(series)]);
-  if (!ids.length) return <><PageHeader title="Competitor Comparison" /><Card><EmptyState title="Nothing to compare yet">Select 2–6 apps in the <Link to="/apps" className="text-brand-700 underline">App Explorer</Link> and click Compare.</EmptyState></Card></>;
+  if (!ids.length) return <div className="space-y-4"><PageHeader title="Competitor Comparison" /><Card className="p-4"><p className="mb-3 text-sm text-muted">Pick up to 6 apps to compare.</p><AppPicker exclude={ids} onPick={(id) => setCompare([id])} /></Card></div>;
   const rows: [string, (a: any) => React.ReactNode][] = [
     ["Store", (a) => a.store === "google_play" ? "Google Play" : "Apple App Store"], ["Play installs (worldwide, ≥)", (a) => a.store === "google_play" ? <PlayInstallsCell m={a.play_installs} /> : "—"],
     ["Publisher", (a) => a.publisher?.name ?? "—"], ["Category", (a) => a.primary_genre], ["Rating", (a) => <Stars v={a.rating} />],
     ["Ratings count", (a) => fmtInt(a.rating_count)], ["Price", (a) => fmtPrice(a.price, a.currency)], ["Released", (a) => fmtDate(a.release_date)],
-    ["Last update", (a) => fmtDate(a.current_version_date)], ["Version", (a) => a.current_version], ["Size", (a) => a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(0)} MB` : "—"],
+    ["Last update", (a) => fmtDate(a.current_version_date)],
+    ["Version", (a) => !a.current_version || /^vary/i.test(a.current_version) ? (a.store === "google_play" ? "Varies with device" : "—") : a.current_version],
+    ["Size", (a) => a.file_size_bytes ? `${(a.file_size_bytes / 1e6).toFixed(0)} MB` : a.store === "google_play" ? "Varies by device" : "—"],
     ["Best rank", (a) => a.chart_presence[0] ? `#${a.chart_presence[0].best_rank} ${a.chart_presence[0].country.toUpperCase()} ${a.chart_presence[0].chart}` : "—"],
-    ["Est. downloads (lifetime, US)", (a) => <DownloadsCell m={a.downloads_lifetime} compact={false} />], ["Est. downloads (lifetime, PK)", (a) => <DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />],
-    ["Est. downloads (30d)", (a) => <DownloadsCell m={a.downloads_30d} />], ["Revenue (30d)", () => <span className="text-xs italic text-muted">Insufficient data</span>],
+    ["Downloads (lifetime)", (a) => a.store === "google_play"
+      ? (a.play_install_counter ? <span>{fmtInt(a.play_install_counter)} <span className="text-[10px] text-muted">exact counter · worldwide</span></span> : <PlayInstallsCell m={a.play_installs} />)
+      : <DownloadsCell m={a.downloads_lifetime} compact={false} />],
+    ["Est. downloads (lifetime, PK)", (a) => a.store === "google_play" ? <span className="text-xs text-muted">Play publishes worldwide totals only</span> : <DownloadsCell m={a.estimates_by_country?.pk?.downloads_lifetime} compact={false} />],
+    ["Est. downloads (30d)", (a) => a.downloads_30d?.provenance === "estimated" ? <DownloadsCell m={a.downloads_30d} /> : a.appgazers_estimate?.downloads_display ? <span>{a.appgazers_estimate.downloads_display}</span> : <DownloadsCell m={a.downloads_30d} />],
+    ["Revenue (30d)", (a) => a.appgazers_estimate?.available ? <span>{a.appgazers_estimate.revenue_display}</span> : <span className="text-xs italic text-muted">Insufficient data</span>],
   ];
   return (
     <div className="space-y-4">
       <PageHeader title="Competitor Comparison" subtitle={`${loaded.length} apps · observed metadata and rank history`} />
+      {picking !== null && <Card className="p-4">
+        <div className="mb-2 flex items-center justify-between text-sm"><b>{picking === "add" ? "Add an app" : `Replace ${loaded.find((a) => a.id === ids[picking as number])?.name ?? "app"}`}</b>
+          <button onClick={() => setPicking(null)} className="text-muted hover:text-current" aria-label="Close"><X size={16} /></button></div>
+        <AppPicker exclude={ids} onPick={pick} /></Card>}
       <Card className="overflow-x-auto">
         <table className="data-table w-full text-sm">
-          <thead><tr><th></th>{loaded.map((a) => <th key={a.id} className="text-left"><div className="flex items-center gap-2"><AppIcon src={a.icon_url} name={a.name} size={28} /><Link to={`/apps/${a.id}`} className="max-w-[180px] truncate hover:underline">{a.name}</Link></div></th>)}</tr></thead>
-          <tbody>{rows.map(([label, fn]) => <tr key={label}><td className="text-xs text-muted">{label}</td>{loaded.map((a) => <td key={a.id} className="text-xs">{fn(a)}</td>)}</tr>)}</tbody>
+          <thead><tr><th></th>{loaded.map((a) => <th key={a.id} className="text-left"><div className="flex items-center gap-2"><AppIcon src={a.icon_url} name={a.name} size={28} /><Link to={`/apps/${a.id}`} className="max-w-[180px] truncate hover:underline">{a.name}</Link></div>
+            <div className="mt-1 flex gap-3 text-[11px] font-normal text-muted"><button onClick={() => setPicking(ids.indexOf(a.id))} className="inline-flex items-center gap-1 hover:text-brand-700"><RefreshCw size={11} />Change</button><button onClick={() => remove(a.id)} className="inline-flex items-center gap-1 hover:text-red-600"><X size={11} />Remove</button></div></th>)}
+            {ids.length < 6 && <th className="w-28 text-left align-middle"><button onClick={() => setPicking("add")} className="inline-flex items-center gap-1 rounded-lg border border-dashed border-app px-2 py-1 text-xs font-normal text-muted hover:text-brand-700"><Plus size={12} />Add app</button></th>}</tr></thead>
+          <tbody>{rows.map(([label, fn]) => <tr key={label}><td className="text-xs text-muted">{label}</td>{loaded.map((a) => <td key={a.id} className="text-xs">{fn(a)}</td>)}{ids.length < 6 && <td />}</tr>)}</tbody>
         </table>
       </Card>
       <Card><CardHeader title="Rank history (90 days)" subtitle="Each app's primary observed chart" /><div className="p-3">{series.length ? <EChart option={option} height={320} dark={dark} /> : <EmptyState title="No chart presence for these apps" />}</div></Card>
-      <Notice>Downloads are uncalibrated v0 estimates (EST) from real Apple rating counts. Revenue comparisons unlock with the revenue model (Milestone 3).</Notice>
+      <Notice>Google Play lifetime downloads are the public install counter (observed). App Store lifetime downloads are uncalibrated estimates from Apple rating counts (EST). 30-day downloads and revenue are AppGazers 80% bands (estimated, worldwide).</Notice>
     </div>
   );
 }
 
 
+function AppPicker({ exclude, onPick }: { exclude: number[]; onPick: (id: number) => void }) {
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  const own = useQuery({ queryKey: ["my-apps", "own"], queryFn: () => api<any>("/my-apps", { params: { kind: "own" } }) });
+  const comp = useQuery({ queryKey: ["my-apps", "competitor"], queryFn: () => api<any>("/my-apps", { params: { kind: "competitor" } }) });
+  const found = useQuery({ queryKey: ["apps-find", q, 40], queryFn: () => api<any>("/apps", { params: { q, page_size: 40 } }), enabled: term.length >= 2 });
+  const matches = (a: any) => !term || [a.name, a.external_id, a.publisher?.name].some((v) => String(v ?? "").toLowerCase().includes(term));
+  const mine = [...(own.data?.data ?? []).map((a: any) => ({ ...a, tag: "Your game" })), ...(comp.data?.data ?? []).map((a: any) => ({ ...a, tag: "Tracked competitor" }))]
+    .filter((a: any) => !exclude.includes(a.id) && matches(a));
+  const mineIds = new Set(mine.map((a: any) => a.id));
+  const rest = (found.data?.data ?? []).filter((a: any) => !exclude.includes(a.id) && !mineIds.has(a.id))
+    .sort((a: any, b: any) => Number(!a.name.toLowerCase().startsWith(term)) - Number(!b.name.toLowerCase().startsWith(term)));
+  const Tile = ({ a }: { a: any }) => <button onClick={() => onPick(a.id)} className="flex min-w-0 items-center gap-2 rounded-lg border border-app p-2 text-left hover:bg-gray-50 dark:hover:bg-white/5">
+    <AppIcon src={a.icon_url} name={a.name} size={32} />
+    <span className="min-w-0"><span className="block truncate text-sm font-medium">{a.name}</span>
+      <span className="block truncate text-[11px] text-muted">{a.tag ? <b className="font-medium text-brand-700">{a.tag} · </b> : null}{a.store === "google_play" ? "Google Play" : "App Store"}{a.publisher?.name ? ` · ${a.publisher.name}` : ""}</span></span></button>;
+  return <div>
+    <div className="relative"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+      <Input className="pl-8" autoFocus placeholder="Search collected apps by name, package or App Store ID" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+    {mine.length > 0 && <><p className="mt-3 text-xs font-medium text-muted">Your games & tracked competitors</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{mine.map((a: any) => <Tile key={a.id} a={a} />)}</div></>}
+    {term.length >= 2 && <>{rest.length > 0 && <p className="mt-3 text-xs font-medium text-muted">All collected apps</p>}
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {rest.map((a: any) => <Tile key={a.id} a={a} />)}
+        {found.data && !rest.length && !mine.length && <p className="text-sm text-muted">No collected app matches. Use <Link to="/search" className="text-brand-700 hover:underline">Live App Search</Link> to add it from the store, or add your game in <Link to="/my-apps" className="text-brand-700 hover:underline">My Applications</Link>.</p>}
+      </div></>}
+    {!mine.length && !term && <p className="mt-3 text-xs text-muted">Tip: games you add in <Link to="/my-apps" className="text-brand-700 hover:underline">My Applications</Link> show here first.</p>}
+  </div>;
+}
 
 function EmergingStudios() {
   const q = useQuery({ queryKey: ["pk-emerging"], queryFn: () => api("/pakistan/emerging-studios") });

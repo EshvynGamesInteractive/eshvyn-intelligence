@@ -29,7 +29,7 @@ def list_publishers(q: Optional[str] = None, page: int = Query(1, ge=1), page_si
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     order = {"apps": n_apps.desc(), "ratings": ratings.desc(), "name": Publisher.name.asc()}[sort]
     rows = db.execute(stmt.order_by(order, Publisher.id).offset((page - 1) * page_size).limit(page_size)).all()
-    return {"data": [{"id": p.id, "name": p.name, "external_id": p.external_id, "store": p.store, "country": p.country,
+    return {"data": [{"id": p.id, "name": p.name, "external_id": p.external_id, "store": p.store, "country": p.country, "country_source": p.country_source,
                       "apps": a, "total_ratings": int(r or 0)} for p, a, r in rows],
             "meta": {"total": total, "page": page, "page_size": page_size}}
 

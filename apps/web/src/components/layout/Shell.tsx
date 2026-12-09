@@ -18,9 +18,9 @@ function Sidebar() {
   const { isAdmin } = useAuth();
   const groups = NAVIGATION.filter((g) => isAdmin || g.id !== "administration");
   return (
-    <aside className={cn("flex h-full shrink-0 flex-col border-r border-app bg-panel transition-[width]", sidebarCollapsed ? "w-14" : "w-64")}>
+    <aside className={cn("flex h-full shrink-0 flex-col border-r border-app bg-panel transition-[width] print:hidden", sidebarCollapsed ? "w-14" : "w-64")}>
       <Link to="/" className="flex h-14 items-center gap-2 border-b border-app px-3.5">
-        <img src="/favicon.svg" alt="" className="h-7 w-7" />
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7" />
         {!sidebarCollapsed && (
           <div className="leading-tight">
             <div className="text-sm font-semibold">Eshvyn</div>
@@ -73,6 +73,17 @@ function Sidebar() {
   );
 }
 
+// Path segments that aren't pages of their own, or need a proper label.
+const CRUMB: Record<string, { label: string; to?: string }> = {
+  "app-intel": { label: "App Intelligence", to: "/apps" },
+  "publisher-intel": { label: "Publisher Intelligence", to: "/publishers" },
+  aso: { label: "ASO" },
+  "keyword-downloads": { label: "Keyword downloads" },
+  "search-ads": { label: "Search ads" },
+  "sdk-intelligence": { label: "SDK Intelligence" },
+  "revenue-per-download": { label: "Revenue per download" },
+};
+
 function Breadcrumbs() {
   const loc = useLocation();
   const parts = loc.pathname.split("/").filter(Boolean);
@@ -82,7 +93,7 @@ function Breadcrumbs() {
       {parts.map((p, i) => (
         <span key={i} className="flex items-center gap-1">
           <ChevronRight size={12} />
-          <Link to={"/" + parts.slice(0, i + 1).join("/")} className="capitalize hover:underline">{decodeURIComponent(p).replace(/[-.]/g, " ")}</Link>
+          <Link to={CRUMB[p]?.to ?? "/" + parts.slice(0, i + 1).join("/")} className="capitalize hover:underline">{CRUMB[p]?.label ?? decodeURIComponent(p).replace(/[-.]/g, " ")}</Link>
         </span>
       ))}
     </div>
@@ -186,10 +197,10 @@ export function Shell() {
   }, []);
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full print:block print:h-auto">
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-app bg-panel px-3">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-app bg-panel px-3 print:hidden">
           <button onClick={toggleSidebar} className="rounded-lg p-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer" aria-label="Toggle sidebar">
             {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
@@ -211,10 +222,10 @@ export function Shell() {
           </div>
           <button onClick={async () => { await logout(); nav("/login"); }} className="rounded-lg p-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer" aria-label="Sign out"><LogOut size={16} /></button>
         </header>
-        <main className="min-h-0 flex-1 overflow-y-auto p-5">
+        <main className="min-h-0 flex-1 overflow-y-auto p-5 print:overflow-visible print:p-0">
           <Outlet />
         </main>
-        <footer className="border-t border-app bg-panel px-5 py-1.5 text-[11px] text-muted">
+        <footer className="border-t border-app bg-panel px-5 py-1.5 text-[11px] text-muted print:hidden">
           Eshvyn Intelligence · internal build for Eshvyn Games · every metric is labelled Observed, Estimated, First-party, Licensed, Synthetic demo or Unavailable
         </footer>
       </div>

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.db import get_db
 from app.models import (App, AuditLog, CollectionJob, DataSource, Publisher, RankSnapshot, Review, SavedSearch, User,
                         Watchlist, WatchlistItem)
-from app.security import current_user
+from app.security import current_user, require_role
 from app import estimates as est_mod
 from app.serializers import app_row
 
@@ -35,7 +35,7 @@ def list_watchlists(user: User = Depends(current_user), db: Session = Depends(ge
 
 
 @router.post("/watchlists")
-def create_watchlist(body: WatchlistIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def create_watchlist(body: WatchlistIn, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     wl = Watchlist(org_id=user.org_id, owner_id=user.id, name=body.name)
     db.add(wl)
     db.commit()
@@ -51,14 +51,14 @@ def get_watchlist(wl_id: int, user: User = Depends(current_user), db: Session = 
 
 
 @router.delete("/watchlists/{wl_id}")
-def delete_watchlist(wl_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def delete_watchlist(wl_id: int, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     db.delete(_own_watchlist(db, wl_id, user))
     db.commit()
     return {"ok": True}
 
 
 @router.post("/watchlists/{wl_id}/apps/{app_id}")
-def add_app(wl_id: int, app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def add_app(wl_id: int, app_id: int, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     _own_watchlist(db, wl_id, user)
     if not db.get(App, app_id):
         raise HTTPException(404, "App not found")
@@ -69,7 +69,7 @@ def add_app(wl_id: int, app_id: int, user: User = Depends(current_user), db: Ses
 
 
 @router.delete("/watchlists/{wl_id}/apps/{app_id}")
-def remove_app(wl_id: int, app_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def remove_app(wl_id: int, app_id: int, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     _own_watchlist(db, wl_id, user)
     item = db.get(WatchlistItem, (wl_id, app_id))
     if item:
@@ -91,7 +91,7 @@ def list_saved(user: User = Depends(current_user), db: Session = Depends(get_db)
 
 
 @router.post("/saved-searches")
-def create_saved(body: SavedSearchIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def create_saved(body: SavedSearchIn, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     s = SavedSearch(org_id=user.org_id, owner_id=user.id, **body.model_dump())
     db.add(s)
     db.commit()
@@ -99,7 +99,7 @@ def create_saved(body: SavedSearchIn, user: User = Depends(current_user), db: Se
 
 
 @router.delete("/saved-searches/{sid}")
-def delete_saved(sid: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def delete_saved(sid: int, user: User = Depends(require_role("member")), db: Session = Depends(get_db)):
     s = db.get(SavedSearch, sid)
     if not s or s.org_id != user.org_id:
         raise HTTPException(404, "Not found")

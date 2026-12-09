@@ -134,6 +134,11 @@ function RevenueEstimateRow({ appId }: { appId: string }) {
   return <div className="mx-4 mb-3 rounded-lg border border-sky-200 bg-sky-50/50 p-3 dark:border-sky-500/30 dark:bg-sky-500/5">
     <div className="mb-2 flex items-center gap-2 text-xs font-semibold">Revenue (estimated) <ProvenanceBadge p="estimated" />
       <a href="/revenue" className="font-normal text-brand-700 hover:underline">how it's calculated</a></div>
-    {!r.available ? <p className="text-xs text-muted">{r.reason}</p> : <div className="grid grid-cols-3 gap-3">{cell("last_day", "Last day")}{cell("last_7d", "Last 7 days")}{cell("last_30d", "Last 30 days")}</div>}
+    {r.available ? <div className="grid grid-cols-3 gap-3">{cell("last_day", "Last day")}{cell("last_7d", "Last 7 days")}{cell("last_30d", "Last 30 days")}</div>
+      : r.appgazers?.available ? <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div><div className="text-xs text-muted">Worldwide gross in-app spend ({r.appgazers.period_label || "30d"})</div><div className="text-lg font-semibold">{r.appgazers.revenue_display}</div></div>
+          {r.appgazers.downloads_display && <div className="text-xs text-muted">Est. downloads: <b>{r.appgazers.downloads_display}</b> (AppGazers 80% band)</div>}
+        </div>
+      : <p className="text-xs text-muted">{r.reason}</p>}
   </div>;
 }

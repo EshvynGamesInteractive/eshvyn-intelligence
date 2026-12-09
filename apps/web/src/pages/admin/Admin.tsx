@@ -3,6 +3,7 @@ import { NavLink, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Play } from "lucide-react";
 import { api, post } from "@/lib/api";
+import { firebaseEnabled } from "@/lib/firebase";
 import { fmtDateTime, fmtInt } from "@/lib/utils";
 import { Button, Card, CardHeader, Dialog, ErrorState, Field, Input, Kpi, PageHeader, Select, StatusBadge, TableSkeleton } from "@/components/ui";
 
@@ -124,7 +125,7 @@ export function AdminUsers() {
   const { data } = useQuery({ queryKey: ["admin-users"], queryFn: () => api<any[]>("/admin/users") });
   const [f, setF] = useState({ email: "", name: "", role: "member", temporary_password: "" });
   const [err, setErr] = useState("");
-  const invite = useMutation({ mutationFn: () => post("/auth/team", f), onSuccess: () => { setF({ email: "", name: "", role: "member", temporary_password: "" }); setErr(""); qc.invalidateQueries({ queryKey: ["admin-users"] }); }, onError: (e: any) => setErr(e.message) });
+  const invite = useMutation({ mutationFn: () => firebaseEnabled ? post("/admin/users", { email: f.email, name: f.name, role: f.role }) : post("/auth/team", f), onSuccess: () => { setF({ email: "", name: "", role: "member", temporary_password: "" }); setErr(""); qc.invalidateQueries({ queryKey: ["admin-users"] }); }, onError: (e: any) => setErr(e.message) });
   const patch = useMutation({ mutationFn: ({ id, body }: any) => api(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(body) }), onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-users"] }) });
   return (
     <div>
@@ -135,10 +136,11 @@ export function AdminUsers() {
           <Field label="Email"><Input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
           <Field label="Name"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Role"><Select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{["viewer", "member", "analyst", "admin"].map((r) => <option key={r}>{r}</option>)}</Select></Field>
-          <Field label="Temporary password"><Input type="password" minLength={10} required value={f.temporary_password} onChange={(e) => setF({ ...f, temporary_password: e.target.value })} /></Field>
-          <Button variant="primary">Add user</Button>
+          {!firebaseEnabled && <Field label="Temporary password"><Input type="password" minLength={10} required value={f.temporary_password} onChange={(e) => setF({ ...f, temporary_password: e.target.value })} /></Field>}
+          <Button variant="primary">{firebaseEnabled ? "Approve email" : "Add user"}</Button>
           {err && <span className="text-xs text-red-600">{err}</span>}
         </form>
+        {firebaseEnabled && <p className="mt-2 text-xs text-muted">The person then signs in with Google or Firebase email + password using exactly this address. Unticking Active blocks them.</p>}
       </Card>
       <Card className="overflow-hidden">
         <table className="data-table w-full text-sm">

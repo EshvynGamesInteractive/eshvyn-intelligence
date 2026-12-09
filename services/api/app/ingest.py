@@ -321,6 +321,74 @@ def full_refresh(db: Session, countries: Optional[Iterable[str]] = None, trigger
     from app.play_ingest import refresh_counters
     step("Recording Google Play install counters for all charting apps")
     refresh_counters(db)
+    step("Filling missing Google Play release dates and install counters")
+    from app.play_ingest import backfill_play_basics
+    try:
+        backfill_play_basics(db)
+        from app.play_ingest import backfill_publisher_countries
+        backfill_publisher_countries(db)
+    except Exception:
+        db.rollback()
+    step("Revenue/download estimates and ad-SDK scans for top game charts")
+    try:
+        from app.routers.app_intel import refresh_top_charts
+        refresh_top_charts(db)
+    except Exception:
+        db.rollback()
+    step("Store featuring (App Store Today, Google Play home) and daily market snapshots")
+    try:
+        from app import store_intel
+        store_intel.capture_featuring(db)
+        store_intel.capture_market(db)
+    except Exception:
+        db.rollback()
+    step("Advertising activity of the top chart publishers (Google Ads Transparency)")
+    try:
+        from app.routers.publisher_intel import ads_scan
+        for st in ("google_play", "ios"):
+            for cc in ("pk", "us"):
+                if ads_scan(store=st, country=cc, limit=15, _=None, db=db).get("stopped"):
+                    break
+    except Exception:
+        db.rollback()
+    step("Advertising library: new ad samples and previews (video, image, game, CTA)")
+    try:
+        from app.routers.advertising_intel import enrich_previews, refresh_samples_without_previews, sync_observed_ads
+        refresh_samples_without_previews(db, limit=20)
+        sync_observed_ads(db)
+        enrich_previews(db, limit=300)
+    except Exception:
+        db.rollback()
+    step("Advertising library: Meta and TikTok ad libraries (each user's own key)")
+    try:
+        from app.routers.advertising_intel import scan_ad_libraries
+        scan_ad_libraries(db)
+    except Exception:
+        db.rollback()
+    step("Monetization facts: contains ads, in-app purchases, top IAPs (top game charts and tracked apps)")
+    try:
+        from app.routers.monetization import refresh_facts
+        refresh_facts(db, limit=200)
+    except Exception:
+        db.rollback()
+    step("Live ops: App Store In-App Events and Google Play events & offers (top game charts and tracked games)")
+    try:
+        from app.routers.liveops import scan_events
+        scan_events(db)
+    except Exception:
+        db.rollback()
+    step("PC & Console: Steam, Xbox and PlayStation chart snapshots")
+    try:
+        from app.routers.pc_console import collect_charts as collect_pc_charts
+        collect_pc_charts(db)
+    except Exception:
+        db.rollback()
+    step("Trend Finder: Roblox discovery lists and Steam new releases")
+    try:
+        from app.routers.trend_finder import collect as collect_trends
+        collect_trends(db)
+    except Exception:
+        db.rollback()
     step("Refreshing tracked apps (both stores)")
     tracked = tracking.refresh_tracked(db)
     step("Checking tracked keywords")

@@ -4,10 +4,10 @@ import { EChart, barOption } from "@eshvyn/charts";
 import { api } from "@/lib/api";
 import { useUi } from "@/lib/store";
 import { fmtDate, fmtDateTime, fmtInt } from "@/lib/utils";
-import { AppCell, DownloadsCell, RankDelta, Stars } from "@/components/AppCells";
+import { AppCell, DownloadsCell, ObservedInt, RankDelta, Stars } from "@/components/AppCells";
 import { InstallWindows } from "@/components/InstallCells";
 import { RevenueCell } from "@/pages/RevenueModel";
-import { Badge, Card, CardHeader, EmptyState, ErrorState, Field, Kpi, Notice, PageHeader, Select, TableSkeleton } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, ErrorState, Field, Kpi, Notice, PageHeader, Select, SourceTag, TableSkeleton } from "@/components/ui";
 
 export function Dashboard() {
   const { data, isLoading, error } = useQuery({ queryKey: ["dashboard"], queryFn: () => api("/dashboard") });
@@ -26,7 +26,7 @@ export function Dashboard() {
         <CardHeader title="Tracked apps" subtitle={data?.meta.note} />
         {isLoading ? <TableSkeleton /> : !data.apps.length ? <EmptyState title="Nothing tracked yet">Use <Link className="text-brand-700 underline" to="/search">Live search</Link> to add your apps and competitors.</EmptyState> : (
           <table className="data-table w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Tracked as</th><th>Rating</th><th className="text-right">Ratings</th><th>+Ratings 7d</th><th>+Ratings 30d</th><th>Installs (Play)</th><th>Installs day / 7d / 30d</th><th>Est. revenue 7d</th><th>Best chart rank</th><th>Est. downloads (iOS, US)</th><th>Actual downloads 30d</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th>App</th><th>Tracked as</th><th>Rating</th><th className="text-right">Ratings</th><th>+Ratings 7d</th><th>+Ratings 30d</th><th>Installs (Play)</th><th>Installs day / 7d / 30d</th><th>Est. revenue (period shown)</th><th>Best chart rank</th><th>Est. downloads (iOS, US)</th><th>Actual downloads 30d</th></tr></thead>
             <tbody>{data.apps.map((a: any) => {
               const o = a.observed;
               const act = a.actual_downloads_30d?.find((x: any) => x.value !== null);
@@ -34,14 +34,14 @@ export function Dashboard() {
                 <tr key={a.id}>
                   <td><AppCell a={a} /></td>
                   <td><Badge tone={a.tracked_kind === "own" ? "teal" : "violet"}>{a.tracked_kind === "own" ? "My app" : "Competitor"}</Badge></td>
-                  <td className="text-xs"><Stars v={a.rating} /></td>
-                  <td className="text-right text-xs tabular-nums">{fmtInt(a.rating_count)}</td>
-                  <td className="text-xs">{o.ratings_delta_7d === null ? <span className="text-muted">{o.history_days}d history</span> : `+${fmtInt(o.ratings_delta_7d)}`}</td>
-                  <td className="text-xs">{o.ratings_delta_30d === null ? <span className="text-muted">—</span> : `+${fmtInt(o.ratings_delta_30d)}`}</td>
-                  <td className="text-xs">{o.install_bracket ?? <span className="text-muted">n/a</span>}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td><td>{a.tracked_kind === "competitor" ? <RevenueCell r={a.revenue_estimate} /> : <span className="text-xs text-muted">see Actuals</span>}</td>
-                  <td className="text-xs">{o.best_rank ? <span>#{o.best_rank.rank} {o.best_rank.country.toUpperCase()} {o.best_rank.chart} <RankDelta change={o.best_rank.change} /></span> : <span className="text-muted">not charting</span>}</td>
-                  <td>{a.store === "ios" ? <DownloadsCell m={a.downloads_lifetime} /> : <span className="text-xs text-muted">n/a for Play</span>}</td>
-                  <td className="text-xs">{act ? <b>{fmtInt(act.value)} <span className="font-normal text-muted">imported</span></b> : <span className="text-muted">{a.tracked_kind === "own" ? "import CSV" : "not public"}</span>}</td>
+                  <td className="text-xs"><Stars v={a.rating} tag /></td>
+                  <td className="text-right text-xs tabular-nums"><ObservedInt v={a.rating_count} /></td>
+                  <td className="text-xs">{o.ratings_delta_7d === null ? <span className="text-muted" title="Needs about 7 days of daily snapshots">{o.history_days}d history<SourceTag p="unavailable" /></span> : <span className="whitespace-nowrap">+{fmtInt(o.ratings_delta_7d)}<SourceTag p="observed" /></span>}</td>
+                  <td className="text-xs">{o.ratings_delta_30d === null ? <span className="text-muted" title="Needs about 30 days of daily snapshots">—<SourceTag p="unavailable" /></span> : <span className="whitespace-nowrap">+{fmtInt(o.ratings_delta_30d)}<SourceTag p="observed" /></span>}</td>
+                  <td className="text-xs">{o.install_bracket ? <span className="whitespace-nowrap">{o.install_bracket}<SourceTag p="observed" /></span> : <span className="text-muted" title={a.store === "ios" ? "Apple publishes no install counts" : "Not collected yet"}>n/a<SourceTag p="unavailable" /></span>}</td><td><InstallWindows m={a.play_install_counter} store={a.store} /></td><td>{a.tracked_kind === "competitor" ? <RevenueCell r={a.revenue_estimate} ag={a.appgazers_estimate} /> : <span className="text-xs text-muted">see Actuals</span>}</td>
+                  <td className="text-xs">{o.best_rank ? <span>#{o.best_rank.rank} {o.best_rank.country.toUpperCase()} {o.best_rank.chart} <RankDelta change={o.best_rank.change} /><SourceTag p="observed" /></span> : <span className="text-muted">not charting</span>}</td>
+                  <td>{a.store === "ios" ? <DownloadsCell m={a.downloads_lifetime} /> : <span className="text-xs text-muted">n/a for Play<SourceTag p="unavailable" /></span>}</td>
+                  <td className="text-xs">{act ? <b className="whitespace-nowrap">{fmtInt(act.value)} <span className="font-normal text-muted">imported</span><SourceTag p="first_party" /></b> : <span className="text-muted">{a.tracked_kind === "own" ? "import CSV" : "not public"}<SourceTag p="unavailable" /></span>}</td>
                 </tr>);
             })}</tbody>
           </table>)}
